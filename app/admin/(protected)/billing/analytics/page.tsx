@@ -1,9 +1,6 @@
-import { BillingAnalyticsDashboard } from "@/features/admin/billing-analytics/BillingAnalyticsDashboard";
+import { redirectToAnalyticsTab } from "@/features/admin/analytics/tabs";
 
-export default function BillingAnalyticsPage() {
-  return (
-    <div className="p-6">
-      <BillingAnalyticsDashboard />
-    </div>
-  );
+/** Moved into Admin → Analytics (the "billing" tab). */
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  return redirectToAnalyticsTab("billing", searchParams);
 }

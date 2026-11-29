@@ -1,6 +1,5 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  BarChart3,
   BookOpen,
   Boxes,
   Brain,
@@ -26,7 +25,6 @@ import {
   ShieldAlert,
   Tag,
   Timer,
-  TrendingUp,
   Users,
   WandSparkles,
   Zap,
@@ -58,16 +56,13 @@ export const ADMIN_SECTIONS: AdminNavSection[] = [
       { icon: Megaphone, label: "Announcements", href: "/admin/broadcasts" },
       { icon: Flag, label: "Reports", href: "/admin/reports" },
       { icon: Image, label: "Media", href: "/admin/media" },
-      { icon: BarChart3, label: "Generations", href: "/admin/generations" },
-      { icon: CreditCard, label: "Subscriptions", href: "/admin/subscriptions" },
       { icon: LifeBuoy, label: "Support", href: "/admin/support" },
     ],
   },
   {
     label: "Billing & Monetization",
     links: [
-      { icon: LineChart, label: "Analytics", href: "/admin/billing/analytics" },
-      { icon: TrendingUp, label: "Profit", href: "/admin/profit" },
+      { icon: LineChart, label: "Analytics", href: "/admin/analytics" },
       { icon: Tag, label: "Discounts", href: "/admin/discounts" },
       { icon: Gift, label: "Gifts", href: "/admin/gifts" },
       { icon: RotateCcw, label: "Refunds", href: "/admin/billing/refunds" },

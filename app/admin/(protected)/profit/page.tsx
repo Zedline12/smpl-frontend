@@ -1,23 +1,6 @@
-import type { ComponentProps } from "react";
-import { fetchWithToken } from "@/lib/fetcher";
-import { ProfitDashboard } from "@/features/admin/profit/components/ProfitDashboard";
+import { redirectToAnalyticsTab } from "@/features/admin/analytics/tabs";
 
-export default async function ProfitPage() {
-  let months: ComponentProps<typeof ProfitDashboard>["months"] = {};
-
-  try {
-    const res = await fetchWithToken("/admin/analytics/profit");
-    if (res.ok) {
-      const json = await res.json();
-      months = json.data?.months ?? json.months ?? {};
-    }
-  } catch (error) {
-    console.error("Error fetching profit data:", error);
-  }
-
-  return (
-    <div className="space-y-8 sm:p-2">
-      <ProfitDashboard months={months} />
-    </div>
-  );
+/** Moved into Admin → Analytics (the "profit" tab). */
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  return redirectToAnalyticsTab("profit", searchParams);
 }
