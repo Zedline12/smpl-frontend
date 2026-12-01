@@ -10,6 +10,7 @@ import {
   TableRow,
 } from "@/features/admin/components/table";
 import { SubscribedUser } from "@/features/admin/users/types/types";
+import { VerifiedBadge } from "./VerifiedBadge";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 
@@ -46,7 +47,7 @@ function StatusBadge({ status }: { status: SubscribedUser["subscriptionStatus"] 
 }
 
 const SKELETON_ROWS = 3;
-const COL_COUNT = 7;
+const COL_COUNT = 8;
 
 export function UsersTable({
   users,
@@ -62,6 +63,7 @@ export function UsersTable({
         <TableRow>
           <TableHead>Name</TableHead>
           <TableHead>Email</TableHead>
+          <TableHead>Verified</TableHead>
           <TableHead>Credits Balance</TableHead>
           <TableHead>Plan</TableHead>
           <TableHead>Price</TableHead>
@@ -91,6 +93,9 @@ export function UsersTable({
             <TableRow key={user.id} className="cursor-pointer" onClick={() => router.push(`/admin/users/${user.id}`)}>
               <TableCell className="font-medium">{formatName(user)}</TableCell>
               <TableCell>{user.email}</TableCell>
+              <TableCell>
+                <VerifiedBadge verified={user.emailVerified} provider={user.provider} />
+              </TableCell>
               <TableCell>{user.creditsBalance}</TableCell>
               <TableCell>{user.subscriptionPlanName ?? NO_PLAN_LABEL}</TableCell>
               <TableCell>{user.subscriptionPlanPriceAmount}</TableCell>

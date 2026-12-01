@@ -4,9 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 export interface SignupGift {
   credits: number;
   provider: string;
+  /** Email accounts get it too, once verified. */
+  verifiedEmail?: boolean;
 }
 
-/** The credits new Google sign-ups get right now (admin → Gifts), or null. */
+/** The gift for new accounts right now (Google at once, email once verified), or null. */
 export function useSignupGift(enabled = true): SignupGift | null {
   const { data } = useQuery({
     queryKey: ["signup-gift"],

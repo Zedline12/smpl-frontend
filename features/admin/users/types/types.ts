@@ -8,6 +8,8 @@ export interface SubscribedUser {
   firstName: string | null;
   lastName: string | null;
   email: string;
+  emailVerified?: boolean;
+  provider?: string | null;
   creditsBalance: number;
   subscriptionStatus: SubscriptionStatusLabel | null;
   subscriptionPlanName: string | null;
@@ -37,6 +39,9 @@ export interface AdminUserDetail {
   firstName: string | null;
   lastName: string | null;
   email: string;
+  emailVerified?: boolean;
+  emailVerifiedAt?: string | null;
+  provider?: string | null;
   creditsBalance: number;
   subscriptionStatus: SubscriptionStatusLabel | null;
   subscriptionPlanName: string | null;

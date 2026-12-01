@@ -21,7 +21,6 @@ import {
   Gift,
   KeyRound,
   Loader2,
-  Mail,
   RotateCcw,
   Sparkles,
 } from "lucide-react";
@@ -29,44 +28,33 @@ import { cn } from "@/lib/utils";
 import { UserService } from "@/lib/api/services/users.service";
 import {
   login,
-  requestLoginCode,
+  signUpWithEmail,
+  startEmail,
   verifyLoginCode,
   type SignInResult,
 } from "../actions/auth";
 import { GoogleLoginButton } from "./google-login-button";
 import { useSignupGift } from "../hooks/use-signup-gift";
 // import { MicrosoftLoginButton } from "./microsoft-login-button"; // hidden for now
+import { CheckInbox } from "./CheckInbox";
 import { OtpInput } from "./OtpInput";
 import { TurnstileWidget } from "./TurnstileWidget";
+import { VerifyEmailStep } from "./VerifyEmailStep";
 
 type Method = "google" | "microsoft" | "email";
 /**
- * "create-password": a new account's first password, right after its code.
+ * "create-password": a new account's first password (which creates it), or a new one for
+ * an account whose old one was removed.
+ * "verify-email": the new account's optional email verification.
  * "avatar": waiting for that account's profile picture before signing in.
  */
-type Step = "choose" | "code" | "password" | "create-password" | "avatar";
+type Step = "choose" | "code" | "password" | "create-password" | "verify-email" | "avatar";
 
 const MIN_PASSWORD = 8;
 /** About how long a profile picture takes (the countdown on the "avatar" step). */
 const AVATAR_ESTIMATE_MS = 30_000;
 /** A new account starts with no credits (there is no Free plan). */
 const NEW_ACCOUNT_CREDITS = 0;
-
-/** The inbox to open for an address: Outlook and Yahoo by domain, Gmail for the rest. */
-function inboxFor(email: string): { label: string; href: string } {
-  const domain = email.split("@")[1]?.toLowerCase() ?? "";
-  if (/^(outlook|hotmail|live|msn)\./.test(domain)) {
-    return { label: "Open Outlook", href: "https://outlook.live.com/mail/" };
-  }
-  if (/^(yahoo|ymail)\./.test(domain)) {
-    return { label: "Open Yahoo Mail", href: "https://mail.yahoo.com/" };
-  }
-  return {
-    label: "Open Gmail",
-    // Searches every folder, so a code that went to spam shows up too.
-    href: "https://mail.google.com/mail/u/0/#search/in%3Aanywhere+smpl",
-  };
-}
 
 const LAST_METHOD_KEY = "auth:last-method";
 /** Where a Google / Microsoft sign-in returns to (read by /auth_success). */
@@ -130,7 +118,7 @@ const noSubscribe = () => () => {};
 /**
  * Sign in or sign up, in the modal and on the /sign-in and /sign-up pages:
  * Google, Microsoft, or an email code (with a password as the other way in).
- * A new email gets an account once its code is confirmed.
+ * A new email creates its account with a password; verifying the email is optional.
  */
 export function AuthFlow({
   variant,
@@ -158,7 +146,9 @@ export function AuthFlow({
   const [busy, setBusy] = useState<
     Method | "verify" | "set-password" | "avatar" | "resend" | null
   >(null);
-  // New account (email code): its first password, and its avatar being made meanwhile.
+  // A new email's sign-up token (no account yet), from the email step.
+  const [signupToken, setSignupToken] = useState<string | null>(null);
+  // New account: its first password, and its avatar being made meanwhile.
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [avatarReady, setAvatarReady] = useState(true);
@@ -170,13 +160,23 @@ export function AuthFlow({
     creditsBalance: number | null;
   } | null>(null);
   const pendingSignIn = useRef<SignInResult | null>(null);
+  const finished = useRef(false);
+  // Closed midway (e.g. on the optional verification): the session exists, so show it.
+  useEffect(
+    () => () => {
+      if (!pendingSignIn.current || finished.current) return;
+      void queryClient.invalidateQueries({ queryKey: ["current-user"] });
+      router.refresh();
+    },
+    [queryClient, router],
+  );
   const [error, setError] = useState<string | null>(null);
   // The page's ?error= (from a failed Google / Microsoft sign-in) until the user acts.
   const [queryErrorSeen, setQueryErrorSeen] = useState(false);
   const [resendAt, setResendAt] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   // Read on the client only (the server has no storage).
-  // Sign-up only: the credits a new Google account gets right now (admin → Gifts).
+  // Sign-up only: the gift for new accounts right now (admin → Gifts).
   const signupGift = useSignupGift(mode === "sign-up");
   const lastMethod = useSyncExternalStore(
     noSubscribe,
@@ -215,6 +215,7 @@ export function AuthFlow({
       setError(result.message);
       return false;
     }
+    finished.current = true;
     const next = variant === "page" ? safeNext(searchParams.get("next")) : null;
     if (result.redirectTo || variant === "page") {
       router.replace(result.redirectTo ?? next ?? "/");
@@ -247,7 +248,7 @@ export function AuthFlow({
     if (!EMAIL_RE.test(email.trim()) || !captcha) return;
     setBusy(step === "code" ? "resend" : "email");
     clearError();
-    const result = await requestLoginCode(email.trim().toLowerCase(), captcha);
+    const result = await startEmail(email.trim().toLowerCase(), captcha);
     setBusy(null);
     resetCaptcha();
     if (!result.ok) {
@@ -255,11 +256,45 @@ export function AuthFlow({
       return;
     }
     remember("email");
+    // No account yet: choose a password to create it.
+    if (result.isNew) {
+      setSignupToken(result.signupToken);
+      setNewPassword("");
+      setConfirmPassword("");
+      setStep("create-password");
+      return;
+    }
+    setSignupToken(null);
     setCode("");
     verifiedFor.current = null;
     setResendAt(Date.now() + result.resendInSeconds * 1000);
     setNow(Date.now());
     setStep("code");
+  };
+
+  /** The account exists and is signed in: its avatar and welcome card, in the background. */
+  const startNewAccount = () => {
+    setAvatarReady(false);
+    avatarJob.current = fetch("/api/users/me/avatar", { method: "POST" })
+      .then(() => undefined)
+      // A failed avatar just leaves the account without one; it never blocks sign-up.
+      .catch(() => undefined)
+      .finally(() => setAvatarReady(true));
+    setAvatarStartedAt(Date.now());
+    UserService.getCurrentUser()
+      .then((data) => {
+        const user = data as {
+          username?: string | null;
+          firstName?: string | null;
+          creditsBalance?: unknown;
+        } | null;
+        setWelcome({
+          username: user?.username ?? user?.firstName ?? null,
+          creditsBalance:
+            typeof user?.creditsBalance === "number" ? user.creditsBalance : null,
+        });
+      })
+      .catch(() => setWelcome({ username: null, creditsBalance: null }));
   };
 
   const verify = async (value: string) => {
@@ -273,31 +308,11 @@ export function AuthFlow({
       searchParams.get("refToken"),
     );
     setBusy(null);
-    // A new account (created now the code is confirmed): start its avatar right away and
-    // ask for a password meanwhile. Sign-in finishes after both (createPassword).
-    if (result.ok && result.isNewUser) {
-      setAvatarReady(false);
-      avatarJob.current = fetch("/api/users/me/avatar", { method: "POST" })
-        .then(() => undefined)
-        // A failed avatar just leaves the account without one; it never blocks sign-up.
-        .catch(() => undefined)
-        .finally(() => setAvatarReady(true));
-      setAvatarStartedAt(Date.now());
-      // The session cookie is set, so the account can be read for the welcome card.
-      UserService.getCurrentUser()
-        .then((data) => {
-          const user = data as {
-            username?: string | null;
-            firstName?: string | null;
-            creditsBalance?: unknown;
-          } | null;
-          setWelcome({
-            username: user?.username ?? user?.firstName ?? null,
-            creditsBalance:
-              typeof user?.creditsBalance === "number" ? user.creditsBalance : null,
-          });
-        })
-        .catch(() => setWelcome({ username: null, creditsBalance: null }));
+    // A code for an email that had no account (an older tab) made one; or an unverified
+    // account's old password was removed. Either way: choose a password.
+    if (result.ok && (result.isNewUser || result.needsPassword)) {
+      setSignupToken(null);
+      if (result.isNewUser) startNewAccount();
       pendingSignIn.current = result;
       setStep("create-password");
       return;
@@ -315,6 +330,28 @@ export function AuthFlow({
     if (!canCreatePassword) return;
     setBusy("set-password");
     clearError();
+    if (signupToken) {
+      const result = await signUpWithEmail(
+        signupToken,
+        newPassword,
+        searchParams.get("refToken"),
+      );
+      setBusy(null);
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+      setSignupToken(null);
+      // Blocked: straight to that page.
+      if (result.redirectTo) {
+        done(result);
+        return;
+      }
+      startNewAccount();
+      pendingSignIn.current = result;
+      setStep("verify-email");
+      return;
+    }
     const res = await fetch("/api/auth/set-password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -326,7 +363,11 @@ export function AuthFlow({
       setError(typeof json?.message === "string" ? json.message : "Couldn't save your password. Try again.");
       return;
     }
-    // Still drawing the avatar: its own screen until it's ready.
+    await finishSignUp();
+  };
+
+  /** The last step: the avatar's screen while it's still being drawn, then signed in. */
+  const finishSignUp = async () => {
     if (!avatarReady) {
       setBusy("avatar");
       setStep("avatar");
@@ -334,6 +375,16 @@ export function AuthFlow({
     }
     setBusy(null);
     if (pendingSignIn.current) done(pendingSignIn.current);
+  };
+
+  const emailVerified = (giftCredits: number) => {
+    if (giftCredits) {
+      setWelcome((w) => ({
+        username: w?.username ?? null,
+        creditsBalance: (w?.creditsBalance ?? 0) + giftCredits,
+      }));
+    }
+    void finishSignUp();
   };
 
   const signInWithPassword = async (event: FormEvent) => {
@@ -360,9 +411,10 @@ export function AuthFlow({
 
   return (
     <div className="tw-fields flex w-full flex-col">
-      {/* No Back while confirming, or once the account exists (create-password, avatar). */}
+      {/* No Back while confirming, or once the account exists. */}
       {step !== "choose" &&
-        step !== "create-password" &&
+        (step !== "create-password" || !!signupToken) &&
+        step !== "verify-email" &&
         step !== "avatar" &&
         busy !== "verify" && (
         <button
@@ -440,6 +492,15 @@ export function AuthFlow({
                 </span>
               )}
             </label>
+            {signupGift?.verifiedEmail && (
+              <p className="text-center text-xs text-white/50">
+                With email, verify it after signing up to get{" "}
+                <span className="font-semibold text-white/80">
+                  +{signupGift.credits.toLocaleString("en-US")} free credits
+                </span>
+                .
+              </p>
+            )}
             {emailValid && (
               <>
                 <div className="flex justify-center">
@@ -489,19 +550,7 @@ export function AuthFlow({
             }}
           />
 
-          <a
-            href={inboxFor(email).href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white/[0.07] text-[15px] font-semibold text-white transition-colors hover:bg-white/[0.11]"
-          >
-            <Mail className="size-[18px] text-[#EA4335]" />
-            {inboxFor(email).label}
-          </a>
-          <p className="mt-2.5 text-center text-xs text-white/45">
-            Can&apos;t see the email? Check your{" "}
-            <span className="font-semibold text-white/70">spam</span> folder.
-          </p>
+          <CheckInbox email={email} />
 
           <div className="mt-6 flex flex-col items-center gap-3">
             {resendIn > 0 ? (
@@ -534,8 +583,7 @@ export function AuthFlow({
           </div>
 
           <EmailRow email={email} onEdit={back} className="mt-8" />
-          {/* Signing up: no account (or password) yet, so no password option. */}
-          {mode === "sign-in" && (
+          {/* Only existing accounts reach this step, so a password is always the other way in. */}
             <>
               <Divider text="or" />
               <button
@@ -551,20 +599,23 @@ export function AuthFlow({
                 Continue with a password
               </button>
             </>
-          )}
         </>
       )}
 
       {step === "create-password" && (
         <form onSubmit={createPassword} className="flex flex-col">
-          <p className="mb-3 flex items-center justify-center gap-2 text-sm font-medium text-emerald-400">
-            <CheckCircle2 className="size-4" /> Code confirmed
-          </p>
+          {!signupToken ? (
+            <p className="mb-3 flex items-center justify-center gap-2 text-sm font-medium text-emerald-400">
+              <CheckCircle2 className="size-4" /> Code confirmed
+            </p>
+          ) : (
+            <p className="mb-3 truncate text-center text-sm font-medium text-white/70">{maskEmail(email)}</p>
+          )}
           <h1 className="text-center text-[28px] font-bold tracking-tight text-white">
             Create a password
           </h1>
           <p className="mt-2 mb-8 text-center text-sm text-white/55">
-            So you can also sign in with your email and password.
+            You&apos;ll sign in with your email and this password.
           </p>
 
           {shownError && <ErrorBox text={shownError} />}
@@ -601,9 +652,17 @@ export function AuthFlow({
             className="bg-primary hover:bg-primary/90 mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy === "set-password" && <Loader2 className="size-4 animate-spin" />}
-            Continue
+            {signupToken ? "Create account" : "Continue"}
           </button>
         </form>
+      )}
+
+      {step === "verify-email" && (
+        <VerifyEmailStep
+          email={email.trim().toLowerCase()}
+          onVerified={emailVerified}
+          onSkip={() => void finishSignUp()}
+        />
       )}
 
       {step === "avatar" && (

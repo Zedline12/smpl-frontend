@@ -96,7 +96,7 @@ function windowText(c: Pick<Campaign, "startsAt" | "endsAt">) {
 }
 
 /**
- * Admin → Gifts: credits for new Google sign-ups. Numbers for the period, the campaigns
+ * Admin → Gifts: credits for new Google or verified accounts. Numbers for the period, the campaigns
  * (only one can be on at a time), and a form that works in credits or dollars.
  */
 export function GiftsDashboard() {
@@ -148,7 +148,7 @@ export function GiftsDashboard() {
             <Gift className="size-6 text-pink-400" /> Gifts
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-white/50">
-            Free credits for new accounts made with Google (email sign-ups don&apos;t get them).{" "}
+            Free credits for new accounts: at once with Google, or when an email account verifies its email.{" "}
             {active ? (
               <>
                 On now: <span className="font-semibold text-white">{active.name}</span> ·{" "}
@@ -238,7 +238,7 @@ export function GiftsDashboard() {
           <p className="text-sm text-white/40">Loading…</p>
         ) : !campaigns.data?.length ? (
           <p className="rounded-2xl border border-dashed border-white/10 py-10 text-center text-sm text-white/45">
-            No gifts yet. Create one to give new Google sign-ups free credits.
+            No gifts yet. Create one to give new Google or verified accounts free credits.
           </p>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#161616]">
@@ -401,7 +401,7 @@ function GiftForm({
         <div className="pr-10">
           <DialogTitle className="text-xl font-bold text-white">{campaign ? "Edit gift" : "New gift"}</DialogTitle>
           <DialogDescription className="text-sm text-white/50">
-            Given once to each new account made with Google while it&apos;s on.
+            Given once to each account made after it starts: with Google, or once its email is verified, while it&apos;s on.
           </DialogDescription>
         </div>
 

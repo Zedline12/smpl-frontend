@@ -1,5 +1,6 @@
 import { fetchWithToken } from "@/lib/fetcher";
 import { DeleteAccountDialog } from "./_components/DeleteAccountDialog";
+import { VerifyEmailButton } from "./_components/VerifyEmailButton";
 import { SettingsHeader } from "../_components/SettingsUi";
 import { UserAvatar } from "@/components/UserAvatar";
 
@@ -108,7 +109,7 @@ export default async function AccountPage() {
             >
               {user.email}
             </p>
-            <div className="flex items-center gap-1.5 mt-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
               {user.emailVerified ? (
                 <span
                   className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full"
@@ -145,6 +146,7 @@ export default async function AccountPage() {
                   Unverified
                 </span>
               )}
+              {!user.emailVerified && user.email && <VerifyEmailButton email={user.email} />}
               <span
                 className="text-[11px]"
                 style={{ color: "rgba(255,255,255,0.25)" }}

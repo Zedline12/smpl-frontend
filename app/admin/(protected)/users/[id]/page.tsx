@@ -1,3 +1,4 @@
+import { VerifiedBadge } from "@/features/admin/users/components/VerifiedBadge";
 import { fetchWithToken } from "@/lib/fetcher";
 import { AdminUserDetail } from "@/features/admin/users/types/types";
 import { MediaGrid } from "@/features/media/components/MediaGrid";
@@ -216,6 +217,12 @@ export default async function UserDetailPage({
             >
               {status ?? "No subscription"}
             </span>
+            <VerifiedBadge verified={user.emailVerified} provider={user.provider} />
+            {user.emailVerifiedAt && user.provider !== "google" && (
+              <span className="text-xs text-muted-foreground">
+                email verified {new Date(user.emailVerifiedAt).toLocaleDateString("en-US", { dateStyle: "medium" })}
+              </span>
+            )}
             {user.subscriptionPlanName && (
               <span className="text-sm text-muted-foreground">
                 {user.subscriptionPlanName} ·{" "}

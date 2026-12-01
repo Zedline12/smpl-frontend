@@ -8,6 +8,7 @@ import { redirect, unstable_rethrow } from "next/navigation";
 import { fetchWithToken } from "@/lib/fetcher";
 import { clientContextHeaders } from "@/lib/client-ip";
 import { AUTH_COOKIE_OPTIONS } from "@/lib/auth-tokens";
+import { apiMessage } from "@/lib/api-message";
 import { ApiErrorCode, BLOCKED_PATH, getApiErrorCode } from "@/lib/api-errors";
 const SUSPENDED_COOKIE = "suspended_token";
 
@@ -21,8 +22,14 @@ export async function logout() {
 
 /** How a sign-in attempt ended: signed in (go to `redirectTo`), or an error to show. */
 export type SignInResult =
-  /** `isNewUser`: an email code just created the account (its avatar is made next). */
-  | { ok: true; redirectTo: string | null; isNewUser?: boolean }
+  /** `isNewUser`: the account was just created (its avatar is made next). */
+  | {
+      ok: true;
+      redirectTo: string | null;
+      isNewUser?: boolean;
+      /** The account was unverified: its old password was removed, so a new one is needed. */
+      needsPassword?: boolean;
+    }
   | { ok: false; message: string };
 
 /**
@@ -52,31 +59,63 @@ async function finishSignIn(
   cookieStore.delete(SUSPENDED_COOKIE);
   cookieStore.set("token", token, AUTH_COOKIE_OPTIONS);
   cookieStore.set("refresh_token", refreshToken, AUTH_COOKIE_OPTIONS);
-  return { ok: true, redirectTo: null, isNewUser: !!result.data.isNewUser };
+  return {
+    ok: true,
+    redirectTo: null,
+    isNewUser: !!result.data.isNewUser,
+    needsPassword: !!result.data.needsPassword,
+  };
 }
 
-/** Emails a 6-digit sign-in code (for new emails too). */
-export async function requestLoginCode(
+/**
+ * The email box: an existing account is emailed a sign-in code; a new email gets a token
+ * to create its account with a password (`signUpWithEmail`).
+ */
+export async function startEmail(
   email: string,
   captchaToken: string,
-): Promise<{ ok: true; resendInSeconds: number } | { ok: false; message: string }> {
+): Promise<
+  | { ok: true; isNew: false; resendInSeconds: number }
+  | { ok: true; isNew: true; signupToken: string }
+  | { ok: false; message: string }
+> {
   try {
     const requestHeaders = await headers();
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/email/code`, {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/email/start`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...clientContextHeaders(requestHeaders) },
       body: JSON.stringify({ email, captchaToken }),
     });
     const result = await response.json().catch(() => null);
     if (getApiErrorCode(result) === ApiErrorCode.IP_BLOCKED) redirect(BLOCKED_PATH);
-    if (!response.ok) {
-      const message = result?.message;
-      return { ok: false, message: typeof message === "string" ? message : "Couldn't send the code. Try again." };
-    }
-    return { ok: true, resendInSeconds: result?.data?.resendInSeconds ?? result?.resendInSeconds ?? 30 };
+    if (!response.ok) return { ok: false, message: apiMessage(result, "Something went wrong. Try again.") };
+    const data = result?.data ?? result;
+    return data?.isNew
+      ? { ok: true, isNew: true, signupToken: String(data.signupToken) }
+      : { ok: true, isNew: false, resendInSeconds: data?.resendInSeconds ?? 30 };
   } catch (error) {
     unstable_rethrow(error);
-    return { ok: false, message: "Couldn't send the code. Try again." };
+    return { ok: false, message: "Something went wrong. Try again." };
+  }
+}
+
+/** Creates the email account (unverified) and signs it in. */
+export async function signUpWithEmail(
+  signupToken: string,
+  password: string,
+  refToken?: string | null,
+): Promise<SignInResult> {
+  try {
+    const requestHeaders = await headers();
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/email/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...clientContextHeaders(requestHeaders) },
+      body: JSON.stringify({ signupToken, password, ...(refToken ? { refToken } : {}) }),
+    });
+    return await finishSignIn(response, "Couldn't create your account. Try again.");
+  } catch (error) {
+    unstable_rethrow(error);
+    return { ok: false, message: "Something went wrong. Please try again." };
   }
 }
 
