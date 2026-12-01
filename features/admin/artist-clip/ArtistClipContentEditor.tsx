@@ -15,7 +15,7 @@ import {
 } from "@/features/admin/appearance/components/home-sections/fields";
 
 type Kind = "location" | "weather" | "time";
-type Tab = Kind | "video";
+type Tab = Kind | "video" | "character";
 
 interface AdminOption {
   id: string;
@@ -45,9 +45,18 @@ interface AdminVideo {
   enabled: boolean;
 }
 
+interface AdminCharacter {
+  id: string;
+  name: string;
+  imageUrl: string;
+  order: number;
+  enabled: boolean;
+}
+
 interface AdminData {
   options: AdminOption[];
   videos: AdminVideo[];
+  characters: AdminCharacter[];
 }
 
 const KEY = ["admin", "artist-clip-scenes"];
@@ -63,6 +72,7 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 const TABS: { id: Tab; label: string }[] = [
+  { id: "character", label: "Characters" },
   { id: "video", label: "Ready-made videos" },
   { id: "location", label: "Locations" },
   { id: "weather", label: "Weather" },
@@ -78,11 +88,11 @@ const KIND_HINT: Record<Kind, string> = {
 const CARD = "rounded-2xl border border-white/[0.08] bg-[#161616] p-4";
 
 /**
- * Catalog → Artist video clip: the Location / Weather / Time picks (both clip types) and
- * the ready-made Lyrics background videos.
+ * Catalog → Artist video clip: the characters of Video clips, and the Location / Weather /
+ * Time picks and ready-made background videos of Lyrics clips.
  */
 export function ArtistClipContentEditor() {
-  const [tab, setTab] = useState<Tab>("video");
+  const [tab, setTab] = useState<Tab>("character");
   const qc = useQueryClient();
   const { data, isLoading, error } = useQuery({ queryKey: KEY, queryFn: () => api<AdminData>("") });
   const refresh = () => {
@@ -106,8 +116,8 @@ export function ArtistClipContentEditor() {
         <h1 className="text-xl font-semibold text-white">Artist video clip · content</h1>
       </div>
       <p className="max-w-2xl text-sm text-white/50">
-        The places users pick from (used by Lip sync and Lyrics clips) and the ready-made videos for Lyrics
-        clips. Changes show in the app within a minute.
+        “Our artists”, the characters users can choose for Video clips, and the places and ready-made videos
+        for Lyrics clips. Changes show in the app within a minute.
       </p>
 
       <div className="flex flex-wrap gap-1 rounded-xl border border-white/[0.08] bg-black/30 p-1 self-start">
@@ -136,7 +146,14 @@ export function ArtistClipContentEditor() {
           onReorder={(ids) => reorder.mutate({ kind: "video", ids })}
         />
       )}
-      {data && tab !== "video" && (
+      {data && tab === "character" && (
+        <CharacterList
+          characters={data.characters ?? []}
+          onChange={refresh}
+          onReorder={(ids) => reorder.mutate({ kind: "character", ids })}
+        />
+      )}
+      {data && tab !== "video" && tab !== "character" && (
         <OptionList
           kind={tab}
           options={data.options.filter((o) => o.kind === tab)}
@@ -455,6 +472,120 @@ function VideoForm({ video, onDone }: { video?: AdminVideo; onDone: () => void }
       </div>
       <label className="flex items-center gap-2 text-sm text-white/70">
         <input type="checkbox" checked={d.enabled} onChange={(e) => upd("enabled", e.target.checked)} />
+        Visible
+      </label>
+      <FormButtons saving={save.isPending} onSave={() => save.mutate()} onCancel={onDone} />
+    </div>
+  );
+}
+
+// ---- Characters ----
+
+function CharacterList({
+  characters,
+  onChange,
+  onReorder,
+}: {
+  characters: AdminCharacter[];
+  onChange: () => void;
+  onReorder: (ids: string[]) => void;
+}) {
+  const [editing, setEditing] = useState<string | "new" | null>(null);
+  const remove = useMutation({
+    mutationFn: (id: string) => api(`/characters/${id}`, { method: "DELETE" }),
+    onSuccess: () => {
+      toast.success("Deleted");
+      onChange();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const done = () => {
+    setEditing(null);
+    onChange();
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      {editing === "new" ? (
+        <CharacterForm onDone={done} />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setEditing("new")}
+          className="flex items-center gap-1.5 self-start rounded-lg bg-white/10 px-3 py-2 text-sm font-medium text-white hover:bg-white/15"
+        >
+          <Plus className="size-4" /> Add character
+        </button>
+      )}
+      {!characters.length && editing !== "new" && <p className="text-sm text-white/40">No characters yet.</p>}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        {characters.map((ch, i) =>
+          editing === ch.id ? (
+            <div key={ch.id} className="col-span-full">
+              <CharacterForm character={ch} onDone={done} />
+            </div>
+          ) : (
+            <div key={ch.id} className={cn(CARD, "flex flex-col gap-3", !ch.enabled && "opacity-50")}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={ch.imageUrl}
+                alt=""
+                loading="lazy"
+                className="aspect-[3/4] w-full rounded-lg border border-white/10 bg-black object-cover"
+              />
+              <div className="flex items-center gap-2">
+                <span className="truncate font-semibold text-white">{ch.name}</span>
+                {!ch.enabled && <span className="text-[11px] text-amber-300">Hidden</span>}
+              </div>
+              <div className="flex flex-wrap gap-1">
+                <SmallButton onClick={() => setEditing(ch.id)}>
+                  <Pencil className="size-3.5" /> Edit
+                </SmallButton>
+                <ItemControls
+                  index={i}
+                  count={characters.length}
+                  onMove={(dir) => onReorder(move(characters, i, dir))}
+                  onRemove={() => {
+                    if (confirm(`Delete "${ch.name}"?`)) remove.mutate(ch.id);
+                  }}
+                />
+              </div>
+            </div>
+          ),
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CharacterForm({ character, onDone }: { character?: AdminCharacter; onDone: () => void }) {
+  const [name, setName] = useState(character?.name ?? "");
+  const [imageUrl, setImageUrl] = useState(character?.imageUrl ?? "");
+  const [enabled, setEnabled] = useState(character?.enabled ?? true);
+  const save = useMutation({
+    mutationFn: () => {
+      const body = JSON.stringify({ name, imageUrl, enabled });
+      return character
+        ? api(`/characters/${character.id}`, { method: "PATCH", body })
+        : api("/characters", { method: "POST", body });
+    },
+    onSuccess: () => {
+      toast.success("Saved");
+      onDone();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <div className={cn(CARD, "flex flex-col gap-4 border-white/20")}>
+      <Field label="Name">
+        <TextInput value={name} onChange={setName} maxLength={40} />
+      </Field>
+      <Field label="Image" hint="One person, clear face. At least 300 px, and no more than 2.5× longer on one side.">
+        <MediaField url={imageUrl} kind="image" kinds={["image"]} onChange={setImageUrl} />
+      </Field>
+      <label className="flex items-center gap-2 text-sm text-white/70">
+        <input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
         Visible
       </label>
       <FormButtons saving={save.isPending} onSave={() => save.mutate()} onCancel={onDone} />

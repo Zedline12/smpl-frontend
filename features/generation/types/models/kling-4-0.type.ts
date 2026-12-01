@@ -27,7 +27,36 @@ export const KlingOmniLimits = {
   maxPromptLength: 10000,
   /** Each reference video: 3-30 s (Flash: 3-20 s in total). */
   minReferenceSec: 3,
+  /** Reference videos must be this wide (Kling's rule; the backend checks it too). */
+  minVideoWidth: 700,
+  maxVideoWidth: 4553,
 } as const;
+
+export const klingVideoWidthOk = (width: number) =>
+  width >= KlingOmniLimits.minVideoWidth && width <= KlingOmniLimits.maxVideoWidth;
+
+/** Output short side of each Smpl Video Upscale resolution. */
+const UPSCALE_SHORT_SIDE = { "1080p": 1080, "1440p": 1440, "4k": 2160 } as const;
+export type KlingUpscaleResolution = keyof typeof UPSCALE_SHORT_SIDE;
+/** Smpl Video Upscale takes videos up to this long. */
+const UPSCALE_MAX_SECONDS = 60;
+
+/**
+ * The smallest Smpl Video Upscale resolution that makes a reference video wide enough
+ * for Kling, or null when upscaling can't fix it (too wide already, or too long).
+ */
+export function klingVideoUpscaleTarget(info: { width: number; height: number; duration: number }): KlingUpscaleResolution | null {
+  if (info.width > KlingOmniLimits.maxVideoWidth) return null;
+  if (info.duration > UPSCALE_MAX_SECONDS + 0.5) return null;
+  const short = Math.min(info.width, info.height);
+  if (!short) return null;
+  for (const res of Object.keys(UPSCALE_SHORT_SIDE) as KlingUpscaleResolution[]) {
+    const side = UPSCALE_SHORT_SIDE[res];
+    if (side <= short) continue;
+    if (klingVideoWidthOk(Math.round((info.width * side) / short))) return res;
+  }
+  return null;
+}
 
 export type KlingOmniAspectRatio = (typeof ASPECT_RATIOS)[number];
 export type KlingOmniAudio = (typeof AUDIO)[number];

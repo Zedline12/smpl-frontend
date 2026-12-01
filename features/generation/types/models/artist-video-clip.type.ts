@@ -2,17 +2,17 @@ import { z } from "zod";
 
 /**
  * Artist Video Clip (Smpl), two types:
- * - "lipsync": OmniHuman v2 makes the character from one image sing the song part, either
- *   the photo as is ("original") or a Nano Banana 16:9 scene made from it ("song").
- *   Lyrics can be burned in at the bottom.
- * - "lyrics": no character; a picture (the background photo, or a scene from the picks)
- *   slowly zooms in with the song part and its lyrics.
- * The scene picks describe generated scenes; a background image replaces location,
- * weather and time. Kept in sync with the backend.
+ * - "video": Kling 4.0 makes a video of the character and / or prompt, as long as the song
+ *   part, with the song as its sound (no lip sync). Lyrics can be burned in.
+ * - "lyrics": no character; a Kling video of the scene picks (or a ready-made one) with
+ *   the song part and its lyrics.
+ * Old saved inputs may say "lipsync" (removed): they're a "video". Kept in sync with the backend.
  */
 export const ArtistVideoClipInputConst = {
-  types: ["lipsync", "lyrics"] as const,
-  scenes: ["song", "original"] as const,
+  types: ["video", "lyrics"] as const,
+  /** Video type (Kling 4.0); the first ratio and 1080p are the defaults. */
+  resolutions: ["720p", "1080p"] as const,
+  aspectRatios: ["16:9", "9:16", "1:1"] as const,
   locations: [
     "beach",
     "street",
@@ -55,13 +55,14 @@ export const ArtistVideoClipInputConst = {
   /** Lyrics text opacity, % (same as the backend). */
   lyricsOpacity: { min: 10, max: 100, default: 100 },
   /** How much darker the video is under the lyrics, %. */
-  backgroundDim: { min: 0, max: 80, lyricsDefault: 35, lipsyncDefault: 0 },
+  backgroundDim: { min: 0, max: 80, lyricsDefault: 35, videoDefault: 0 },
   maxPromptLength: 2000,
 };
 
 type Of<T extends readonly string[]> = T[number];
 export type ArtistVideoClipType = Of<typeof ArtistVideoClipInputConst.types>;
-export type ArtistVideoClipScene = Of<typeof ArtistVideoClipInputConst.scenes>;
+export type ArtistVideoClipResolution = Of<typeof ArtistVideoClipInputConst.resolutions>;
+export type ArtistVideoClipAspectRatio = Of<typeof ArtistVideoClipInputConst.aspectRatios>;
 export type ArtistVideoClipLocation = Of<typeof ArtistVideoClipInputConst.locations>;
 export type ArtistVideoClipWeather = Of<typeof ArtistVideoClipInputConst.weathers>;
 export type ArtistVideoClipTime = Of<typeof ArtistVideoClipInputConst.times>;
@@ -80,27 +81,26 @@ export interface ArtistVideoClipScenePicks {
 
 export interface IArtistVideoClipInput extends ArtistVideoClipScenePicks {
   type: ArtistVideoClipType;
-  /** Generated scenes only. */
+  /** Video: what happens (empty: the character vibes to the song). Lyrics: extra direction. */
   prompt: string;
-  /** Lip sync: the character image (one). Lyrics: empty. */
+  /** Video: the character image (one; optional with a prompt). Lyrics: empty. */
   images: string[];
   /** Uploaded on Generate: the chosen song part (also the clip length). */
   audioUrl: string;
-  /** Lip sync: "song" (default), a generated scene; "original", the photo as is. */
-  scene: ArtistVideoClipScene;
+  /** Video type only. */
+  resolution: ArtistVideoClipResolution;
+  aspectRatio: ArtistVideoClipAspectRatio;
   /** The place in the user's own words, instead of location, weather and time. */
   placePrompt: string;
-  /** The place instead of location, weather and time (generated scenes, Lyrics). */
-  backgroundImage: string | null;
   /** Lyrics type: a ready-made background video (its id) instead of generating one. */
   backgroundVideoId: string | null;
-  /** Lip sync: burn the lyrics in at the bottom. Lyrics: always on. */
+  /** Video: burn the lyrics in. Lyrics: always on. */
   lyrics: boolean;
   /** Lyrics type: where the lines sit. */
   lyricsPosition: ArtistVideoClipLyricsPosition;
   /** The lyrics text opacity, 10-100 % (either type). */
   lyricsOpacity: number;
-  /** Darkens the video under the lyrics, 0-80 % (Lyrics default 35, lip sync 0). */
+  /** Darkens the video under the lyrics, 0-80 % (Lyrics default 35, Video 0). */
   backgroundDim: number | null;
   /** The lyrics text size (either type). */
   lyricsSize: ArtistVideoClipLyricsSize;
@@ -111,11 +111,13 @@ export interface IArtistVideoClipInput extends ArtistVideoClipScenePicks {
 }
 
 const c = ArtistVideoClipInputConst;
+/** Anything that isn't "lyrics" (also the removed "lipsync") is a video. */
+export const clipType = (type: unknown): ArtistVideoClipType => (type === "lyrics" ? "lyrics" : "video");
 /** An option key (admins add picks in the Catalog). */
 const PICK_KEY = /^[a-z0-9-]{1,40}$/;
 export const artistVideoClipValidationSchema = z
   .object({
-    type: z.enum(c.types).default("lipsync"),
+    type: z.preprocess(clipType, z.enum(c.types)),
     prompt: z.string().max(c.maxPromptLength).optional(),
     // Older saved inputs may have up to 3 images: keep the first.
     images: z.preprocess(
@@ -123,15 +125,15 @@ export const artistVideoClipValidationSchema = z
       z.array(z.string().url()).max(c.maxImages),
     ),
     audioUrl: z.string().url().nonempty(),
-    scene: z.enum(c.scenes).default("song"),
+    resolution: z.enum(c.resolutions).default("1080p"),
+    aspectRatio: z.enum(c.aspectRatios).default("16:9"),
     location: z.string().regex(PICK_KEY).default("mountain"),
     weather: z.string().regex(PICK_KEY).default("sunny"),
     time: z.string().regex(PICK_KEY).default("sunrise"),
     mood: z.enum(c.moods).default("uplifting"),
-    backgroundImage: z.string().url().nullable().optional(),
     placePrompt: z.string().max(c.maxPlacePromptLength).optional(),
     backgroundVideoId: z.string().nullable().optional(),
-    lyrics: z.boolean().default(true),
+    lyrics: z.boolean().default(false),
     lyricsPosition: z.enum(c.lyricsPositions).default("center"),
     lyricsFont: z.enum(c.lyricsFonts).default("anton"),
     lyricsSize: z.enum(c.lyricsSizes).default("medium"),
@@ -140,8 +142,8 @@ export const artistVideoClipValidationSchema = z
     duration: z.number().optional(),
   })
   .superRefine((v, ctx) => {
-    if (v.type === "lipsync" && v.images.length < 1)
-      ctx.addIssue({ code: "custom", path: ["images"], message: "Add your character" });
+    if (v.type === "video" && v.images.length < 1 && !v.prompt?.trim())
+      ctx.addIssue({ code: "custom", path: ["images"], message: "Add a character or write a prompt" });
     if (v.type === "lyrics" && (v.duration ?? 0) > c.lyricsMaxSeconds)
       ctx.addIssue({
         code: "custom",

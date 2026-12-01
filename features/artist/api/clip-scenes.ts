@@ -20,19 +20,28 @@ export interface ClipBackgroundVideo {
   mood: string;
 }
 
+/** One of "our artists" (admin list). */
+export interface ClipCharacter {
+  id: string;
+  name: string;
+  imageUrl: string;
+}
+
 export interface ClipScenes {
   locations: ClipSceneOption<string>[];
   weathers: ClipSceneOption<string>[];
   times: ClipSceneOption<string>[];
   videos: ClipBackgroundVideo[];
+  characters: ClipCharacter[];
 }
 
-/** Until the list loads (or if it fails): the built-in picks, no videos. */
+/** Until the list loads (or if it fails): the built-in picks, no videos or characters. */
 const FALLBACK: ClipScenes = {
   locations: CLIP_LOCATIONS,
   weathers: CLIP_WEATHER,
   times: CLIP_TIMES,
   videos: [],
+  characters: [],
 };
 
 async function fetchClipScenes(): Promise<ClipScenes> {
@@ -52,10 +61,11 @@ async function fetchClipScenes(): Promise<ClipScenes> {
     weathers: fix(json.weathers, CLIP_WEATHER),
     times: fix(json.times, CLIP_TIMES),
     videos: json.videos ?? [],
+    characters: json.characters ?? [],
   };
 }
 
-/** The Location / Weather / Time picks and ready-made videos, edited in the admin Catalog. */
+/** The Location / Weather / Time picks, ready-made videos and characters, edited in the admin Catalog. */
 export function useClipScenes(): ClipScenes {
   const { data } = useQuery({
     queryKey: ["artist-clip-scenes"],

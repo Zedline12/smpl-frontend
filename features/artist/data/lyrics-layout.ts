@@ -28,12 +28,12 @@ export interface LyricsLayout {
   marginV: number;
   /** Left / right margins; share of the width. */
   marginH: number;
-  /** Lip sync only: the black outline and shadow offset, shares of the height. */
+  /** Video type only: the black outline and shadow offset, shares of the height. */
   outline: number;
   shadow: number;
 }
 
-/** For a `width`×`height` video (the preview is 16:9). `large`: the Lyrics type's style. */
+/** For a `width`×`height` video (the preview has its shape). `large`: the Lyrics type's style. */
 export function lyricsLayout(
   position: ArtistVideoClipLyricsPosition,
   size: ArtistVideoClipLyricsSize,

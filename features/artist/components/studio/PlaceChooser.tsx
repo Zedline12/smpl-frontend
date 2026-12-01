@@ -1,19 +1,18 @@
 "use client";
 import { type ReactNode, useState } from "react";
-import { Check, Film, ImagePlus, MapPin, PenLine, type LucideIcon } from "lucide-react";
+import { Check, Film, MapPin, PenLine, type LucideIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ArtistVideoClipInputConst } from "@/features/generation/types/models/artist-video-clip.type";
 import { cn } from "@/lib/utils";
 import type { ClipBackgroundVideo, ClipScenes } from "../../api/clip-scenes";
 import { useVideoClipBuilder } from "../../hooks/useVideoClipBuilder";
-import { ClipBackgroundPicker, ThumbPicker } from "./ClipInputs";
+import { ThumbPicker } from "./ClipInputs";
 
 type Clip = ReturnType<typeof useVideoClipBuilder>;
-type Source = "picks" | "photo" | "describe" | "video";
+type Source = "picks" | "describe" | "video";
 
 const SOURCES: Record<Source, { title: string; text: string; icon: LucideIcon }> = {
   picks: { title: "Pick a place", text: "Choose a location, the weather and the time of day.", icon: MapPin },
-  photo: { title: "Your own photo", text: "Upload a photo of the place; your character is put into it.", icon: ImagePlus },
   describe: { title: "Describe it", text: "Write the place in your own words.", icon: PenLine },
   video: { title: "Ready-made video", text: "Put your lyrics on one of our videos. Cheaper and faster.", icon: Film },
 };
@@ -27,24 +26,16 @@ const startLoop = (el: HTMLVideoElement | null) => {
 };
 
 /**
- * The place, as cards: each way of setting it opens its own window. Lip sync: pick /
- * photo / describe; Lyrics: pick / describe / ready-made video. The card in use is marked.
+ * The place, as cards: each way of setting it opens its own window (pick / describe /
+ * ready-made video). The card in use is marked and shows what is set.
  */
 export function PlaceChooser({ clip, scenes }: { clip: Clip; scenes: ClipScenes }) {
-  const lipsync = clip.type === "lipsync";
-  const sources: Source[] = lipsync ? ["picks", "photo", "describe"] : ["picks", "describe", "video"];
-  const active: Source = clip.backgroundVideoId
-    ? "video"
-    : clip.backgroundImage
-      ? "photo"
-      : clip.placePrompt
-        ? "describe"
-        : "picks";
+  const sources: Source[] = ["picks", "describe", "video"];
+  const active: Source = clip.backgroundVideoId ? "video" : clip.placePrompt ? "describe" : "picks";
   const [open, setOpen] = useState<Source | null>(null);
 
   // Each window's "Use this" sets its own way and clears the others.
   const apply = (source: Source, patch: () => void) => {
-    if (source !== "photo") clip.set("backgroundImage", null);
     if (source !== "describe") clip.set("placePrompt", "");
     if (source !== "video") clip.set("backgroundVideoId", null);
     patch();
@@ -63,14 +54,13 @@ export function PlaceChooser({ clip, scenes }: { clip: Clip; scenes: ClipScenes 
         {[location?.label, weather?.label, time?.label].filter(Boolean).join(" · ")}
       </Preview>
     ),
-    photo: clip.backgroundImage ? <Preview image={clip.backgroundImage}>Your photo</Preview> : null,
     describe: clip.placePrompt ? <Preview quote>{clip.placePrompt}</Preview> : null,
     video: video ? <Preview image={video.thumbnail}>{video.title}</Preview> : null,
   };
 
   return (
     <>
-      <div className={cn("grid gap-4", sources.length === 3 && "lg:grid-cols-3")} role="radiogroup" aria-label="The place">
+      <div className="flex flex-col gap-2" role="radiogroup" aria-label="The place">
         {sources.map((source) => {
           const { title, text, icon: Icon } = SOURCES[source];
           const on = active === source;
@@ -83,7 +73,7 @@ export function PlaceChooser({ clip, scenes }: { clip: Clip; scenes: ClipScenes 
               disabled={clip.pending}
               onClick={() => setOpen(source)}
               className={cn(
-                "group relative flex flex-col gap-3 overflow-hidden rounded-3xl border p-4 text-left transition-all hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-40",
+                "group relative flex flex-col gap-3 overflow-hidden rounded-2xl border p-3 text-left transition-all disabled:pointer-events-none disabled:opacity-40",
                 on
                   ? "border-primary/60 bg-primary/[0.08] shadow-[0_0_30px_-14px_var(--color-primary)]"
                   : "border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.05]",
@@ -108,11 +98,7 @@ export function PlaceChooser({ clip, scenes }: { clip: Clip; scenes: ClipScenes 
                   </span>
                 )}
               </div>
-              {preview[source] ?? (
-                <span className="flex aspect-video w-full items-center justify-center rounded-2xl border border-dashed border-white/10 text-xs text-white/35">
-                  Tap to set it up
-                </span>
-              )}
+              {on && preview[source]}
             </button>
           );
         })}
@@ -131,17 +117,10 @@ export function PlaceChooser({ clip, scenes }: { clip: Clip; scenes: ClipScenes 
           })
         }
       />
-      <PhotoWindow
-        open={open === "photo"}
-        onClose={() => setOpen(null)}
-        initial={clip.backgroundImage}
-        onUse={(url) => apply("photo", () => clip.set("backgroundImage", url))}
-      />
       <DescribeWindow
         open={open === "describe"}
         onClose={() => setOpen(null)}
         initial={clip.state.placePrompt ?? ""}
-        lyrics={!lipsync}
         onUse={(text) => apply("describe", () => clip.set("placePrompt", text))}
       />
       <VideoWindow
@@ -272,37 +251,6 @@ function PicksWindow({
   );
 }
 
-function PhotoWindow({
-  open,
-  onClose,
-  initial,
-  onUse,
-}: {
-  open: boolean;
-  onClose: () => void;
-  initial: string | null;
-  onUse: (url: string) => void;
-}) {
-  const [url, setUrl] = useState(initial);
-  const [wasOpen, setWasOpen] = useState(open);
-  if (open !== wasOpen) {
-    setWasOpen(open);
-    if (open) setUrl(initial);
-  }
-  return (
-    <Window
-      open={open}
-      onClose={onClose}
-      title="Your own photo"
-      description="A photo of the place. Your character is put into it, with its look, light and weather."
-      canUse={!!url}
-      onUse={() => url && onUse(url)}
-    >
-      <ClipBackgroundPicker value={url} onChange={setUrl} />
-    </Window>
-  );
-}
-
 const DESCRIBE_EXAMPLES = [
   "A neon-lit night market in Tokyo after the rain",
   "A quiet library with tall wooden shelves and warm lamps",
@@ -313,13 +261,11 @@ function DescribeWindow({
   open,
   onClose,
   initial,
-  lyrics,
   onUse,
 }: {
   open: boolean;
   onClose: () => void;
   initial: string;
-  lyrics: boolean;
   onUse: (text: string) => void;
 }) {
   const [text, setText] = useState(initial);
@@ -334,11 +280,7 @@ function DescribeWindow({
       open={open}
       onClose={onClose}
       title="Describe the place"
-      description={
-        lyrics
-          ? "Say where the video is: the place, the light, what's around. We make a video of it for your lyrics."
-          : "Say where your character is: the place, the light, what's around. We make the scene from it."
-      }
+      description="Say where the video is: the place, the light, what's around. We make a video of it for your lyrics."
       canUse={!!text.trim()}
       onUse={() => onUse(text.trim())}
     >

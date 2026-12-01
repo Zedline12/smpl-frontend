@@ -148,6 +148,12 @@ export function useRecreateMedia() {
         audios: old.audios ?? [],
       };
     }
+    // Lip-sync clips (removed): the same character as a Video clip.
+    if (model === AiModelsEnum.SMPL_ARTIST_VIDEO_CLIP && input.type !== "lyrics") {
+      input = { ...input, type: "video" };
+      delete input.scene;
+      delete input.backgroundImage;
+    }
     setMediaType(media.type as GenerationTypeEnum);
     setModel(model);
     // After setModel (which clears it): the next generation is a remake of this one.

@@ -1,12 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Image as ImageIcon, Plus, Upload, Video as VideoIcon, X } from "lucide-react";
+import { Image as ImageIcon, Loader2, Plus, Upload, Video as VideoIcon, X } from "lucide-react";
 import { useAiModelStore } from "@/stores/useAiGenerationControlStore";
 import { AiModelsEnum } from "@/features/generation/enums/models.enum";
 import { KlingOmniLimits } from "@/features/generation/types/models/kling-4-0.type";
 import { MediaThumb } from "@/components/MediaThumb";
 import { MediaManagerDialog } from "@/features/generation/components/prompt/MediaManagerDialog";
+import {
+  KlingUpscaleWatcher,
+  KlingVideoSizeDialog,
+  findKlingVideoIssue,
+  useKlingVideoFix,
+  useUpscalingUrls,
+} from "@/features/generation/components/KlingVideoSizeDialog";
 
 type KlingModel = AiModelsEnum.KLING_4_0 | AiModelsEnum.KLING_4_0_FLASH;
 type KlingState = { prompt?: string; images?: string[]; videos?: string[]; audio?: string };
@@ -29,6 +36,8 @@ export function Kling40RefPanel({ model }: { model: KlingModel }) {
   const s = states[model] as KlingState | undefined;
   const set = (k: keyof KlingState, v: unknown) => raw(model, k, v);
   const [dlg, setDlg] = useState<Kind | null>(null);
+  const setIssue = useKlingVideoFix((st) => st.setIssue);
+  const upscaling = useUpscalingUrls(model);
 
   if (!s) return null;
   const refs: Record<Kind, string[]> = { images: s.images ?? [], videos: s.videos ?? [] };
@@ -90,6 +99,12 @@ export function Kling40RefPanel({ model }: { model: KlingModel }) {
                 return (
                   <div key={url + i} className="group/ref relative aspect-square w-full overflow-hidden rounded-xl border border-white/10">
                     <MediaThumb url={url} type={kind === "videos" ? "video" : "image"} />
+                    {kind === "videos" && upscaling.has(url) && (
+                      <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/60 text-[10px] font-medium text-white backdrop-blur-[1px]">
+                        <Loader2 className="size-4 animate-spin" />
+                        Upscaling…
+                      </span>
+                    )}
                     <button
                       type="button"
                       onClick={() => addTag(label)}
@@ -146,11 +161,17 @@ export function Kling40RefPanel({ model }: { model: KlingModel }) {
         mediaType="video"
         selectedImages={refs.videos}
         onSelect={(urls) => {
-          set("videos", urls.slice(0, KlingOmniLimits.maxVideos));
+          const next = urls.slice(0, KlingOmniLimits.maxVideos);
+          set("videos", next);
           setDlg(null);
+          // Kling refuses videos outside 700–4553 px wide: offer another or an upscale now.
+          const added = next.filter((u) => !refs.videos.includes(u));
+          void findKlingVideoIssue(model, added).then((issue) => issue && setIssue(issue));
         }}
         maxSelections={KlingOmniLimits.maxVideos}
       />
+      <KlingVideoSizeDialog />
+      <KlingUpscaleWatcher />
     </>
   );
 }

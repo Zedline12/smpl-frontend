@@ -26,28 +26,32 @@ const startLoop = (el: HTMLVideoElement | null) => {
   void el.play().catch(() => {});
 };
 
+/** The frame the lines are drawn on (the preview has its shape). */
+const FRAMES: Record<string, [number, number]> = { "16:9": [1920, 1080], "9:16": [1080, 1920], "1:1": [1080, 1080] };
+
 /**
- * The lyrics settings with a live preview (both clip types): font, Center / Bottom, and a
- * 16:9 looping video with a sample line in that font and place. Lip sync has an on/off.
+ * The lyrics settings with a live preview (both clip types): font, size, Center / Bottom,
+ * and a looping video with a sample line in that font and place. Video has an on/off.
  */
 export function LyricsStylePanel({ clip }: { clip: Clip }) {
   const { set, pending } = clip;
-  const lipsync = clip.type === "lipsync";
-  const on = !lipsync || clip.lyrics;
+  const isVideo = clip.type === "video";
+  const on = !isVideo || clip.lyrics;
   const { videos } = useClipScenes();
   const font = CLIP_FONT_OPTIONS.find((f) => f.id === clip.lyricsFont) ?? CLIP_FONT_OPTIONS[0];
+  const [width, height] = FRAMES[isVideo ? clip.aspectRatio : "16:9"] ?? FRAMES["16:9"];
   const bottom = clip.lyricsPosition === "bottom";
-  const layout = lyricsLayout(clip.lyricsPosition, clip.lyricsSize, !lipsync);
+  const layout = lyricsLayout(clip.lyricsPosition, clip.lyricsSize, !isVideo, width, height);
   // The chosen ready-made video (or the first): its thumbnail photo when it has one.
   const backdrop = videos.find((v) => v.id === clip.backgroundVideoId) ?? videos[0];
   const imageUrl = LYRICS_PREVIEW_VIDEO_URL ? "" : backdrop?.thumbnail || "";
   const videoUrl = LYRICS_PREVIEW_VIDEO_URL || (imageUrl ? "" : backdrop?.videoUrl || "");
 
   return (
-    <div className="flex flex-col gap-4">
-      <h2 className="text-xl font-bold text-white">Lyrics</h2>
-      {lipsync && (
-        <div className="w-52">
+    <div className="flex flex-col gap-2">
+      <span className="px-0.5 text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">Lyrics</span>
+      {isVideo && (
+        <div>
           <Segmented
             small
             label=""
@@ -60,10 +64,10 @@ export function LyricsStylePanel({ clip }: { clip: Clip }) {
       )}
 
       {on && (
-        <div className="grid gap-5 rounded-3xl border border-white/[0.07] bg-black/25 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:p-5">
+        <div className="flex flex-col-reverse gap-5 rounded-2xl border border-white/[0.07] bg-black/25 p-3">
           <div className="flex flex-col gap-5">
             <ClipFontPicker value={clip.lyricsFont} onChange={(f) => set("lyricsFont", f)} disabled={pending} />
-            <div className="w-56">
+            <div>
               <Segmented
                 small
                 label="Text size"
@@ -89,7 +93,7 @@ export function LyricsStylePanel({ clip }: { clip: Clip }) {
               onChange={(v) => set("backgroundDim", v)}
               disabled={pending}
             />
-            <div className="w-56">
+            <div>
               <Segmented
                 small
                 label="Position"
@@ -101,7 +105,10 @@ export function LyricsStylePanel({ clip }: { clip: Clip }) {
             </div>
           </div>
 
-          <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/10 bg-black">
+          <div
+            className={cn("relative mx-auto overflow-hidden rounded-xl border border-white/10 bg-black", height > width ? "w-1/2" : "w-full")}
+            style={{ aspectRatio: `${width} / ${height}` }}
+          >
             {/* Shows when there's no video (or while it loads). */}
             <div
               className="absolute inset-0 animate-pulse"
@@ -156,7 +163,7 @@ export function LyricsStylePanel({ clip }: { clip: Clip }) {
                       : {}),
                   }}
                 >
-                  {lipsync || !bottom ? SAMPLE_SHORT : SAMPLE}
+                  {!bottom || height > width ? SAMPLE_SHORT : SAMPLE}
                 </span>
               </div>
             </div>

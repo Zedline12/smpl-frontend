@@ -1,6 +1,5 @@
 "use client";
-import { useState } from "react";
-import { ChevronDown, ImagePlus, Smile, X } from "lucide-react";
+import { ChevronDown, Smile } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -9,13 +8,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { MENU_CONTENT_CLASS } from "@/features/media/components/actions/MediaCardActions";
-import { MediaManagerDialog } from "@/features/generation/components/prompt/MediaManagerDialog";
 import {
-  ArtistVideoClipInputConst,
   ArtistVideoClipLyricsFont,
   ArtistVideoClipLyricsPosition,
   ArtistVideoClipMood,
-  ArtistVideoClipScene,
   ArtistVideoClipType,
 } from "@/features/generation/types/models/artist-video-clip.type";
 import type { ClipSceneOption } from "../../data/clip-scene";
@@ -24,32 +20,23 @@ import { MOODS } from "../../data/presets";
 import { DiscMenuButton } from "../DiscMenuButton";
 import { studioLabel } from "./ChipGroup";
 
-/** Lip sync: the character sings; Lyrics: a picture with the song's lyrics. */
+/** Video: a Kling 4.0 video of the character; Lyrics: a video with the song's lyrics. */
 export const CLIP_TYPE_OPTIONS: { id: ArtistVideoClipType; label: string }[] = [
-  { id: "lipsync", label: "Lip sync" },
+  { id: "video", label: "Video" },
   { id: "lyrics", label: "Lyrics" },
 ];
 
-/** Scene: a Nano Banana scene from the picks, or the photo as is. */
-export const CLIP_SCENE_OPTIONS: { id: ArtistVideoClipScene; label: string }[] = [
-  { id: "song", label: "Song scene" },
-  { id: "original", label: "Original photo" },
-];
-
-/** Lip sync: lyrics burned in (on by default) or none ("on"/"off": the rail takes string ids). */
+/** Video: lyrics burned in or none ("on"/"off": the rail takes string ids). */
 export const CLIP_LYRICS_OPTIONS: { id: "off" | "on"; label: string }[] = [
   { id: "on", label: "On" },
   { id: "off", label: "Off" },
 ];
 
-/** Lyrics type: where the lines sit. */
+/** Where the lyric lines sit. */
 export const CLIP_LYRICS_POSITION_OPTIONS: { id: ArtistVideoClipLyricsPosition; label: string }[] = [
   { id: "center", label: "Center" },
   { id: "bottom", label: "Bottom" },
 ];
-
-export const ORIGINAL_PHOTO_HINT = "Your photo is animated as is: its background and shape stay.";
-export const BACKGROUND_SET_HINT = "Your background image sets the place: Location, Weather and Time are off.";
 
 /** A scene option's 16:9 face: its thumbnail, or its gradient and emoji until it has one. */
 function ThumbFace<Id extends string>({
@@ -226,136 +213,6 @@ export function ClipMoodPicker({
       disabled={disabled}
       onChange={(next) => next[0] && onChange(next[0])}
     />
-  );
-}
-
-/** The optional background image: a 16:9 tile, or a small thumbnail in the phone dock. */
-export function ClipBackgroundPicker({
-  value,
-  onChange,
-  compact,
-  disabled,
-}: {
-  value: string | null;
-  onChange: (url: string | null) => void;
-  compact?: boolean;
-  disabled?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const size = compact ? "h-10 w-[4.5rem] shrink-0 rounded-xl" : "aspect-video w-full rounded-2xl";
-
-  return (
-    <>
-      {value ? (
-        <div className={cn("group relative overflow-hidden border border-primary/40 bg-black/40", size)}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img loading="lazy" decoding="async" src={value} alt="Background" className="h-full w-full object-cover" />
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => onChange(null)}
-            aria-label="Remove background image"
-            className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-black/70 text-white/80 hover:text-white"
-          >
-            <X className="size-3" />
-          </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => setOpen(true)}
-          aria-label="Add background image"
-          className={cn(
-            "flex flex-col items-center justify-center gap-1.5 border border-dashed border-white/15 bg-white/[0.03] text-white/60 transition-colors hover:border-white/30 hover:text-white disabled:opacity-40",
-            size,
-          )}
-        >
-          <ImagePlus className={compact ? "size-4" : "size-5"} />
-          {compact ? (
-            <span className="text-[9px] font-semibold">Background</span>
-          ) : (
-            <span className="text-[11px] font-semibold">Add background image</span>
-          )}
-        </button>
-      )}
-      <MediaManagerDialog
-        open={open}
-        onOpenChange={(o) => !o && setOpen(false)}
-        selectedImages={value ? [value] : []}
-        onSelect={(urls: string[]) => {
-          onChange(urls[0] ?? null);
-          setOpen(false);
-        }}
-        maxSelections={1}
-        mediaType="image"
-      />
-    </>
-  );
-}
-
-/** Up to three character images (the first is the main one). */
-export function ClipCharacterPicker({
-  images,
-  onChange,
-  compact,
-  disabled,
-}: {
-  images: string[];
-  onChange: (images: string[]) => void;
-  compact?: boolean;
-  disabled?: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const { maxImages } = ArtistVideoClipInputConst;
-  const size = compact ? "size-10 rounded-xl" : "aspect-square w-64 rounded-3xl";
-
-  return (
-    <>
-      <div className={compact ? "flex shrink-0 gap-1.5" : "flex flex-wrap justify-center gap-3"}>
-        {images.map((url, i) => (
-          <div key={url} className={cn("group relative overflow-hidden border border-white/10 bg-black/40", size)}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img loading="lazy" decoding="async" src={url} alt={`Character ${i + 1}`} className="h-full w-full object-cover" />
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={() => onChange(images.filter((u) => u !== url))}
-              aria-label="Remove image"
-              className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-black/70 text-white/80 hover:text-white"
-            >
-              <X className="size-3" />
-            </button>
-          </div>
-        ))}
-        {images.length < maxImages && (!compact || images.length === 0) && (
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => setOpen(true)}
-            aria-label="Add character"
-            className={cn(
-              "flex flex-col items-center justify-center gap-1.5 border border-dashed border-white/15 bg-white/[0.03] text-white/60 transition-colors hover:border-white/30 hover:text-white disabled:opacity-40",
-              size,
-            )}
-          >
-            <ImagePlus className={compact ? "size-4" : "size-10"} />
-            {!compact && <span className="text-base font-semibold">{images.length ? "Add more" : "Add character"}</span>}
-          </button>
-        )}
-      </div>
-      <MediaManagerDialog
-        open={open}
-        onOpenChange={(o) => !o && setOpen(false)}
-        selectedImages={images}
-        onSelect={(urls: string[]) => {
-          onChange(urls.slice(0, maxImages));
-          setOpen(false);
-        }}
-        maxSelections={maxImages}
-        mediaType="image"
-      />
-    </>
   );
 }
 

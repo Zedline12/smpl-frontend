@@ -493,7 +493,7 @@ export const STUDIO_MODELS: Model[] = [
   {
     id: AiModelsEnum.SMPL_ARTIST_VIDEO_CLIP,
     name: "Artist Video Clip",
-    description: "Your character sings your song in a music video.",
+    description: "A music video for your song: your character, or its lyrics.",
     svg: (
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none">
         <path stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"

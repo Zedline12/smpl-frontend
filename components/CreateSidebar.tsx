@@ -41,6 +41,7 @@ import {
   VEO3_RESOLUTIONS,
   VEO3_DURATION_SECONDS,
 } from "@/features/generation/types/models/veo-3.type";
+import { toast } from "sonner";
 import { KlingV3TextToVideoInputConst } from "@/features/generation/types/models/kling-v3-text-to-video.type";
 import { Seedance20InputConst } from "@/features/generation/types/models/seedance-2.0.type";
 import { Seedance25InputConst } from "@/features/generation/types/models/seedance-2.5.type";
@@ -78,9 +79,11 @@ import {
 } from "@/features/generation/types/models/seedance-2.5-ref-to-video.type";
 import { Seedance25RefPanel } from "@/components/Seedance25RefPanel";
 import { Kling40RefPanel } from "@/components/Kling40RefPanel";
+import { findKlingVideoIssue, isKlingOmni, useKlingVideoFix } from "@/features/generation/components/KlingVideoSizeDialog";
 import { MediaThumb } from "@/components/MediaThumb";
 import { Kling40FlashInputConst, Kling40InputConst } from "@/features/generation/types/models/kling-4-0.type";
 import { readVideoDuration } from "@/features/artist/utils/audio-clip";
+import { MediaInfo, readMediaInfo } from "@/features/generation/utils/media-info";
 import { VoicePickerButton } from "@/features/voice-changer/components/VoicePicker";
 import {
   IVoiceChangerInput,
@@ -1333,40 +1336,6 @@ function OmniHumanV2Panel() {
 
 // ─── edit tools (reframe / upscale / fps boost) ───────────────────────────────
 
-type MediaInfo = { width: number; height: number; duration: number };
-
-/** Size (and length, for videos) of a picked file, read by the browser; null if it can't. */
-function readMediaInfo(url: string, type: "image" | "video"): Promise<MediaInfo | null> {
-  return new Promise((resolve) => {
-    const timer = setTimeout(() => resolve(null), 15_000);
-    const done = (info: MediaInfo | null) => {
-      clearTimeout(timer);
-      resolve(info);
-    };
-    if (type === "image") {
-      const img = new window.Image();
-      img.onload = () => done({ width: img.naturalWidth, height: img.naturalHeight, duration: 0 });
-      img.onerror = () => done(null);
-      img.src = url;
-      return;
-    }
-    const video = document.createElement("video");
-    video.preload = "metadata";
-    video.muted = true;
-    video.onloadedmetadata = () => {
-      done({
-        width: video.videoWidth,
-        height: video.videoHeight,
-        duration: Number.isFinite(video.duration) ? video.duration : 0,
-      });
-      video.removeAttribute("src");
-      video.load();
-    };
-    video.onerror = () => done(null);
-    video.src = url;
-  });
-}
-
 const L = MediaEditToolLimits;
 const EDIT_TOOL_COPY: Partial<Record<AiModelsEnum, { label: string; hint: string; maxSeconds?: number }>> = {
   [AiModelsEnum.SMPL_IMAGE_REFRAME]: { label: "Image to reframe", hint: "Pick a new aspect ratio and how to fill it." },
@@ -1733,8 +1702,31 @@ function GenerateButton() {
     return v ? v.safeParse(styled.forValidation).success : false;
   };
 
+  const [checkingVideos, setCheckingVideos] = useState(false);
+
+  /** Kling 4.0 reference videos outside 700–4553 px wide: show the fix popup instead of submitting. */
+  const klingVideosBlocked = async () => {
+    if (!isKlingOmni(model)) return false;
+    const fix = useKlingVideoFix.getState();
+    if (Object.values(fix.upscales).some((u) => u.model === model)) {
+      toast.info("Waiting for the upscale to finish", { description: "The upscaled video replaces the reference by itself." });
+      return true;
+    }
+    const videos = ((states[model] as { videos?: string[] } | undefined)?.videos ?? []);
+    if (!videos.length) return false;
+    setCheckingVideos(true);
+    try {
+      const issue = await findKlingVideoIssue(model, videos);
+      if (issue) fix.setIssue(issue);
+      return !!issue;
+    } finally {
+      setCheckingVideos(false);
+    }
+  };
+
   const handleGenerate = async () => {
     try {
+      if (await klingVideosBlocked()) return;
       queryClient.invalidateQueries({ queryKey: ["current-user"] });
       await generation.mutateAsync({
         model,
@@ -1760,15 +1752,15 @@ function GenerateButton() {
         <button
           type="button"
           onClick={handleGenerate}
-          disabled={!valid || generation.isPending}
+          disabled={!valid || generation.isPending || checkingVideos}
           className={`w-full flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed ${
             valid ? "bg-primary text-white hover:bg-primary/90" : "bg-primary/40 text-white/60"
           }`}
         >
-          {generation.isPending ? (
+          {generation.isPending || checkingVideos ? (
             <>
               <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              Generating…
+              {checkingVideos ? "Checking videos…" : "Generating…"}
             </>
           ) : (
             <>

@@ -6,6 +6,7 @@ import { GenerationTypeEnum } from "@/features/generation/types/generation";
 import {
   ArtistVideoClipInputConst,
   IArtistVideoClipInput,
+  clipType,
 } from "@/features/generation/types/models/artist-video-clip.type";
 import {
   useGenerateMutation,
@@ -32,7 +33,7 @@ export const clipMaxSeconds = (type: IArtistVideoClipInput["type"] | undefined) 
 export const clipSeconds = (sec: number, max: number = maxSeconds) =>
   Math.min(max, Math.max(minSeconds, Math.round(sec)));
 
-/** Everything the video clip inputs need (desktop panel and phone dock share it). */
+/** Everything the video clip inputs need (its sidebar). */
 export function useVideoClipBuilder() {
   const { user } = useAuth();
   const { projectId, templateMode } = useAiGenerationControlStore();
@@ -44,7 +45,7 @@ export function useVideoClipBuilder() {
   ) => setField(CLIP_MODEL, key, value);
 
   const { audio, setAudio, preparing, setPreparing } = useClipAudioStore();
-  const { data: cost } = useGenerationCostQuery();
+  const { data: cost, error: costError } = useGenerationCostQuery();
   const generation = useGenerateMutation();
   const templateGeneration = useGenerateTemplateMutation();
 
@@ -65,11 +66,12 @@ export function useVideoClipBuilder() {
     }
   };
 
-  // Saved states from before these options have none: lip sync, the Song scene, no lyrics.
-  const type = state.type ?? "lipsync";
-  const scene = state.scene ?? "song";
-  const lyrics = state.lyrics ?? true;
-  const lyricsPosition = state.lyricsPosition ?? "center";
+  // Saved states from before these options have none; an old "lipsync" is a video.
+  const type = clipType(state.type);
+  const resolution = state.resolution ?? "1080p";
+  const aspectRatio = state.aspectRatio ?? "16:9";
+  const lyrics = state.lyrics ?? false;
+  const lyricsPosition = state.lyricsPosition ?? (type === "lyrics" ? "center" : "bottom");
   const lyricsFont = state.lyricsFont ?? "anton";
   const lyricsSize = state.lyricsSize ?? "medium";
   const lyricsOpacity = state.lyricsOpacity ?? ArtistVideoClipInputConst.lyricsOpacity.default;
@@ -77,35 +79,26 @@ export function useVideoClipBuilder() {
     state.backgroundDim ??
     (type === "lyrics"
       ? ArtistVideoClipInputConst.backgroundDim.lyricsDefault
-      : ArtistVideoClipInputConst.backgroundDim.lipsyncDefault);
+      : ArtistVideoClipInputConst.backgroundDim.videoDefault);
   const maxClipSeconds = clipMaxSeconds(type);
-  const backgroundImage = state.backgroundImage || null;
   /** Lyrics type: a ready-made background video instead of the picks. */
   const backgroundVideoId = type === "lyrics" ? state.backgroundVideoId || null : null;
-  /** The place in the user's own words (replaces the picks); not with a photo or a ready-made video. */
-  const placePrompt =
-    (type === "lyrics" || scene === "song") && !backgroundVideoId && !(type === "lipsync" && backgroundImage)
-      ? (state.placePrompt ?? "").trim()
-      : "";
+  /** Lyrics: the place in the user's own words (replaces the picks). */
+  const placePrompt = type === "lyrics" && !backgroundVideoId ? (state.placePrompt ?? "").trim() : "";
   const picks = {
     location: state.location ?? UPLOAD_SCENE_DEFAULTS.location,
     weather: state.weather ?? UPLOAD_SCENE_DEFAULTS.weather,
     time: state.time ?? UPLOAD_SCENE_DEFAULTS.time,
     mood: state.mood ?? UPLOAD_SCENE_DEFAULTS.mood,
   };
-  /** The scene picks matter: Lyrics, or lip sync's Song scene. */
-  const usesScene = type === "lyrics" || scene === "song";
-  /** Only lip sync's Song scene takes a background image (a lyrics video is text-to-video). */
-  const usesBackground = type === "lipsync" && scene === "song";
-  const missing =
-    type === "lipsync" && !state.images.length
-      ? "Add your character"
-      : !audio
-        ? "Choose part of a song"
-        : null;
+  const missing = !audio
+    ? "Choose part of a song"
+    : type === "video" && !state.images.length && !state.prompt.trim()
+      ? "Add a character or write a prompt"
+      : null;
   const pending =
     preparing || generation.isPending || templateGeneration.isPending;
-  const canGenerate = !missing && (templateMode || !!projectId) && !pending;
+  const canGenerate = !missing && !costError && (templateMode || !!projectId) && !pending;
 
   const generate = async () => {
     if (!audio || missing) return;
@@ -127,14 +120,14 @@ export function useVideoClipBuilder() {
     } finally {
       setPreparing(false);
     }
-    // The original photo is animated as is: no prompt or background goes with it. A
-    // lyric video has no character or background image and always has lyrics.
+    // A lyric video has no character and always has lyrics.
     const lyricsType = type === "lyrics";
     const input: IArtistVideoClipInput = {
       ...state,
       ...picks,
       type,
-      scene,
+      resolution,
+      aspectRatio,
       lyrics: lyricsType || lyrics,
       lyricsPosition,
       lyricsFont,
@@ -142,10 +135,9 @@ export function useVideoClipBuilder() {
       lyricsOpacity,
       backgroundDim,
       images: lyricsType ? [] : state.images,
-      prompt: usesScene && !backgroundVideoId ? state.prompt.trim() : "",
+      prompt: !backgroundVideoId ? state.prompt.trim() : "",
       backgroundVideoId,
       placePrompt,
-      backgroundImage: usesBackground ? backgroundImage : null,
       duration: clipSeconds(audio.lengthSec, maxClipSeconds),
       audioUrl,
     };
@@ -164,7 +156,8 @@ export function useVideoClipBuilder() {
     state,
     set,
     type,
-    scene,
+    resolution,
+    aspectRatio,
     lyrics,
     lyricsPosition,
     lyricsFont,
@@ -172,13 +165,9 @@ export function useVideoClipBuilder() {
     lyricsOpacity,
     backgroundDim,
     maxClipSeconds,
-    /** The background image, where it's used (lip sync's Song scene). */
-    backgroundImage: usesBackground ? backgroundImage : null,
     picks,
     backgroundVideoId,
     placePrompt,
-    usesScene,
-    usesBackground,
     /** The picks came from the chosen song's mood (not the upload defaults). */
     pickedFromSong: !!audio?.source.song?.moods.length,
     audio,
@@ -187,6 +176,8 @@ export function useVideoClipBuilder() {
     preparing,
     pending,
     canGenerate,
+    /** Why it can't be priced (then it can't be generated). */
+    costError: costError?.message ?? null,
     creditsCost: cost?.creditsCost ?? 0,
     generate,
     label: preparing

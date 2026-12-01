@@ -134,7 +134,7 @@ export function Segmented<Id extends string>({
             onClick={() => onChange(o.id)}
             className={cn(
               small
-                ? "h-8 min-w-[4rem] flex-1 rounded-lg border px-2.5 text-xs font-semibold transition-all disabled:opacity-40"
+                ? "h-8 min-w-[2.75rem] flex-1 rounded-lg border px-2 text-xs font-semibold transition-all disabled:opacity-40"
                 : "h-11 min-w-[4.5rem] flex-1 rounded-xl border px-3 text-sm font-semibold transition-all disabled:opacity-40",
               value === o.id
                 ? "border-primary bg-primary/25 text-white shadow-[0_0_18px_-8px_var(--color-primary)]"

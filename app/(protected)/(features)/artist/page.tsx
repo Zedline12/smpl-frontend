@@ -4,6 +4,7 @@ import { useAiGenerationControlStore } from "@/stores/useAiGenerationControlStor
 import { GenerationTypeEnum } from "@/features/generation/types/generation";
 import { ArtistStudioPanel } from "@/features/artist/components/studio/ArtistStudioPanel";
 import { ArtistLibrary } from "@/features/artist/components/studio/ArtistLibrary";
+import { VideoClipSidebar } from "@/features/artist/components/studio/VideoClipSidebar";
 import { ClipLibrary } from "@/features/artist/components/studio/ClipLibrary";
 import { PlayerBar } from "@/features/artist/components/studio/PlayerBar";
 import { SpectrumBackdrop } from "@/features/artist/components/studio/SpectrumBackdrop";
@@ -24,8 +25,8 @@ import {
 } from "@/features/artist/stores/useArtistPlayerStore";
 
 /**
- * The Artist page. Sidebar sections (`?view=`): Home, the studio (create a song, or make a
- * video clip of one with `?tab=clip`) with its library below; Your songs; Your clips.
+ * The Artist page. Sections (`?view=`): Home, the song studio with its library below, or
+ * (`?tab=clip`) the video clip sidebar with the clips next to it; Your songs; Your clips.
  */
 export default function ArtistPage() {
   const { model, setMediaType, setModel } = useAiGenerationControlStore();
@@ -58,6 +59,30 @@ export default function ArtistPage() {
   // The settings read the selected model's state; wait until it's selected (it drives the cost).
   const ready = model === pageModel;
 
+  if (home && mode === "clip")
+    return (
+      <div className="relative flex h-full">
+        <ArtistSidebar />
+        {/* Phones: the sidebar (most of the screen) with the clips below it, one scroll. */}
+        <div className="min-w-0 flex-1 overflow-y-auto md:grid md:grid-cols-[minmax(300px,22%)_1fr] md:overflow-hidden">
+          <div className="px-3 pb-3 md:hidden">
+            <ArtistSectionTabs />
+          </div>
+          <div
+            className={`mx-3 h-[80dvh] min-w-0 overflow-hidden rounded-2xl border border-border md:mx-0 md:h-full md:rounded-none md:border-0 ${hasTrack ? "md:pb-24" : ""}`}
+          >
+            {ready && <VideoClipSidebar />}
+          </div>
+          <div className="relative min-w-0 md:h-full md:overflow-y-auto md:[scrollbar-width:thin]">
+            <div className={`px-3 pt-5 sm:px-6 ${hasTrack ? "pb-28" : "pb-10"}`}>
+              <ClipLibrary full />
+            </div>
+          </div>
+        </div>
+        <PlayerBar />
+      </div>
+    );
+
   return (
     // The sidebar is a full-height rail on the left; only the body scrolls.
     <div className="relative flex h-full">
@@ -74,8 +99,6 @@ export default function ArtistPage() {
             <ClipLibrary full />
           ) : section === "songs" ? (
             <ArtistLibrary full />
-          ) : mode === "clip" ? (
-            <ClipLibrary />
           ) : (
             <ArtistLibrary />
           )}

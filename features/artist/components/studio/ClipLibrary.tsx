@@ -81,7 +81,7 @@ export function ClipLibrary({ full }: { full?: boolean } = {}) {
         </div>
       ) : clips.length === 0 && running.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-white/10 py-14 text-center text-sm text-white/45">
-          {full ? "No clips yet. Make one from Home." : "No clips yet. Pick a clip type and a song part above."}
+          {full ? "No clips yet. Choose a song part and make your first one." : "No clips yet. Choose a song part and a character to make your first one."}
         </p>
       ) : (
         <div className={GRID}>

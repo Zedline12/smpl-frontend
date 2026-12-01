@@ -14,7 +14,7 @@ const COPY = {
   },
   clip: {
     title: "Make a video clip",
-    text: "Turn a part of your song into a music video: your character singing it, or a lyrics video of the place it belongs in.",
+    text: "Turn a part of your song into a music video: your character in its mood, or a lyrics video of the place it belongs in.",
   },
 } as const;
 
