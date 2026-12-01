@@ -4,7 +4,7 @@ import { SubscriptionPlansTable } from "@/features/admin/subscriptions/component
 import { AccountDefaultsCard } from "@/features/admin/subscriptions/components/AccountDefaultsCard";
 
 export default async function SubscriptionsPage() {
-  const json = await fetchWithToken("/subscription-plans").then((res) =>
+  const json = await fetchWithToken("/subscription-plans?includeHidden=true").then((res) =>
     res.json(),
   );
   

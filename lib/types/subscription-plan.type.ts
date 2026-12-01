@@ -18,6 +18,9 @@ export interface SubscriptionPlan {
 
   stripePriceId: string;
 
+  /** False: hidden from new subscribers. */
+  active?: boolean;
+
   /** Rank that tells upgrades from downgrades (higher = better); missing on some responses. */
   tier?: number | null;
 

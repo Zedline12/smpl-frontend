@@ -37,7 +37,12 @@ export function SubscriptionPlansTable({ plans }: { plans: SubscriptionPlan[] })
           <tbody>
             {plans.map((plan) => (
               <tr key={plan.id} className="border-b border-neutral-800 bg-neutral-950 hover:bg-neutral-900">
-                <td className="px-6 py-4 font-medium text-white">{plan.name}</td>
+                <td className="px-6 py-4 font-medium text-white">
+                  {plan.name}
+                  {plan.active === false && (
+                    <span className="ml-2 rounded-full bg-amber-900/30 px-2 py-0.5 text-xs font-medium text-amber-300">Hidden</span>
+                  )}
+                </td>
                 <td className="px-6 py-4">${plan.priceAmount}</td>
                 <td className="px-6 py-4">{plan.creditsPerMonth}</td>
                 <td className="px-6 py-4">{plan.billingPeriod}</td>

@@ -21,8 +21,8 @@ export interface CreditsAllowance {
 }
 
 /**
- * The monthly allowance is not on the user object — `user.subscription` is only
- * `{ id, name }` — so it has to be matched against the subscription plans.
+ * The monthly allowance comes from the user's plan summary (their plan may be hidden from
+ * the plan list); users loaded without it are matched against the list.
  */
 export function useCreditsAllowance(user: any): CreditsAllowance {
   const { data: plans } = useQuery({
@@ -33,7 +33,7 @@ export function useCreditsAllowance(user: any): CreditsAllowance {
   });
 
   const plan = plans?.find((p) => p.id === user?.subscription?.id);
-  const allowance = Number(plan?.creditsPerMonth) || 0;
+  const allowance = Number(user?.subscription?.creditsPerMonth ?? plan?.creditsPerMonth) || 0;
   // Pack credits sit on top of the monthly ones and don't reset, so the bar shows plan credits only.
   const packCredits = Math.max(0, Number(user?.packCreditsBalance) || 0);
   const remaining = Math.max(0, (Number(user?.creditsBalance) || 0) - packCredits);

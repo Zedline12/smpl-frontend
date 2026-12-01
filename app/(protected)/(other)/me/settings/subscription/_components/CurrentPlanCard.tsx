@@ -25,7 +25,7 @@ async function fetchSubscriptionPlans(): Promise<SubscriptionPlan[]> {
   return Array.isArray(json?.data) ? json.data : [];
 }
 
-function formatPrice(plan?: SubscriptionPlan): string | null {
+function formatPrice(plan?: Pick<UserPlanSummary, "priceAmount" | "billingPeriod"> | SubscriptionPlan): string | null {
   if (!plan || typeof plan.priceAmount !== "number") return null;
   const period = plan.billingPeriod === "YEARLY" ? "year" : "month";
   return `$${plan.priceAmount} / ${period}`;
@@ -67,7 +67,8 @@ function usePlan() {
     isCanceling: !!subscription?.cancelAtPeriodEnd,
     isPastDue: subscription?.status === "past_due",
     periodEnd: subscription?.currentPeriodEnd ?? null,
-    price: formatPrice(plans?.find((plan) => plan.id === subscriptionId)),
+    // What they pay (the summary), not today's list price; hidden plans aren't in the list.
+    price: formatPrice(subscription) ?? formatPrice(plans?.find((plan) => plan.id === subscriptionId)),
     discount: discountLabel(subscription?.discount ?? null, subscription?.currency),
   };
 }
