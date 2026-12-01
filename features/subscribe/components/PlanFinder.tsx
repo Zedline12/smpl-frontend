@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Clapperboard, Film, Image as ImageIcon, Info, Layers, Loader2, Sparkles, Wand2 } from "lucide-react";
 import { billingPeriod, SubscriptionPlan } from "@/lib/types/subscription-plan.type";
 import { cn } from "@/lib/utils";
-import type { PlanAction } from "@/lib/subscription";
+import { yearlySavingsLabel, type PlanAction } from "@/lib/subscription";
 
 // ─── What people make, and what each thing costs ─────────────────────────────
 
@@ -237,15 +237,7 @@ export function PlanFinder({
   const monthlyPrice = monthly?.priceAmount ?? 0;
   const discountPct = isYearly && monthlyPrice > 0 ? Math.round((1 - perMonth / monthlyPrice) * 100) : 0;
   const yearlySavings = isYearly ? monthlyPrice * 12 - (plan?.priceAmount ?? 0) : 0;
-  const maxYearlyDiscount = Math.max(
-    0,
-    ...plans
-      .filter((p) => p.billingPeriod === billingPeriod.YEARLY && p.priceAmount > 0)
-      .map((y) => {
-        const m = plans.find((p) => p.name === y.name && p.billingPeriod === billingPeriod.MONTHLY)?.priceAmount ?? 0;
-        return m ? Math.round((1 - y.priceAmount / 12 / m) * 100) : 0;
-      }),
-  );
+  const savingsLabel = yearlySavingsLabel(plans);
 
   const videoCost = sliders.find((s) => s.kind === "video");
   const hint = [
@@ -358,7 +350,7 @@ export function PlanFinder({
             <button type="button" onClick={() => onPeriodChange(billingPeriod.YEARLY)} className={cn("font-medium", isYearly ? "text-white" : "text-white/45")}>
               Annual
             </button>
-            {maxYearlyDiscount > 0 && <span className="text-primary text-xs font-semibold">Save up to {maxYearlyDiscount}%</span>}
+            {savingsLabel && <span className="text-primary text-xs font-semibold">{savingsLabel}</span>}
           </div>
 
           {plan && (

@@ -7,7 +7,7 @@ import {
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCheckout } from "../hooks/use-checkout";
-import { isFreePlan, planAction, unavailableReason } from "@/lib/subscription";
+import { isFreePlan, planAction, unavailableReason, yearlySavingsLabel } from "@/lib/subscription";
 import { CurrentPlanExtras } from "./CurrentPlanExtras";
 import { useAuth } from "@/providers/AuthProvider";
 import { useAuthStore } from "@/stores/useAuthStore";
@@ -222,6 +222,7 @@ export function SubscriptionGrid({ plans, isLoading }: SubscriptionGridProps) {
     .sort((a, b) => a.priceAmount - b.priceAmount);
 
   const isYearly = period === billingPeriod.YEARLY;
+  const savingsLabel = yearlySavingsLabel(plans);
   const maxCredits = Math.max(...filteredPlans.map((p) => p.creditsPerMonth ?? 0), 1);
 
   return (
@@ -250,9 +251,11 @@ export function SubscriptionGrid({ plans, isLoading }: SubscriptionGridProps) {
           )}
         >
           Annual
-          <span className="text-[#0a0a0a] text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#d4fc0e]">
-            Save 25%
-          </span>
+          {savingsLabel && (
+            <span className="text-[#0a0a0a] text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#d4fc0e]">
+              {savingsLabel}
+            </span>
+          )}
         </button>
       </div>
 

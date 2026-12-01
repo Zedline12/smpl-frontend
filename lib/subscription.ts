@@ -46,6 +46,24 @@ export function comparePlans(from: ComparablePlan, to: ComparablePlan): number {
 }
 
 /**
+ * What paying yearly saves, for the Annual toggle: "Save 17%", "Save up to 20%" when plans
+ * differ, or null when it saves nothing. Same maths as the "% OFF" on the cards.
+ */
+export function yearlySavingsLabel(
+  plans: { name: string; billingPeriod: string; priceAmount: number }[],
+): string | null {
+  const savings = plans
+    .filter((p) => p.billingPeriod === "YEARLY" && p.priceAmount > 0)
+    .map((y) => {
+      const monthly = plans.find((p) => p.name === y.name && p.billingPeriod === "MONTHLY")?.priceAmount ?? 0;
+      return monthly > 0 ? Math.max(0, Math.round((1 - y.priceAmount / 12 / monthly) * 100)) : 0;
+    });
+  const max = Math.max(0, ...savings);
+  if (!max) return null;
+  return savings.every((s) => s === max) ? `Save ${max}%` : `Save up to ${max}%`;
+}
+
+/**
  * What a pricing card offers this user:
  *  - subscribe: no paid plan (never had one, or it fully ended);
  *  - current: the plan they're on;
