@@ -78,7 +78,7 @@ export function FailedGenerationsDialog({ open, onOpenChange, failedGenerations 
             <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" />
           </svg>
           Failed Generations
-          <span className="ml-auto text-xs font-normal text-white/40">{failedGenerations.length} total</span>
+          <span className="ml-auto text-xs font-normal text-[#9a9aa8]">{failedGenerations.length} total</span>
         </DialogTitle>
 
         <div className="overflow-y-auto flex flex-col divide-y divide-white/5">
@@ -96,24 +96,24 @@ export function FailedGenerationsDialog({ open, onOpenChange, failedGenerations 
                   </span>
                   <p className="text-base text-white/90 leading-snug">{gen.clientMessage}</p>
                   {gen.createdAt && (
-                    <p className="text-xs text-white/30 mt-3">{gen.createdAt}</p>
+                    <p className="text-xs text-[#9a9aa8] mt-3">{gen.createdAt}</p>
                   )}
                 </div>
 
                 {/* Model */}
                 <div>
-                  <p className="text-[10px] text-white/40 uppercase tracking-widest mb-1">Model</p>
+                  <p className="text-[11px] text-[#9a9aa8] uppercase tracking-widest mb-1">Model</p>
                   <p className="text-sm text-white/80 font-medium">{gen.model}</p>
                 </div>
 
                 {/* Input */}
                 {inputEntries.length > 0 && (
                   <div>
-                    <p className="text-[10px] text-white/40 uppercase tracking-widest mb-3">Input</p>
+                    <p className="text-[11px] text-[#9a9aa8] uppercase tracking-widest mb-3">Input</p>
                     <div className="flex flex-col gap-3">
                       {inputEntries.map(([key, value]) => (
                         <div key={key}>
-                          <p className="text-[11px] text-white/40 mb-1">{formatKey(key)}</p>
+                          <p className="text-[11px] text-[#9a9aa8] mb-1">{formatKey(key)}</p>
                           <InputValue value={value} />
                         </div>
                       ))}

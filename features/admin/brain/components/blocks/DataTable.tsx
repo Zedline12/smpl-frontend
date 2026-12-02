@@ -51,7 +51,7 @@ export function DataTable({ block, bare = false }: { block: TableBlock; bare?: b
     return (
       <div className={cn(!bare && cardClass, "px-4 py-3.5")}>
         <p className="text-[13px] font-semibold text-white">{block.title}</p>
-        <p className="mt-1 text-[12.5px] text-white/40">Nothing to show.</p>
+        <p className="mt-1 text-[12.5px] text-[#9a9aa8]">Nothing to show.</p>
       </div>
     );
   }
@@ -62,13 +62,13 @@ export function DataTable({ block, bare = false }: { block: TableBlock; bare?: b
         <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13.5px] font-semibold text-white">{block.title}</p>
-            <p className="text-[11.5px] text-white/40">
+            <p className="text-[11.5px] text-[#9a9aa8]">
               {query ? `${filtered.length} of ${block.rows.length} rows match` : block.rows.length < total ? `Showing ${block.rows.length} of ${total.toLocaleString()}` : `${total.toLocaleString()} rows`}
             </p>
           </div>
           {block.rows.length > 8 && (
             <label className="flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5">
-              <Search className="h-3.5 w-3.5 text-white/35" />
+              <Search className="h-3.5 w-3.5 text-[#9a9aa8]" />
               <input
                 value={query}
                 onChange={(e) => {
@@ -77,7 +77,7 @@ export function DataTable({ block, bare = false }: { block: TableBlock; bare?: b
                 }}
                 placeholder="Filter"
                 aria-label={`Filter ${block.title}`}
-                className="w-28 border-0! bg-transparent! p-0! text-[12.5px]! text-white outline-none! placeholder:text-white/30"
+                className="w-28 border-0! bg-transparent! p-0! text-[12.5px]! text-white outline-none! placeholder:text-[#9a9aa8]"
               />
             </label>
           )}
@@ -94,7 +94,7 @@ export function DataTable({ block, bare = false }: { block: TableBlock; bare?: b
       <div className="custom-scrollbar max-h-[440px] overflow-auto">
         <table className="w-full text-[12.5px]">
           <thead className="sticky top-0 z-[1] bg-[#181818]">
-            <tr className="text-[11px] uppercase tracking-wider text-white/40">
+            <tr className="text-[11px] uppercase tracking-wider text-[#9a9aa8]">
               {block.columns.map((c) => {
                 const numeric = isNumericFormat(c.format);
                 const active = sort?.key === c.key;

@@ -38,7 +38,7 @@ function StatusBadge({ status }: { status: SubscribedUser["subscriptionStatus"] 
     <span
       className={cn(
         "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize",
-        status ? (STATUS_STYLES[status] ?? "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400") : "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400",
+        status ? (STATUS_STYLES[status] ?? "bg-neutral-100 text-[#9a9aa8] dark:bg-neutral-800 dark:text-neutral-400") : "bg-neutral-100 text-[#9a9aa8] dark:bg-neutral-800 dark:text-neutral-400",
       )}
     >
       {status ? status.replace(/_/g, " ") : "free"}

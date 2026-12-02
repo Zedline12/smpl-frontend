@@ -29,7 +29,7 @@ export const AdminNavbar = () => {
           </svg>
         </div>
         <span
-          className="text-[15px] font-bold tracking-tight"
+          className="text-[15px] font-semibold tracking-tight"
           style={{
             background: "linear-gradient(90deg, #9370ff, #ea4bff)",
             WebkitBackgroundClip: "text",
@@ -71,7 +71,7 @@ export const AdminNavbar = () => {
 
         {/* Avatar */}
         <div
-          className="w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-bold text-white flex-shrink-0"
+          className="w-8 h-8 rounded-full flex items-center justify-center text-[12px] font-semibold text-white flex-shrink-0"
           style={{
             background: "linear-gradient(135deg, #6b41ff 0%, #ea4bff 100%)",
           }}

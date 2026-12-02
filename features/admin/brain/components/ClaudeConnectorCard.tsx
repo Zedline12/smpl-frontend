@@ -58,7 +58,7 @@ export function ClaudeConnectorCard() {
             <li>Name it &quot;Smpl Admin&quot; and paste the URL above.</li>
             <li>Connect, and sign in with this admin account.</li>
           </ol>
-          <p className="mt-2 text-[11.5px] text-white/35">
+          <p className="mt-2 text-[11.5px] text-[#9a9aa8]">
             Only admin accounts can use it. It is separate from the regular Smpl connector users add.
           </p>
         </div>

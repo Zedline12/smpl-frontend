@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, FileText, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { LegalMarkdown } from "@/features/legal/LegalMarkdown";
+import { type as adminType } from "@/features/admin/components/type";
 
 interface Row {
   slug: string;
@@ -71,7 +72,7 @@ function Editor({ slug, onDone }: { slug: string; onDone: () => void }) {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  if (!latest) return <Loader2 className="size-5 animate-spin text-white/40" />;
+  if (!latest) return <Loader2 className="size-5 animate-spin text-[#9a9aa8]" />;
   const placeholders = (b.match(/\[[^\]\n]{3,80}\]/g) ?? []).filter((m) => !m.startsWith("[") || !/\]\(/.test(m)).length;
 
   return (
@@ -95,7 +96,7 @@ function Editor({ slug, onDone }: { slug: string; onDone: () => void }) {
       {tab === "edit" ? (
         <textarea value={b} onChange={(e) => setBody(e.target.value)} rows={28} className="rounded-lg border border-white/10 bg-black/40 p-3 font-mono text-[13px] text-white/85" />
       ) : (
-        <div className="rounded-lg border border-white/10 p-5">
+        <div className="app-font rounded-lg border border-white/10 p-5">
           <LegalMarkdown body={b} />
         </div>
       )}
@@ -122,7 +123,7 @@ function Editor({ slug, onDone }: { slug: string; onDone: () => void }) {
           Publish
         </button>
       </div>
-      <div className="text-xs text-white/40">
+      <div className="text-xs text-[#9a9aa8]">
         Versions:{" "}
         {versions?.map((v) => `v${v.version}${v.published ? ` (published ${v.publishedAt ? new Date(v.publishedAt).toLocaleDateString() : ""}${v.requiresReaccept ? ", re-accept" : ""})` : " (draft)"}`).join(" · ")}
       </div>
@@ -138,7 +139,7 @@ export function LegalAdminPage() {
   return (
     <div className="flex flex-col gap-5 p-6">
       <div>
-        <h1 className="text-xl font-semibold text-white">Legal</h1>
+        <h1 className={adminType.pageTitle}>Legal</h1>
         <p className="text-sm text-white/50">
           Documents users accept. Until a document is published here, its public page forwards to the old smplcontent.com page.
         </p>
@@ -146,15 +147,15 @@ export function LegalAdminPage() {
       {editing ? (
         <Editor slug={editing} onDone={() => setEditing(null)} />
       ) : isLoading ? (
-        <Loader2 className="size-5 animate-spin text-white/40" />
+        <Loader2 className="size-5 animate-spin text-[#9a9aa8]" />
       ) : (
         <div className="divide-y divide-white/5 rounded-xl border border-white/10">
           {data?.map((r) => (
             <button key={r.slug} type="button" onClick={() => setEditing(r.slug)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-white/[0.03]">
-              <FileText className="size-4 text-white/40" />
+              <FileText className="size-4 text-[#9a9aa8]" />
               <span className="flex-1">
                 <span className="text-sm font-medium text-white">{r.title}</span>
-                <span className="block text-xs text-white/40">/legal/{r.slug}</span>
+                <span className="block text-xs text-[#9a9aa8]">/legal/{r.slug}</span>
               </span>
               <span className="text-xs text-white/55">
                 {r.liveVersion ? `Live v${r.liveVersion} · ${r.acceptances} acceptances` : "Not published"}

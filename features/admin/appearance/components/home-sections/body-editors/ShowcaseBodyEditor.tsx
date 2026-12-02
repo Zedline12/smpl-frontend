@@ -11,7 +11,7 @@ export function ShowcaseBodyEditor({ body, onChange }: { body: ShowcaseBody; onC
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-xs text-white/40">16:9 videos play muted on a loop while they&apos;re on screen. Keep them short and light.</p>
+      <p className="text-xs text-[#9a9aa8]">16:9 videos play muted on a loop while they&apos;re on screen. Keep them short and light.</p>
       {body.items.map((item, i) => (
         <div key={i} className="flex flex-col gap-3 rounded-lg border border-white/10 p-3">
           <div className="flex items-center justify-between">

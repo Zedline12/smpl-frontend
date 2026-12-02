@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { int, pct, usd } from "@/features/admin/components/data-viz/format";
 import { fetchOverview } from "../api";
 import { ClaudeConnectorCard } from "./ClaudeConnectorCard";
+import { type as adminType } from "@/features/admin/components/type";
 
 const PROMPTS: { group: string; icon: LucideIcon; items: string[] }[] = [
   {
@@ -49,7 +50,7 @@ function Tile({ label, value, hint, tone, onClick }: { label: string; value: str
     >
       <p className="truncate text-[11.5px] font-medium text-white/45">{label}</p>
       <p className={cn("mt-1 truncate text-[19px] font-bold tabular-nums", tone === "bad" ? "text-red-300" : "text-white")}>{value}</p>
-      {hint && <p className="mt-0.5 truncate text-[11px] text-white/35">{hint}</p>}
+      {hint && <p className="mt-0.5 truncate text-[11px] text-[#9a9aa8]">{hint}</p>}
     </button>
   );
 }
@@ -64,7 +65,7 @@ export function EmptyState({ onAsk }: { onAsk: (q: string) => void }) {
           <Brain className="h-5 w-5 text-white" />
         </div>
         <div>
-          <h1 className="text-[26px] leading-tight text-white" style={{ fontFamily: "var(--font-display)" }}>
+          <h1 className={adminType.pageTitle}>
             What do you want to know?
           </h1>
           <p className="text-[13px] text-white/45">Brain reads live data across growth, revenue, usage, reliability, support and security.</p>
@@ -72,7 +73,7 @@ export function EmptyState({ onAsk }: { onAsk: (q: string) => void }) {
       </div>
 
       <section>
-        <p className="mb-2.5 text-[11.5px] font-semibold uppercase tracking-wider text-white/35">Right now</p>
+        <p className="mb-2.5 text-[11.5px] font-semibold uppercase tracking-wider text-[#9a9aa8]">Right now</p>
         {isLoading && (
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
@@ -80,7 +81,7 @@ export function EmptyState({ onAsk }: { onAsk: (q: string) => void }) {
             ))}
           </div>
         )}
-        {error && <p className="text-[12.5px] text-white/40">The live numbers aren&apos;t available right now.</p>}
+        {error && <p className="text-[12.5px] text-[#9a9aa8]">The live numbers aren&apos;t available right now.</p>}
         {data && (
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <Tile label="Users" value={int(data.users.total)} hint={`+${int(data.users.new7d)} this week`} onClick={() => onAsk("How are signups trending over the last 30 days?")} />

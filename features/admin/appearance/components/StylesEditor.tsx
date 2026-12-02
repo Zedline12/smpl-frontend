@@ -110,7 +110,7 @@ function StyleRow({
           // eslint-disable-next-line @next/next/no-img-element
           <img loading="lazy" decoding="async" key={draft.imageUrl} src={draft.imageUrl} alt="" className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-xs text-white/30">No video or image yet</div>
+          <div className="flex h-full w-full items-center justify-center text-xs text-[#9a9aa8]">No video or image yet</div>
         )}
         <div className="absolute bottom-2 left-2 flex gap-1.5">
           <button
@@ -150,7 +150,7 @@ function StyleRow({
           </button>
         </div>
 
-        <p className="truncate text-[11px] text-white/35">
+        <p className="truncate text-[11px] text-[#9a9aa8]">
           slug: {style.slug}
           {draft.videoUrl || draft.imageUrl ? ` · ${draft.videoUrl || draft.imageUrl}` : ""}
         </p>
@@ -198,7 +198,7 @@ function StyleRow({
               type="button"
               onClick={remove}
               aria-label="Hide style"
-              className="rounded-md p-1.5 text-white/40 hover:bg-red-500/10 hover:text-red-400"
+              className="rounded-md p-1.5 text-[#9a9aa8] hover:bg-red-500/10 hover:text-red-400"
             >
               <Trash2 className="size-4" />
             </button>
@@ -277,7 +277,7 @@ export function StylesEditor() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold">Styles</h2>
-          <p className="text-sm text-white/40">
+          <p className="text-sm text-[#9a9aa8]">
             Shown in the Styles tab and the Create sidebar. The hidden prompt is added to users&apos; prompts
             and is never shown to them.
           </p>

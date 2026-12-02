@@ -26,6 +26,7 @@ import {
   STUDIO_MODELS,
 } from "@/features/generation/enums/models.enum";
 import { offeringName, useCatalog } from "@/features/catalog/catalog";
+import { type as adminType } from "@/features/admin/components/type";
 
 // ─── types ─────────────────────────────────────────────────────────────────────
 
@@ -210,7 +211,7 @@ const perUseLabel = (unit: Unit, units: number) =>
 
 /** Only profit carries a color: red when we lose money, green otherwise. */
 const profitTone = (m: number | null | undefined) =>
-  m == null ? "text-white/40" : m < 0 ? "text-red-400" : "text-emerald-400";
+  m == null ? "text-[#9a9aa8]" : m < 0 ? "text-red-400" : "text-emerald-400";
 
 const card = "rounded-2xl border border-white/[0.08] bg-[#161616]";
 
@@ -318,7 +319,7 @@ export function PricingStudio() {
         <div
           className={cn(
             card,
-            "flex h-48 items-center justify-center gap-2 text-sm text-white/40",
+            "flex h-48 items-center justify-center gap-2 text-sm text-[#9a9aa8]",
           )}
         >
           <Loader2 className="size-4 animate-spin" /> Loading
@@ -426,7 +427,7 @@ function ModelSelect({
                 )}
               >
                 {g.label}
-                <span className="text-[11px] font-normal text-white/30">
+                <span className="text-[11px] font-normal text-[#9a9aa8]">
                   {g.items.length}
                 </span>
               </button>
@@ -499,9 +500,7 @@ function ModelHeader({
           {def?.svg ?? <Coins className="size-8 text-white/60" />}
         </div>
         <div className="min-w-0">
-          <h1
-            className="truncate text-[36px] leading-none tracking-tight text-white md:text-[48px]"
-            style={{ fontFamily: "var(--font-display)" }}
+          <h1 className={cn("truncate", adminType.pageTitle)}
           >
             {modelName(overview.model)}
           </h1>
@@ -597,7 +596,7 @@ function Section({
       <div>
         <h2 className="text-[17px] font-bold text-white">{title}</h2>
         {description && (
-          <p className="mt-0.5 text-[13px] text-white/40">{description}</p>
+          <p className="mt-0.5 text-[13px] text-[#9a9aa8]">{description}</p>
         )}
       </div>
       {children}
@@ -668,7 +667,7 @@ function Kpi({
           {value}
         </p>
         {children && (
-          <p className="mt-3 text-[12px] leading-snug text-white/40">
+          <p className="mt-3 text-[12px] leading-snug text-[#9a9aa8]">
             {children}
           </p>
         )}
@@ -820,7 +819,7 @@ function PlanCards({
                 <p className="text-[15px] font-semibold text-white">
                   {planLabel(p)}
                 </p>
-                <p className="text-[12px] text-white/40">
+                <p className="text-[12px] text-[#9a9aa8]">
                   {periodLabel(p)} · {usd(p.perCredit)} / credit
                 </p>
               </div>
@@ -843,7 +842,7 @@ function PlanCards({
                 >
                   {usd(m.grossProfitUsd)}
                 </p>
-                <p className="text-[11px] text-white/40 tabular-nums">
+                <p className="text-[11px] text-[#9a9aa8] tabular-nums">
                   {pct(m.grossMarginPct)} margin · {pct(m.markupPct)} markup
                 </p>
               </div>
@@ -859,12 +858,12 @@ function PlanCards({
                 >
                   {usd(m.netProfitUsd)}
                 </p>
-                <p className="text-[11px] text-white/40 tabular-nums">
+                <p className="text-[11px] text-[#9a9aa8] tabular-nums">
                   {pct(m.netMarginPct)} margin
                 </p>
               </div>
             </div>
-            <p className="text-[12px] text-white/40">
+            <p className="text-[12px] text-[#9a9aa8]">
               User pays <B>{usd(m.userPaysUsd)}</B> · cost{" "}
               <B>{usd(m.costUsd)}</B> · Stripe <B>{usd(m.feeUsd)}</B>
             </p>
@@ -1073,7 +1072,7 @@ function PricingEditor({ overview }: { overview: Overview }) {
           </div>
         </label>
         <div className="ml-auto flex items-center gap-2">
-          {pending && <Loader2 className="size-4 animate-spin text-white/40" />}
+          {pending && <Loader2 className="size-4 animate-spin text-[#9a9aa8]" />}
           <button
             type="button"
             disabled={
@@ -1100,7 +1099,7 @@ function PricingEditor({ overview }: { overview: Overview }) {
           </button>
         </div>
       </div>
-      <p className="-mt-2 text-[12px] text-white/40">
+      <p className="-mt-2 text-[12px] text-[#9a9aa8]">
         {def.hint(unit)} Pricier plans earn more.
       </p>
 
@@ -1115,7 +1114,7 @@ function PricingEditor({ overview }: { overview: Overview }) {
           {(preview.error as Error).message}
         </p>
       ) : !p || !next ? (
-        <div className="flex items-center gap-2 text-[13px] text-white/40">
+        <div className="flex items-center gap-2 text-[13px] text-[#9a9aa8]">
           {p ? (
             "Needs a provider cost first."
           ) : (
@@ -1174,7 +1173,7 @@ function PricingEditor({ overview }: { overview: Overview }) {
           <div className="overflow-x-auto rounded-xl border border-white/[0.06]">
             <table className="w-full min-w-[860px] text-[13px]">
               <thead>
-                <tr className="text-left text-[11px] tracking-wide text-white/40 uppercase">
+                <tr className="text-left text-[11px] tracking-wide text-[#9a9aa8] uppercase">
                   <th className="px-4 py-2.5 font-medium">Plan</th>
                   <th className="px-4 py-2.5 text-right font-medium">
                     User pays
@@ -1208,7 +1207,7 @@ function PricingEditor({ overview }: { overview: Overview }) {
                         <span className="font-medium text-white">
                           {planLabel(plan)}
                         </span>
-                        <span className="ml-2 text-white/40">
+                        <span className="ml-2 text-[#9a9aa8]">
                           {periodLabel(plan)}
                         </span>
                         {m.belowTarget && (
@@ -1259,7 +1258,7 @@ function PricingEditor({ overview }: { overview: Overview }) {
               </tbody>
             </table>
           </div>
-          <p className="text-[12px] text-white/35">
+          <p className="text-[12px] text-[#9a9aa8]">
             Money per average {perUseLabel(unit, units)} at the new prices.
             Margin is profit ÷ what the user pays; markup is profit ÷ our cost;
             net is after Stripe&apos;s fees.
@@ -1302,7 +1301,7 @@ function CostTable({
       )}
       <table className="w-full min-w-[560px] text-[13px]">
         <thead>
-          <tr className="text-left text-[11px] tracking-wide text-white/40 uppercase">
+          <tr className="text-left text-[11px] tracking-wide text-[#9a9aa8] uppercase">
             <th className="px-4 py-2.5 font-medium">Option</th>
             <th className="px-4 py-2.5 font-medium">Cost / {overview.unit}</th>
             <th className="px-4 py-2.5 text-right font-medium">
@@ -1365,7 +1364,7 @@ function ExtraCost({ overview }: { overview: Overview }) {
         </p>
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-white/40">$</span>
+        <span className="text-[#9a9aa8]">$</span>
         <input
           type="number"
           min={0}
@@ -1458,7 +1457,7 @@ function CostRow({
           </span>
         ) : (
           <div className="flex items-center gap-2">
-            <span className="text-white/40">$</span>
+            <span className="text-[#9a9aa8]">$</span>
             <input
               type="number"
               min={0}
@@ -1491,7 +1490,7 @@ function CostRow({
           </div>
         )}
         {extra > 0 && row.pricePerUnit !== null && (
-          <p className="mt-0.5 text-[11px] text-white/40 tabular-nums">
+          <p className="mt-0.5 text-[11px] text-[#9a9aa8] tabular-nums">
             + ${Number(extra.toFixed(6))} extra
           </p>
         )}
@@ -1572,7 +1571,7 @@ function RepriceAll() {
       ) : (
         <div className={cn(card, "space-y-4 p-5")}>
           {preview.isLoading ? (
-            <div className="flex items-center gap-2 text-[13px] text-white/40">
+            <div className="flex items-center gap-2 text-[13px] text-[#9a9aa8]">
               <Loader2 className="size-4 animate-spin" /> Working out the
               changes…
             </div>

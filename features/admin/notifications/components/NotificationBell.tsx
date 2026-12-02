@@ -39,7 +39,7 @@ export function NotificationBell() {
         <button
           type="button"
           aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
-          className="relative rounded-[10px] p-2 text-white/40 transition-colors hover:bg-white/[0.06] hover:text-white focus:outline-none data-[state=open]:bg-white/[0.06] data-[state=open]:text-white"
+          className="relative rounded-[10px] p-2 text-[#9a9aa8] transition-colors hover:bg-white/[0.06] hover:text-white focus:outline-none data-[state=open]:bg-white/[0.06] data-[state=open]:text-white"
         >
           {criticalUnread > 0 ? <BellRing className="h-4 w-4 text-red-400" /> : <Bell className="h-4 w-4" />}
           {unreadCount > 0 && (
@@ -47,7 +47,7 @@ export function NotificationBell() {
               {criticalUnread > 0 && (
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-60" />
               )}
-              <span className="relative flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold leading-none text-white">
+              <span className="relative flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold leading-none text-white">
                 {badge}
               </span>
             </span>
@@ -63,7 +63,7 @@ export function NotificationBell() {
         <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
           <div>
             <p className="text-sm font-semibold">Notifications</p>
-            <p className="text-[11px] text-white/40">{unreadCount ? `${unreadCount} unread` : "You're all caught up"}</p>
+            <p className="text-[11px] text-[#9a9aa8]">{unreadCount ? `${unreadCount} unread` : "You're all caught up"}</p>
           </div>
           <button
             type="button"
@@ -101,7 +101,7 @@ export function NotificationBell() {
               <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/20 border-t-white" />
             </div>
           ) : notifications.length === 0 ? (
-            <p className="py-10 text-center text-[13px] text-white/40">No notifications yet.</p>
+            <p className="py-10 text-center text-[13px] text-[#9a9aa8]">No notifications yet.</p>
           ) : (
             notifications.map((n) => (
               <NotificationItem key={n.id} notification={n} compact onClick={() => openNotification(n)} />

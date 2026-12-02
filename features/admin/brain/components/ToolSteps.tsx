@@ -39,10 +39,10 @@ function StepRow({ label, args, status, ms, error }: { label: string; args: Reco
       </span>
       <span className="min-w-0 flex-1 text-[12.5px]">
         <span className={cn("font-medium", status === "running" ? "text-white/85" : "text-white/65")}>{label}</span>
-        {detail && <span className="text-white/35"> · {detail}</span>}
+        {detail && <span className="text-[#9a9aa8]"> · {detail}</span>}
         {error && <span className="block text-[11.5px] text-red-300/80">{error}</span>}
       </span>
-      {ms != null && <span className="shrink-0 text-[11px] tabular-nums text-white/30">{duration(ms)}</span>}
+      {ms != null && <span className="shrink-0 text-[11px] tabular-nums text-[#9a9aa8]">{duration(ms)}</span>}
     </li>
   );
 }
@@ -58,7 +58,7 @@ export function ToolSteps({ steps, saved, live }: { steps?: ToolStep[]; saved?: 
   if (live) {
     return (
       <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2">
-        <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-wider text-white/35">Working</p>
+        <p className="mb-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#9a9aa8]">Working</p>
         <ul>
           {rows.map((s) => (
             <StepRow key={s.id} {...s} />
@@ -81,7 +81,7 @@ export function ToolSteps({ steps, saved, live }: { steps?: ToolStep[]; saved?: 
         <Wrench className="h-3 w-3" />
         Used {rows.length} tool{rows.length === 1 ? "" : "s"}
         {failed > 0 && <span className="text-red-300/80">· {failed} failed</span>}
-        {total > 0 && <span className="text-white/30">· {duration(total)}</span>}
+        {total > 0 && <span className="text-[#9a9aa8]">· {duration(total)}</span>}
         <ChevronDown className={cn("h-3 w-3 transition-transform", open && "rotate-180")} />
       </button>
       {open && (

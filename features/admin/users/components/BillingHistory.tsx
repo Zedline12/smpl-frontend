@@ -51,7 +51,7 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: str
   return (
     <div className={cn(panel, "px-4 py-3")}>
       <p className={cn("text-base font-semibold tabular-nums", tone ?? "text-white/90")}>{value}</p>
-      <p className="mt-0.5 text-[11px] text-white/40">{label}</p>
+      <p className="mt-0.5 text-[11px] text-[#9a9aa8]">{label}</p>
     </div>
   );
 }
@@ -139,9 +139,9 @@ function CouponsPanel({ billing, currency }: { billing: AdminUserBilling; curren
                   ) : (
                     <span className="font-mono text-sm font-semibold text-white/90">{r.code ?? "No code"}</span>
                   )}
-                  {r.isNewCustomer && <span className="text-[10px] uppercase text-emerald-300">new customer</span>}
+                  {r.isNewCustomer && <span className="text-[11px] uppercase text-emerald-300">new customer</span>}
                 </div>
-                <span className="text-[11px] text-white/40">{humanize(r.appliedVia)}</span>
+                <span className="text-[11px] text-[#9a9aa8]">{humanize(r.appliedVia)}</span>
               </div>
               <p className="mt-1 text-xs text-white/45">
                 {r.planName ?? "Unknown plan"} · from {shortDate(r.start)}
@@ -164,14 +164,14 @@ function CouponsPanel({ billing, currency }: { billing: AdminUserBilling; curren
         <div>
           <p className="mb-2 text-xs font-medium text-white/50">Discounted invoices</p>
           {discounted.length === 0 ? (
-            <p className="text-sm text-white/35">None yet.</p>
+            <p className="text-sm text-[#9a9aa8]">None yet.</p>
           ) : (
             <div className="divide-y divide-white/[0.05] rounded-lg border border-white/[0.06]">
               {discounted.map((i) => (
                 <div key={i.id} className="flex items-center justify-between gap-3 px-4 py-2 text-xs">
                   <span className="text-white/60">
                     {new Date(i.paidAt).toLocaleDateString("en-US", { month: "short", year: "numeric" })}
-                    <span className="ml-2 text-white/35">{humanize(i.billingReason)}</span>
+                    <span className="ml-2 text-[#9a9aa8]">{humanize(i.billingReason)}</span>
                   </span>
                   <span className="tabular-nums text-white/80">
                     {money(i.amount, i.currency)}{" "}
@@ -199,7 +199,7 @@ export function BillingHistory({ userId, billing }: { userId: string; billing: A
           <h2 className="text-base font-semibold">Billing history</h2>
           <ResyncBillingButton userId={userId} />
         </div>
-        <p className="text-sm text-white/40">Failed to load billing history.</p>
+        <p className="text-sm text-[#9a9aa8]">Failed to load billing history.</p>
       </section>
     );
   }
@@ -239,7 +239,7 @@ export function BillingHistory({ userId, billing }: { userId: string; billing: A
         <div className={cn(panel, "p-5")}>
           <h3 className="mb-4 text-sm font-semibold text-white/80">Timeline</h3>
           {billing.events.length === 0 ? (
-            <p className="text-sm text-white/35">No subscription activity yet.</p>
+            <p className="text-sm text-[#9a9aa8]">No subscription activity yet.</p>
           ) : (
             <ol className="relative max-h-[420px] space-y-4 overflow-y-auto border-l border-white/10 pl-5">
               {billing.events.map((e) => {
@@ -250,10 +250,10 @@ export function BillingHistory({ userId, billing }: { userId: string; billing: A
                     <span className={cn("absolute top-1.5 -left-[25px] size-2.5 rounded-full ring-4 ring-[oklch(0.13_0_0)]", style.dot)} />
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                       <p className="text-sm font-medium text-white/85">{style.label}</p>
-                      <p className="text-[11px] text-white/35 tabular-nums">{shortDate(e.occurredAt)}</p>
+                      <p className="text-[11px] text-[#9a9aa8] tabular-nums">{shortDate(e.occurredAt)}</p>
                     </div>
                     {detail && <p className="mt-0.5 text-xs text-white/45">{detail}</p>}
-                    {e.actor !== "stripe" && <p className="mt-0.5 text-[10px] text-white/30 uppercase">via {e.actor}</p>}
+                    {e.actor !== "stripe" && <p className="mt-0.5 text-[11px] text-[#9a9aa8] uppercase">via {e.actor}</p>}
                   </li>
                 );
               })}
@@ -264,10 +264,10 @@ export function BillingHistory({ userId, billing }: { userId: string; billing: A
         {/* Subscriptions */}
         <div className={cn(panel, "p-5")}>
           <h3 className="mb-4 text-sm font-semibold text-white/80">
-            Subscriptions <span className="font-normal text-white/35">({billing.subscriptions.length})</span>
+            Subscriptions <span className="font-normal text-[#9a9aa8]">({billing.subscriptions.length})</span>
           </h3>
           {billing.subscriptions.length === 0 ? (
-            <p className="text-sm text-white/35">Never subscribed.</p>
+            <p className="text-sm text-[#9a9aa8]">Never subscribed.</p>
           ) : (
             <div className="space-y-2">
               {billing.subscriptions.map((sub) => {
@@ -277,7 +277,7 @@ export function BillingHistory({ userId, billing }: { userId: string; billing: A
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium text-white/85">{sub.planName ?? "Unknown plan"}</span>
-                        {sub.isCurrent && <span className="text-[10px] text-green-300 uppercase">current</span>}
+                        {sub.isCurrent && <span className="text-[11px] text-green-300 uppercase">current</span>}
                       </div>
                       <span
                         className={cn(
@@ -288,7 +288,7 @@ export function BillingHistory({ userId, billing }: { userId: string; billing: A
                         {humanize(shown)}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-white/40">
+                    <p className="mt-1 text-xs text-[#9a9aa8]">
                       {sub.amount != null && `${money(sub.amount, sub.currency ?? "usd")}/${sub.interval ?? "month"} · `}
                       Started {shortDate(sub.startedAt)}
                       {sub.endedAt
@@ -298,7 +298,7 @@ export function BillingHistory({ userId, billing }: { userId: string; billing: A
                           : ` · Renews ${shortDate(sub.currentPeriodEnd)}`}
                     </p>
                     {sub.cancellation?.by && (
-                      <p className="mt-0.5 text-xs text-white/35">
+                      <p className="mt-0.5 text-xs text-[#9a9aa8]">
                         Canceled by {humanize(sub.cancellation.by)}
                         {sub.cancellation.feedback || sub.cancellation.reason
                           ? ` · ${humanize(sub.cancellation.feedback ?? sub.cancellation.reason)}`

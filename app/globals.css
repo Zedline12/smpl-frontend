@@ -1237,3 +1237,37 @@ body[data-media-selecting] #tour-prompt-composer {
     justify-content: center !important;
   }
 }
+
+/*
+ * Admin: one family (Inter) everywhere, numbers in aligned columns. The font variables are
+ * swapped, so inputs, buttons and `font-sans` / display headings follow. Previews of the
+ * user-facing app go in `.app-font` to keep the app's own fonts.
+ */
+.admin-ui {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.admin-ui .app-font {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo-black), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
+  font-variant-numeric: normal;
+}
+/*
+ * Admin weights: 700 only for the hero number and page titles (they use font-[700]);
+ * everything else bold tops out at 600. Previews keep the app's weights.
+ */
+.admin-ui :is(.font-bold, .font-extrabold, .font-black, b, strong) {
+  font-weight: 600;
+}
+.admin-ui .app-font :is(.font-bold, b, strong) {
+  font-weight: 700;
+}
+.admin-ui .app-font .font-extrabold {
+  font-weight: 800;
+}
+.admin-ui .app-font .font-black {
+  font-weight: 900;
+}

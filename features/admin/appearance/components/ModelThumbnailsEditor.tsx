@@ -138,7 +138,7 @@ export function ModelThumbnailsEditor() {
     <div className="flex flex-col gap-6">
       <div>
         <h2 className="text-lg font-semibold">Model Thumbnails</h2>
-        <p className="text-sm text-white/40">
+        <p className="text-sm text-[#9a9aa8]">
           The looping video or image on each model&apos;s card in the Create sidebar. Changes reach users within a couple of
           minutes.
         </p>

@@ -122,7 +122,7 @@ export function EditSubscriptionPlanForm({ plan, onSuccess }: EditSubscriptionPl
           }
           className="flex h-10 w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm placeholder:text-neutral-400 focus:outline-none focus:ring-1 focus:ring-primary"
         />
-        <p className="text-xs text-neutral-500">How many generations a user on this plan can run at the same time.</p>
+        <p className="text-xs text-[#9a9aa8]">How many generations a user on this plan can run at the same time.</p>
       </div>
 
       <div className="grid gap-2">
@@ -147,7 +147,7 @@ export function EditSubscriptionPlanForm({ plan, onSuccess }: EditSubscriptionPl
                 setFormData({ ...formData, metadata: newMeta });
               }}
               placeholder="e.g. Include 1000 credits"
-              className="flex h-10 w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm placeholder:text-neutral-500 focus:outline-none focus:ring-1 focus:ring-primary"
+              className="flex h-10 w-full rounded-md border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm placeholder:text-[#9a9aa8] focus:outline-none focus:ring-1 focus:ring-primary"
             />
             {index === arr.length - 1 && (
               <button

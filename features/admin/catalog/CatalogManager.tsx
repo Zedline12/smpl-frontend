@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowUpRight, Check, EyeOff, Loader2, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { type as adminType } from "@/features/admin/components/type";
 
 // ─── types (GET /admin/catalog) ────────────────────────────────────────────────
 
@@ -54,7 +55,7 @@ const TABS: { id: Tab; label: string; description: string }[] = [
 
 const card = "rounded-2xl border border-white/[0.08] bg-[#161616]";
 const input =
-  "w-full rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 text-[13px] text-white placeholder:text-white/30 focus:border-white/25 focus:outline-none";
+  "w-full rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 text-[13px] text-white placeholder:text-[#9a9aa8] focus:border-white/25 focus:outline-none";
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api/admin/catalog${path}`, {
@@ -108,7 +109,7 @@ export function CatalogManager() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-white">Catalog</h1>
+        <h1 className={adminType.pageTitle}>Catalog</h1>
         <p className="mt-1 text-[13px] text-white/50">
           Everything we sell, and the content each needs: studios show their media (scenes, avatars, options), models
           their templates. Names and descriptions change everywhere users see them; ids never change.
@@ -127,7 +128,7 @@ export function CatalogManager() {
             )}
           >
             {t.label}
-            <span className="ml-1.5 text-white/35 tabular-nums">{counts[t.id]}</span>
+            <span className="ml-1.5 text-[#9a9aa8] tabular-nums">{counts[t.id]}</span>
           </button>
         ))}
         {tab === "model" && (
@@ -142,7 +143,7 @@ export function CatalogManager() {
       {catalog.isError ? (
         <p className="text-[13px] text-red-400">{(catalog.error as Error).message}</p>
       ) : !catalog.data ? (
-        <div className={cn(card, "flex h-40 items-center justify-center gap-2 text-sm text-white/40")}>
+        <div className={cn(card, "flex h-40 items-center justify-center gap-2 text-sm text-[#9a9aa8]")}>
           <Loader2 className="size-4 animate-spin" /> Loading…
         </div>
       ) : (
@@ -197,7 +198,7 @@ function ContentLine({ row, studio, content }: { row: AdminOffering | AdminStudi
       {t ? (
         <>
           <span className="font-semibold text-white tabular-nums">{t.published}</span> published template{t.published === 1 ? "" : "s"}
-          {t.total > t.published && <span className="text-white/40">· {t.total - t.published} hidden</span>}
+          {t.total > t.published && <span className="text-[#9a9aa8]">· {t.total - t.published} hidden</span>}
         </>
       ) : (
         "No templates yet"
@@ -244,12 +245,12 @@ function EntryCard({ row, studio, content }: { row: AdminOffering | AdminStudio;
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <code className="rounded bg-white/[0.06] px-1.5 py-0.5 text-[11px] text-white/50">{row.id}</code>
-            {offering?.provider && <span className="text-[11px] text-white/40">by {offering.provider}</span>}
+            {offering?.provider && <span className="text-[11px] text-[#9a9aa8]">by {offering.provider}</span>}
             {offering?.internal && (
-              <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] text-white/45 uppercase">Internal</span>
+              <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-[11px] text-white/45 uppercase">Internal</span>
             )}
             {!row.enabled && (
-              <span className="flex items-center gap-1 rounded bg-red-500/10 px-1.5 py-0.5 text-[10px] text-red-300 uppercase">
+              <span className="flex items-center gap-1 rounded bg-red-500/10 px-1.5 py-0.5 text-[11px] text-red-300 uppercase">
                 <EyeOff className="size-3" /> Hidden
               </span>
             )}
@@ -257,7 +258,7 @@ function EntryCard({ row, studio, content }: { row: AdminOffering | AdminStudio;
 
           <div className="grid gap-2 sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
             <div>
-              <label className="mb-1 block text-[11px] text-white/40">Name</label>
+              <label className="mb-1 block text-[11px] text-[#9a9aa8]">Name</label>
               {renamable ? (
                 <input className={input} value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
               ) : (
@@ -267,7 +268,7 @@ function EntryCard({ row, studio, content }: { row: AdminOffering | AdminStudio;
               )}
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-white/40">Description</label>
+              <label className="mb-1 block text-[11px] text-[#9a9aa8]">Description</label>
               <input
                 className={input}
                 value={description}
@@ -282,7 +283,7 @@ function EntryCard({ row, studio, content }: { row: AdminOffering | AdminStudio;
               Runs on{" "}
               <span className="text-white/75">{offering.engines.map((e) => e.name).join(" → ") || "—"}</span>
               {offering.costFromEngine ? " · costs come from it" : " · own cost rate"}
-              <span className="ml-2 text-white/30">(never shown to users)</span>
+              <span className="ml-2 text-[#9a9aa8]">(never shown to users)</span>
             </p>
           )}
           <ContentLine row={row} studio={studio} content={content} />
@@ -323,7 +324,7 @@ function EntryCard({ row, studio, content }: { row: AdminOffering | AdminStudio;
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3">
-        <span className="text-[11px] text-white/35">
+        <span className="text-[11px] text-[#9a9aa8]">
           {last ? `Last edited ${when(last.at)}${last.by ? ` by ${last.by}` : ""}` : "Using the defaults"}
         </span>
         <div className="ml-auto flex items-center gap-2">

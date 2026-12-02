@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { type as t } from "../type";
 
 export type Accent = "blue" | "violet" | "emerald" | "red" | "cyan" | "orange" | "amber" | "sky";
 
@@ -35,9 +36,9 @@ export function KpiTile({
   return (
     <div className={cn("flex min-w-0 items-center gap-3 rounded-2xl border p-5", a.card, className)}>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[12px] font-medium text-white/55">{label}</p>
-        <p className="mt-2.5 truncate text-[28px] leading-none font-bold text-white tabular-nums">{value}</p>
-        {children && <div className="mt-3 text-[12px] leading-snug text-white/40">{children}</div>}
+        <p className={cn("truncate", t.label)}>{label}</p>
+        <p className={cn("mt-2 truncate", t.stat)}>{value}</p>
+        {children && <div className={cn("mt-2", t.foot)}>{children}</div>}
       </div>
       <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", a.icon)}>
         <Icon className="size-5" />
@@ -57,16 +58,16 @@ export function DeltaText({
   goodWhenUp?: boolean;
 }) {
   if (before === null || before === undefined) return null;
-  if (!before && !now) return <span className="text-white/35">No change</span>;
+  if (!before && !now) return <span>No change</span>;
   const diff = now - before;
-  if (diff === 0) return <span className="text-white/35">Same as before</span>;
+  if (diff === 0) return <span>Same as before</span>;
   const up = diff > 0;
   const Icon = up ? ArrowUpRight : ArrowDownRight;
   return (
     <span className={cn("inline-flex items-center gap-0.5 font-semibold", up === goodWhenUp ? "text-emerald-400" : "text-red-400")}>
       <Icon className="size-3.5" />
       {before ? `${Math.abs((diff / before) * 100).toFixed(0)}%` : "new"}
-      <span className="ml-1 font-normal text-white/35">vs before</span>
+      <span className="ml-1 font-normal text-[#9a9aa8]">vs before</span>
     </span>
   );
 }

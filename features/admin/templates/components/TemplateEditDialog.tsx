@@ -50,7 +50,7 @@ function MediaListEditor({
     <div className="flex flex-col gap-2">
       <div>
         <p className="text-sm font-medium capitalize">{kind}</p>
-        <p className="text-[11px] text-white/40">{hint}</p>
+        <p className="text-[11px] text-[#9a9aa8]">{hint}</p>
       </div>
       {items.map((item, i) => (
         <div key={item + i} className="flex items-center gap-2 rounded-lg border border-white/10 p-1.5">

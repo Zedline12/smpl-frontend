@@ -24,6 +24,7 @@ import {
   UserLink,
   when,
 } from "./shared";
+import { type as adminType } from "@/features/admin/components/type";
 
 type Kind = "self_service" | "early_fraud_warning" | "admin" | "support" | "external" | "duplicate";
 type Status = "pending" | "succeeded" | "failed" | "canceled" | "requires_action";
@@ -152,7 +153,7 @@ export function RefundsDashboard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
+          <h1 className={cn("flex items-center gap-2", adminType.pageTitle)}>
             <RotateCcw className="size-6 text-sky-400" /> Refunds
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-white/50">
@@ -225,7 +226,7 @@ export function RefundsDashboard() {
           <div className="space-y-4">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-left text-[13px]">
-                <thead className="text-[11px] tracking-wide text-white/40 uppercase">
+                <thead className="text-[11px] tracking-wide text-[#9a9aa8] uppercase">
                   <tr className="border-b border-white/[0.06]">
                     <th className="py-2 pr-3 font-medium">Date</th>
                     <th className="py-2 pr-3 font-medium">Customer</th>
@@ -239,14 +240,14 @@ export function RefundsDashboard() {
                 <tbody>
                   {list.isLoading && (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-white/40">
+                      <td colSpan={7} className="py-8 text-center text-[#9a9aa8]">
                         Loading…
                       </td>
                     </tr>
                   )}
                   {list.data?.data.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-white/40">
+                      <td colSpan={7} className="py-8 text-center text-[#9a9aa8]">
                         No refunds match.
                       </td>
                     </tr>

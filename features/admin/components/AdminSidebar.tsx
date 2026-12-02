@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
+import { type as t } from "./type";
 import {
   ADMIN_SECTIONS,
   SETTINGS_SECTIONS,
@@ -47,13 +48,13 @@ export function AdminNavMenu({ onNavigate }: { onNavigate?: () => void }) {
           <Link
             href="/admin"
             onClick={onNavigate}
-            className="mb-4 flex items-center gap-1.5 text-[12px] text-white/35 transition-colors hover:text-white/80"
+            className="mb-4 flex items-center gap-1.5 text-[12px] text-[#9a9aa8] transition-colors hover:text-[#f4f4f6]"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             Back to Admin
           </Link>
         )}
-        <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/25">
+        <div className={t.label}>
           {settings ? "App Settings" : "Admin"}
         </div>
       </div>
@@ -61,7 +62,7 @@ export function AdminNavMenu({ onNavigate }: { onNavigate?: () => void }) {
       <nav className="flex-1 space-y-6 px-3 pb-4">
         {sections.map((section) => (
           <div key={section.label}>
-            <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-white/[0.22]">{section.label}</p>
+            <p className={cn("mb-1.5 px-3", t.label)}>{section.label}</p>
             <div className="space-y-0.5">
               {section.links
                 .filter((link) => !link.ownerOrDev || canSeeUpdates)
@@ -77,14 +78,14 @@ export function AdminNavMenu({ onNavigate }: { onNavigate?: () => void }) {
                       onClick={onNavigate}
                       className={cn(
                         "relative flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[13px] font-medium transition-all duration-150",
-                        !active && "text-white/[0.48] hover:bg-white/5 hover:text-white/90",
+                        !active && "text-[#c9c9d4] hover:bg-white/5 hover:text-[#f4f4f6]",
                       )}
                       style={active ? { background: accent.bg, color: accent.text } : undefined}
                     >
                       {active && (
                         <span className="absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2 rounded-full" style={{ background: accent.bar }} />
                       )}
-                      <Icon className="h-4 w-4 flex-shrink-0" style={{ color: active ? accent.icon : "rgba(255,255,255,0.35)" }} />
+                      <Icon className="h-4 w-4 flex-shrink-0" style={{ color: active ? accent.icon : "#8a8a99" }} />
                       {link.label}
                     </Link>
                   );
@@ -114,9 +115,9 @@ export const AdminSidebar = () => (
       >
         <div className="mb-1 flex items-center gap-2">
           <div className="h-2 w-2 rounded-full" style={{ background: "#22c55e", boxShadow: "0 0 6px #22c55e" }} />
-          <span className="text-[12px] font-semibold text-white">Admin Active</span>
+          <span className="text-[13px] font-semibold text-[#f4f4f6]">Admin Active</span>
         </div>
-        <p className="text-[11px] text-white/40">Full access to all controls</p>
+        <p className="text-[12px] text-[#9a9aa8]">Full access to all controls</p>
       </div>
     </div>
   </aside>

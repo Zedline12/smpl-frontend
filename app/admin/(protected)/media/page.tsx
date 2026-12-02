@@ -3,6 +3,7 @@ import { MediaGrid } from "@/features/media/components/MediaGrid";
 import { MediaFilters } from "@/features/admin/media/MediaFilters";
 import { AUDIO_MODELS, IMAGE_MODELS, STUDIO_MODELS, VIDEO_MODELS } from "@/features/generation/enums/models.enum";
 import { fetchWithToken } from "@/lib/fetcher";
+import { type as adminType } from "@/features/admin/components/type";
 
 type Search = {
   page?: string;
@@ -50,7 +51,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
   return (
     <div className="mt-2 flex w-full flex-col gap-5 sm:p-2">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">Media</h2>
+        <h2 className={adminType.pageTitle}>Media</h2>
         <p className="text-sm text-white/50">{total.toLocaleString("en-US")} items</p>
       </div>
       <Suspense>

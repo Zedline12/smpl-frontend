@@ -23,7 +23,7 @@ export function KpiGrid({ block }: { block: KpisBlock }) {
         : "grid-cols-2 sm:grid-cols-3 xl:grid-cols-4");
   return (
     <div className="min-w-0">
-      {block.title && <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-white/40">{block.title}</p>}
+      {block.title && <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-[#9a9aa8]">{block.title}</p>}
       <div className={cn("grid gap-2.5", cols)}>
         {block.items.map((item) => {
           const up = (item.delta ?? 0) > 0;
@@ -43,7 +43,7 @@ export function KpiGrid({ block }: { block: KpisBlock }) {
                 {formatValue(item.value, item.format)}
               </p>
               {(item.delta != null || item.hint) && (
-                <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[11.5px] leading-snug text-white/40">
+                <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[11.5px] leading-snug text-[#9a9aa8]">
                   {item.delta != null && item.delta !== 0 && (
                     <span className={cn("inline-flex items-center font-semibold", good ? "text-emerald-400" : "text-red-400")}>
                       {up ? <ArrowUpRight className="h-3.5 w-3.5" /> : <ArrowDownRight className="h-3.5 w-3.5" />}

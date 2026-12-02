@@ -63,7 +63,7 @@ export function stripeUrl(id: string | null | undefined): string | null {
 }
 
 export function StripeId({ id }: { id: string | null | undefined }) {
-  if (!id) return <span className="text-white/30">—</span>;
+  if (!id) return <span className="text-[#9a9aa8]">—</span>;
   const url = stripeUrl(id);
   return url ? (
     <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[12px] text-sky-300 hover:underline">
@@ -107,7 +107,7 @@ export function Facts({ rows }: { rows: [string, ReactNode][] }) {
     <dl className="grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
       {rows.map(([label, value]) => (
         <div key={label} className="min-w-0">
-          <dt className="text-[11px] font-medium tracking-wide text-white/40 uppercase">{label}</dt>
+          <dt className="text-[11px] font-medium tracking-wide text-[#9a9aa8] uppercase">{label}</dt>
           <dd className="mt-0.5 text-[13px] break-words text-white/85">{value ?? "—"}</dd>
         </div>
       ))}
@@ -116,13 +116,13 @@ export function Facts({ rows }: { rows: [string, ReactNode][] }) {
 }
 
 export function Timeline({ items }: { items: TimelineEntry[] }) {
-  if (!items?.length) return <p className="text-sm text-white/40">Nothing yet.</p>;
+  if (!items?.length) return <p className="text-sm text-[#9a9aa8]">Nothing yet.</p>;
   return (
     <ol className="space-y-3 border-l border-white/10 pl-4">
       {items.map((t, i) => (
         <li key={i} className="relative">
           <span className="absolute top-1.5 -left-[21px] size-2.5 rounded-full border-2 border-[#111] bg-white/40" />
-          <p className="text-[12px] text-white/40">
+          <p className="text-[12px] text-[#9a9aa8]">
             {when(t.at)} · <span className="font-medium text-white/60">{t.status}</span>
           </p>
           <p className="text-[13px] text-white/85">{t.note}</p>
@@ -173,4 +173,4 @@ export function Pager({ page, totalPages, total, onPage }: { page: number; total
   );
 }
 
-export const inputClass = "h-10 rounded-xl border border-white/[0.08] bg-[#161616] px-3 text-[13px] text-white placeholder:text-white/30";
+export const inputClass = "h-10 rounded-xl border border-white/[0.08] bg-[#161616] px-3 text-[13px] text-white placeholder:text-[#9a9aa8]";

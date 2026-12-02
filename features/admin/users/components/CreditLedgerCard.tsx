@@ -58,7 +58,7 @@ function CopyId({ label, value }: { label: string; value: string }) {
         );
       }}
       title={`${label} ${value}`}
-      className="inline-flex items-center gap-1 rounded-md border border-white/10 px-1.5 py-0.5 font-mono text-[10px] text-white/50 hover:border-white/20 hover:text-white"
+      className="inline-flex items-center gap-1 rounded-md border border-white/10 px-1.5 py-0.5 font-mono text-[11px] text-white/50 hover:border-white/20 hover:text-white"
     >
       {label} {value.slice(-6)}
       <Copy className="size-3" />
@@ -96,7 +96,7 @@ export function CreditLedgerCard({ userId }: { userId: string }) {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {isFetching && !isLoading && <Loader2 className="size-4 animate-spin text-white/40" />}
+          {isFetching && !isLoading && <Loader2 className="size-4 animate-spin text-[#9a9aa8]" />}
           <select
             value={type}
             onChange={(e) => {
@@ -124,11 +124,11 @@ export function CreditLedgerCard({ userId }: { userId: string }) {
         {isError ? (
           <p className="px-6 py-10 text-center text-sm text-red-400">Couldn&apos;t load the credit history.</p>
         ) : isLoading ? (
-          <div className="flex items-center justify-center gap-2 px-6 py-10 text-sm text-white/40">
+          <div className="flex items-center justify-center gap-2 px-6 py-10 text-sm text-[#9a9aa8]">
             <Loader2 className="size-4 animate-spin" /> Loading…
           </div>
         ) : !rows.length ? (
-          <p className="px-6 py-10 text-center text-sm text-white/35">No credit changes{type ? " of this type" : ""}.</p>
+          <p className="px-6 py-10 text-center text-sm text-[#9a9aa8]">No credit changes{type ? " of this type" : ""}.</p>
         ) : (
           <div className="divide-y divide-white/[0.05]">
             {rows.map((t) => {
@@ -144,7 +144,7 @@ export function CreditLedgerCard({ userId }: { userId: string }) {
                           {style.label}
                         </span>
                         {t.model && <span className="truncate text-xs font-medium text-white/80">{modelName(t.model)}</span>}
-                        <span className="text-[11px] text-white/35">
+                        <span className="text-[11px] text-[#9a9aa8]">
                           {SOURCE_LABEL[t.source ?? ""] ?? t.source} · by {who}
                         </span>
                       </div>
@@ -154,7 +154,7 @@ export function CreditLedgerCard({ userId }: { userId: string }) {
                         </p>
                       )}
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] text-white/35">
+                        <span className="text-[11px] text-[#9a9aa8]">
                           {new Date(t.createdAt).toLocaleString("en-US", {
                             year: "numeric",
                             month: "short",
@@ -172,7 +172,7 @@ export function CreditLedgerCard({ userId }: { userId: string }) {
                             href={t.invoice.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-md border border-white/10 px-1.5 py-0.5 text-[10px] text-white/60 hover:border-white/20 hover:text-white"
+                            className="inline-flex items-center gap-1 rounded-md border border-white/10 px-1.5 py-0.5 text-[11px] text-white/60 hover:border-white/20 hover:text-white"
                           >
                             Invoice {(t.invoice.amount / 100).toLocaleString("en-US", { style: "currency", currency: t.invoice.currency.toUpperCase() })}
                             <ExternalLink className="size-3" />
@@ -192,10 +192,10 @@ export function CreditLedgerCard({ userId }: { userId: string }) {
                     >
                       {signedCredits(t.amount)}
                     </span>
-                    <span className="w-32 text-right text-xs tabular-nums text-white/40">
+                    <span className="w-32 text-right text-xs tabular-nums text-[#9a9aa8]">
                       Balance {t.balanceAfter.toLocaleString()}
                       {t.packBalanceAfter ? (
-                        <span className="block text-[10px] text-white/30">pack {t.packBalanceAfter.toLocaleString()}</span>
+                        <span className="block text-[11px] text-[#9a9aa8]">pack {t.packBalanceAfter.toLocaleString()}</span>
                       ) : null}
                     </span>
                   </div>

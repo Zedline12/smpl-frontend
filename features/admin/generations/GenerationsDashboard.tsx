@@ -9,6 +9,7 @@ import { DeltaText, KpiTile } from "@/features/admin/components/data-viz/kpi";
 import { ChartCard, Legend, TooltipBox } from "@/features/admin/components/data-viz/parts";
 import { GRID, SERIES, axisProps } from "@/features/admin/components/data-viz/palette";
 import { dayLabel, int, pct, usdDollars } from "@/features/admin/components/data-viz/format";
+import { type as adminType } from "@/features/admin/components/type";
 
 type Kind = "all" | "model" | "generator";
 type UserType = "all" | "paid" | "free";
@@ -150,10 +151,10 @@ export function GenerationsDashboard() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Generations</h2>
+          <h2 className={adminType.sectionTitle}>Generations</h2>
           <p className="text-sm text-white/50">Third-party models and Smpl generators: volume, cost, revenue and profit.</p>
         </div>
-        {isFetching && <Loader2 className="size-4 animate-spin text-white/40" />}
+        {isFetching && <Loader2 className="size-4 animate-spin text-[#9a9aa8]" />}
       </div>
 
       {/* Toolbar */}
@@ -171,7 +172,7 @@ export function GenerationsDashboard() {
         {range === "custom" && (
           <div className="flex items-center gap-1.5 text-[13px]">
             <input type="date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="h-8 rounded-md border border-white/10 bg-white/[0.03] px-2 text-white [color-scheme:dark]" />
-            <span className="text-white/40">to</span>
+            <span className="text-[#9a9aa8]">to</span>
             <input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="h-8 rounded-md border border-white/10 bg-white/[0.03] px-2 text-white [color-scheme:dark]" />
           </div>
         )}
@@ -190,7 +191,7 @@ export function GenerationsDashboard() {
           ))}
         </div>
         <div className="relative min-w-[12rem] flex-1">
-          <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-white/35" />
+          <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-[#9a9aa8]" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name" className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.03] pr-3 pl-8 text-sm text-white outline-none focus:border-white/30" />
         </div>
         <select value={sort} onChange={(e) => toggleSort(e.target.value as Sort)} className="h-9 rounded-lg border border-white/10 bg-[#111] px-2 text-sm text-white">
@@ -206,7 +207,7 @@ export function GenerationsDashboard() {
       </div>
 
       {error && <p className="text-sm text-red-400">{(error as Error).message}</p>}
-      {isLoading && <Loader2 className="size-5 animate-spin text-white/40" />}
+      {isLoading && <Loader2 className="size-5 animate-spin text-[#9a9aa8]" />}
 
       {c && p && (
         <>
@@ -311,7 +312,7 @@ export function GenerationsDashboard() {
                   <tr key={r.model} className="text-white/80">
                     <td className="px-4 py-2.5">
                       <div className="font-medium text-white">{r.name}</div>
-                      <div className="text-xs text-white/40">
+                      <div className="text-xs text-[#9a9aa8]">
                         {r.model} · {r.kind === "generator" ? "Smpl generator" : "Model"}
                       </div>
                     </td>
@@ -331,7 +332,7 @@ export function GenerationsDashboard() {
                 ))}
                 {!data!.rows.length && (
                   <tr>
-                    <td colSpan={8} className="px-4 py-8 text-center text-white/40">
+                    <td colSpan={8} className="px-4 py-8 text-center text-[#9a9aa8]">
                       No generations match.
                     </td>
                   </tr>

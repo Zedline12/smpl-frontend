@@ -46,13 +46,13 @@ export function AddCardDialog({
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-48 flex-1">
-            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-white/35" />
+            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#9a9aa8]" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search metrics"
               autoFocus
-              className="focus:border-primary/50 h-10 w-full rounded-xl border border-white/10 bg-black/40 pr-3 pl-9 text-sm text-white placeholder:text-white/30 focus:outline-none"
+              className="focus:border-primary/50 h-10 w-full rounded-xl border border-white/10 bg-black/40 pr-3 pl-9 text-sm text-white placeholder:text-[#9a9aa8] focus:outline-none"
             />
           </div>
           <div className="flex flex-wrap gap-1 rounded-xl border border-white/[0.08] bg-[#161616] p-1">
@@ -90,17 +90,17 @@ export function AddCardDialog({
                 <span className="flex items-center gap-2">
                   <span className="truncate text-sm font-semibold text-white">{m.title}</span>
                   {onBoard.has(m.id) && (
-                    <span className="rounded-full bg-white/[0.08] px-1.5 py-0.5 text-[10px] text-white/50">On board</span>
+                    <span className="rounded-full bg-white/[0.08] px-1.5 py-0.5 text-[11px] text-white/50">On board</span>
                   )}
                 </span>
                 <span className="mt-0.5 block text-[12px] leading-snug text-white/45">{m.description}</span>
-                <span className="mt-1.5 block text-[11px] text-white/30">
+                <span className="mt-1.5 block text-[11px] text-[#9a9aa8]">
                   {m.category} · {m.charts.map((c) => CHART_LABELS[c]).join(", ")}
                 </span>
               </span>
             </button>
           ))}
-          {!shown.length && <p className="col-span-full py-8 text-center text-sm text-white/40">No metric matches.</p>}
+          {!shown.length && <p className="col-span-full py-8 text-center text-sm text-[#9a9aa8]">No metric matches.</p>}
         </div>
       </DialogContent>
     </Dialog>

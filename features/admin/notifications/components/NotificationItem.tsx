@@ -78,8 +78,8 @@ export function NotificationItem({
         <span className={`mt-0.5 block text-[12px] leading-snug text-white/50 ${compact ? "line-clamp-2" : ""}`}>
           {n.body}
         </span>
-        <span className="mt-1 flex items-center gap-2 text-[11px] text-white/35">
-          <span className={`rounded-full border px-1.5 py-px text-[10px] font-medium ${level.chip}`}>{level.label}</span>
+        <span className="mt-1 flex items-center gap-2 text-[11px] text-[#9a9aa8]">
+          <span className={`rounded-full border px-1.5 py-px text-[11px] font-medium ${level.chip}`}>{level.label}</span>
           <time dateTime={n.createdAt} title={format(created, "PPpp")}>
             {compact ? formatDistanceToNow(created, { addSuffix: true }) : format(created, "p")}
           </time>

@@ -101,7 +101,7 @@ interface SupportTicketDrawerProps {
 }
 
 const panel = "rounded-2xl border border-white/[0.07] bg-white/[0.03] p-4";
-const label = "text-[11px] font-bold uppercase tracking-wider text-white/30";
+const label = "text-[11px] font-bold uppercase tracking-wider text-[#9a9aa8]";
 
 export function SupportTicketDrawer({ ticketId, onClose, onChanged }: SupportTicketDrawerProps) {
   const queryClient = useQueryClient();
@@ -221,7 +221,7 @@ export function SupportTicketDrawer({ ticketId, onClose, onChanged }: SupportTic
               {ticket && <PriorityBadge priority={ticket.priority} />}
               {ticket && <AdminStatusPill status={ticket.status} />}
             </p>
-            <p className="truncate text-[12px] text-white/35">{ticket ? ticket.categoryLabel : "Loading…"}</p>
+            <p className="truncate text-[12px] text-[#9a9aa8]">{ticket ? ticket.categoryLabel : "Loading…"}</p>
           </div>
           <button onClick={onClose} className="flex size-8 items-center justify-center rounded-lg bg-white/[0.06]">
             <X className="size-4 text-white" />
@@ -234,7 +234,7 @@ export function SupportTicketDrawer({ ticketId, onClose, onChanged }: SupportTic
           </div>
         ) : error || !ticket ? (
           <div className="flex flex-1 items-center justify-center">
-            <p className="text-[13px] text-white/40">Failed to load ticket</p>
+            <p className="text-[13px] text-[#9a9aa8]">Failed to load ticket</p>
           </div>
         ) : (
           <div className="flex-1 space-y-4 px-6 py-5">
@@ -253,18 +253,18 @@ export function SupportTicketDrawer({ ticketId, onClose, onChanged }: SupportTic
                   >
                     {userName}
                   </Link>
-                  <p className="truncate text-[12px] text-white/40">{ticket.userId?.email}</p>
+                  <p className="truncate text-[12px] text-[#9a9aa8]">{ticket.userId?.email}</p>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-xl bg-white/[0.04] p-2.5">
-                  <p className="mb-0.5 text-[10px] font-bold tracking-wider text-white/30 uppercase">Plan</p>
+                  <p className="mb-0.5 text-[11px] font-bold tracking-wider text-[#9a9aa8] uppercase">Plan</p>
                   <p className="text-[13px] font-semibold text-white">
                     {user?.subscriptionPlanName ?? NO_PLAN_LABEL}
                   </p>
                 </div>
                 <div className="rounded-xl bg-white/[0.04] p-2.5">
-                  <p className="mb-0.5 text-[10px] font-bold tracking-wider text-white/30 uppercase">Credits</p>
+                  <p className="mb-0.5 text-[11px] font-bold tracking-wider text-[#9a9aa8] uppercase">Credits</p>
                   <p className="text-[13px] font-semibold text-white">{user?.creditsBalance ?? "—"}</p>
                 </div>
               </div>
@@ -280,7 +280,7 @@ export function SupportTicketDrawer({ ticketId, onClose, onChanged }: SupportTic
                   generations={ticket.generations}
                   renderGenerationAction={(g) =>
                     g.refundedAt ? (
-                      <span className="shrink-0 rounded-full bg-emerald-400/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                      <span className="shrink-0 rounded-full bg-emerald-400/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
                         {g.refundedCredits ? `+${g.refundedCredits} refunded` : "Refunded"}
                       </span>
                     ) : (

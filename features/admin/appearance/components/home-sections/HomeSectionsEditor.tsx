@@ -29,6 +29,7 @@ import {
 import { HomeSectionForm } from "./HomeSectionForm";
 import { PRESETS_KEY, PresetBar } from "./PresetBar";
 import { SmallButton } from "./fields";
+import { type as adminType } from "@/features/admin/components/type";
 
 const sectionsKey = (presetId: string | null) => ["home-sections", "admin", presetId];
 
@@ -81,18 +82,18 @@ function SectionRow({
     <div className={cn("rounded-xl border bg-white/[0.03]", expanded ? "border-white/20" : "border-white/10")}>
       <div className="flex flex-wrap items-center gap-3 p-3">
         <button type="button" onClick={onToggleExpand} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-          <ChevronDown className={cn("size-4 shrink-0 text-white/40 transition-transform", expanded && "rotate-180")} />
+          <ChevronDown className={cn("size-4 shrink-0 text-[#9a9aa8] transition-transform", expanded && "rotate-180")} />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="truncate text-sm font-medium text-white">{section.name}</span>
-              <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-semibold", status.className)}>{status.label}</span>
+              <span className={cn("rounded px-1.5 py-0.5 text-[11px] font-semibold", status.className)}>{status.label}</span>
               {section.audience && section.audience !== "all" && (
-                <span className="rounded bg-violet-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-violet-300">
+                <span className="rounded bg-violet-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-violet-300">
                   {AUDIENCE_LABELS[section.audience]}
                 </span>
               )}
             </div>
-            <p className="truncate text-[11px] text-white/40">
+            <p className="truncate text-[11px] text-[#9a9aa8]">
               {HOME_SECTION_TYPE_LABELS[section.body.type]}
               {section.header.align !== "none" && section.header.title ? ` · “${section.header.title}”` : " · no header"}
               {schedule && ` · ${schedule}`}
@@ -101,7 +102,7 @@ function SectionRow({
         </button>
 
         <div className="flex items-center gap-1">
-          {busy && <Loader2 className="size-3.5 animate-spin text-white/40" />}
+          {busy && <Loader2 className="size-3.5 animate-spin text-[#9a9aa8]" />}
           <SmallButton onClick={() => onMove(-1)} disabled={index === 0} title="Move up">
             <ArrowUp className="size-3.5" />
           </SmallButton>
@@ -211,8 +212,8 @@ export function HomeSectionsEditor() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">Homepage</h1>
-        <p className="mt-1 text-sm text-white/40">
+        <h1 className={adminType.pageTitle}>Homepage</h1>
+        <p className="mt-1 text-sm text-[#9a9aa8]">
           Everything on the home page, top to bottom in this order. Save several presets and make one live. A section shows
           while it&apos;s active, inside its show-from / hide-after window, and only to its audience.
         </p>
@@ -230,11 +231,11 @@ export function HomeSectionsEditor() {
       )}
 
       {isLoading ? (
-        <Loader2 className="size-5 animate-spin text-white/40" />
+        <Loader2 className="size-5 animate-spin text-[#9a9aa8]" />
       ) : error ? (
         <p className="text-sm text-red-400">{error instanceof Error ? error.message : "Couldn't load sections"}</p>
       ) : sections.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-white/10 py-16 text-center text-sm text-white/30">
+        <div className="rounded-xl border border-dashed border-white/10 py-16 text-center text-sm text-[#9a9aa8]">
           No sections yet. Add one below.
         </div>
       ) : (
@@ -255,7 +256,7 @@ export function HomeSectionsEditor() {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="flex items-center gap-1.5 text-xs text-white/40">
+        <span className="flex items-center gap-1.5 text-xs text-[#9a9aa8]">
           {adding ? <Loader2 className="size-3.5 animate-spin" /> : <Plus className="size-3.5" />} Add section:
         </span>
         {HOME_SECTION_TYPES.map((type) => (

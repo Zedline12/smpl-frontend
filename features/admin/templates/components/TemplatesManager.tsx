@@ -38,6 +38,7 @@ import { TemplatePreviewDialog } from "@/features/templates/components/TemplateP
 import { TemplateEditDialog } from "./TemplateEditDialog";
 import { LegacyTemplatesImport } from "./LegacyTemplatesImport";
 import { offeringName, useCatalog } from "@/features/catalog/catalog";
+import { type as adminType } from "@/features/admin/components/type";
 
 const MODEL_GROUPS: { label: string; type: GenerationTypeEnum; models: Model[] }[] = [
   { label: "Image", type: GenerationTypeEnum.IMAGE, models: IMAGE_MODELS.filter((m) => !isEditTool(m.id)) },
@@ -135,7 +136,7 @@ export function TemplatesManager() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-semibold">Templates</h1>
+        <h1 className={adminType.pageTitle}>Templates</h1>
         <p className="text-sm text-white/50">
           Generate examples with a model. Users see them under Explore and can
           only recreate them.
@@ -146,7 +147,7 @@ export function TemplatesManager() {
       <div className="flex flex-col gap-4">
         {MODEL_GROUPS.map((group) => (
           <div key={group.label} className="flex flex-col gap-2">
-            <p className="text-xs font-semibold tracking-wider text-white/40 uppercase">
+            <p className="text-xs font-semibold tracking-wider text-[#9a9aa8] uppercase">
               {group.label}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -196,7 +197,7 @@ export function TemplatesManager() {
         <h2 className="text-lg font-semibold">
           {modelName} templates
           {isFetched && (
-            <span className="ml-2 text-sm font-normal text-white/40">
+            <span className="ml-2 text-sm font-normal text-[#9a9aa8]">
               {data?.pages[0]?.totalCount ?? 0}
             </span>
           )}
@@ -215,7 +216,7 @@ export function TemplatesManager() {
               >
                 <TemplateMedia template={t} />
                 {!t.isPublished && (
-                  <span className="absolute bottom-2 left-2 rounded-full bg-amber-500/90 px-2 py-0.5 text-[10px] font-semibold text-black">
+                  <span className="absolute bottom-2 left-2 rounded-full bg-amber-500/90 px-2 py-0.5 text-[11px] font-semibold text-black">
                     Hidden
                   </span>
                 )}
@@ -233,7 +234,7 @@ export function TemplatesManager() {
                 <button type="button" title="Edit media" onClick={() => setEditing(t)} className="rounded-md p-1.5 text-white/60 hover:bg-white/10">
                   <Pencil className="size-4" />
                 </button>
-                <span className="ml-auto text-[11px] text-white/35">
+                <span className="ml-auto text-[11px] text-[#9a9aa8]">
                   {t.videos.length} video{t.videos.length === 1 ? "" : "s"} · {t.images.length} image{t.images.length === 1 ? "" : "s"}
                 </span>
                 <button type="button" title="Delete template" onClick={() => setToDelete(t)} className="rounded-md p-1.5 text-red-400 hover:bg-white/10">
@@ -244,7 +245,7 @@ export function TemplatesManager() {
           ))}
         </div>
         {isFetched && !templates.length && !running.length && (
-          <p className="text-sm text-white/40">No templates for this model yet.</p>
+          <p className="text-sm text-[#9a9aa8]">No templates for this model yet.</p>
         )}
         {hasNextPage && (
           <button

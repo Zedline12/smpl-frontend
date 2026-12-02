@@ -118,7 +118,7 @@ export default function EmailMarketingPageClient() {
                   <Square className="w-4 h-4" />
                 )}
               </button>
-              <span className="text-xs text-white/40 uppercase tracking-wider font-medium">
+              <span className="text-xs text-[#9a9aa8] uppercase tracking-wider font-medium">
                 Unpaid Users
               </span>
             </div>
@@ -129,13 +129,13 @@ export default function EmailMarketingPageClient() {
 
           <div className="overflow-y-auto max-h-[400px] divide-y divide-white/5 bg-neutral-900">
             {isLoading && (
-              <div className="py-12 text-center text-white/30 text-sm">Loading users…</div>
+              <div className="py-12 text-center text-[#9a9aa8] text-sm">Loading users…</div>
             )}
             {isError && (
               <div className="py-12 text-center text-red-400 text-sm">Failed to load users.</div>
             )}
             {!isLoading && !isError && users.length === 0 && (
-              <div className="py-12 text-center text-white/30 text-sm">No unpaid users found.</div>
+              <div className="py-12 text-center text-[#9a9aa8] text-sm">No unpaid users found.</div>
             )}
             {users.map((user) => (
               <div
@@ -152,7 +152,7 @@ export default function EmailMarketingPageClient() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-white/90 truncate">{formatName(user)}</p>
-                  <p className="text-xs text-white/40 truncate">{user.email}</p>
+                  <p className="text-xs text-[#9a9aa8] truncate">{user.email}</p>
                 </div>
               </div>
             ))}
@@ -164,28 +164,28 @@ export default function EmailMarketingPageClient() {
           <h3 className="text-sm font-semibold text-white">Compose Email</h3>
 
           <div className="space-y-1.5">
-            <label className="text-xs text-white/40 uppercase tracking-wider">Subject</label>
+            <label className="text-xs text-[#9a9aa8] uppercase tracking-wider">Subject</label>
             <input
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="e.g. Special offer just for you 🎉"
-              className="w-full rounded-lg border border-white/10 bg-neutral-800 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-white/10 bg-neutral-800 px-3 py-2 text-sm text-white placeholder:text-[#9a9aa8] focus:outline-none focus:ring-1 focus:ring-blue-500"
             />
           </div>
 
           <div className="space-y-1.5 flex-1">
-            <label className="text-xs text-white/40 uppercase tracking-wider">Message</label>
+            <label className="text-xs text-[#9a9aa8] uppercase tracking-wider">Message</label>
             <textarea
               value={body}
               onChange={(e) => setBody(e.target.value)}
               rows={9}
               placeholder="Write your email here…"
-              className="w-full rounded-lg border border-white/10 bg-neutral-800 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
+              className="w-full rounded-lg border border-white/10 bg-neutral-800 px-3 py-2 text-sm text-white placeholder:text-[#9a9aa8] focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
             />
           </div>
 
           <div className="flex items-center justify-between pt-1">
-            <p className="text-xs text-white/30">
+            <p className="text-xs text-[#9a9aa8]">
               {selected.size === 0
                 ? "Select recipients on the left"
                 : `Sending to ${selected.size} user${selected.size !== 1 ? "s" : ""}`}

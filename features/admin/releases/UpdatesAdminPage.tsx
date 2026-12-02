@@ -6,6 +6,7 @@ import { ExternalLink, GitCommitHorizontal, ImagePlus, Loader2, Pencil, Plus, Tr
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { uploadTemplateFile } from "@/features/templates/api";
+import { type as adminType } from "@/features/admin/components/type";
 
 /** One commit pushed to GitHub (recorded by the backend's GitHub webhook). */
 interface SiteUpdate {
@@ -85,7 +86,7 @@ export function UpdatesAdminPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-4 md:p-6">
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">Updates</h1>
+        <h1 className={adminType.pageTitle}>Updates</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Every change pushed to the backend and frontend, recorded automatically from GitHub. Updates can&apos;t be
           changed or rolled back here; you can add screenshots and a feature list to describe one.
@@ -167,7 +168,7 @@ function UpdateCard({ update: u }: { update: SiteUpdate }) {
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={cn(
-                "rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+                "rounded-md px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide",
                 u.app === "backend" ? "bg-violet-500/15 text-violet-300" : "bg-sky-500/15 text-sky-300",
               )}
             >

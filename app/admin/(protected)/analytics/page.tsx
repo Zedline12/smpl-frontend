@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { type as t } from "@/features/admin/components/type";
 import { BillingAnalyticsDashboard } from "@/features/admin/billing-analytics/BillingAnalyticsDashboard";
 import { GenerationsDashboard } from "@/features/admin/generations/GenerationsDashboard";
 import { ProfitTab } from "@/features/admin/analytics/tabs/ProfitTab";
@@ -18,24 +19,24 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   return (
     <div className="space-y-6 p-4 md:p-6">
       <div>
-        <h1 className="text-primary-foreground text-3xl font-bold">Analytics</h1>
-        <p className="mt-1 text-sm text-white/50">Revenue, profit, generations and subscriptions in one place.</p>
+        <h1 className={t.pageTitle}>Analytics</h1>
+        <p className={cn("mt-1", t.helper)}>Revenue, profit, generations and subscriptions in one place.</p>
       </div>
 
       <nav aria-label="Analytics sections" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
         <div className="inline-flex items-center gap-1 rounded-lg border border-neutral-700 bg-neutral-800/50 p-1">
-          {ANALYTICS_TABS.map((t) => (
+          {ANALYTICS_TABS.map((tabItem) => (
             <Link
-              key={t.id}
-              href={`/admin/analytics?tab=${t.id}`}
+              key={tabItem.id}
+              href={`/admin/analytics?tab=${tabItem.id}`}
               scroll={false}
-              aria-current={t.id === tab ? "page" : undefined}
+              aria-current={tabItem.id === tab ? "page" : undefined}
               className={cn(
-                "rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
-                t.id === tab ? "bg-neutral-700 text-foreground" : "text-muted-foreground hover:text-foreground",
+                "rounded-md px-3 py-1.5 text-[14px] font-medium whitespace-nowrap transition-colors",
+                tabItem.id === tab ? "bg-neutral-700 text-[#f4f4f6]" : "text-[#c9c9d4] hover:text-[#f4f4f6]",
               )}
             >
-              {t.label}
+              {tabItem.label}
             </Link>
           ))}
         </div>

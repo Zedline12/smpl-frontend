@@ -14,7 +14,7 @@ const COUNTS = [4, 6, 8, 10, 12] as const;
 export function RecentBodyEditor({ body, onChange }: { body: RecentBody; onChange: (b: RecentBody) => void }) {
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-xs text-white/40">
+      <p className="text-xs text-[#9a9aa8]">
         Each signed-in person sees their own latest creations; guests and people with none see nothing. The preview shows yours.
       </p>
       <div className="grid gap-3 sm:grid-cols-3">

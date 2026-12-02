@@ -34,7 +34,7 @@ export function LegacyTemplatesImport() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-white/80">Import old templates</p>
-          <p className="text-xs text-white/40">
+          <p className="text-xs text-[#9a9aa8]">
             Copies each old template into the new format (Gensu/Remix get their before/after videos), then removes the
             old copy. Safe to run again.
           </p>

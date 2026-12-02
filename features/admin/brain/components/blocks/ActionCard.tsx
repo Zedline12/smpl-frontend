@@ -66,7 +66,7 @@ export function ActionCard({ block, onDecided }: { block: ActionBlock; onDecided
           <dl className="mt-3 space-y-1.5">
             {state.details.map((d) => (
               <div key={d.label} className="grid grid-cols-[88px_1fr] gap-3 text-[12.5px]">
-                <dt className="text-white/40">{d.label}</dt>
+                <dt className="text-[#9a9aa8]">{d.label}</dt>
                 <dd className={cn("min-w-0 break-words text-white/85", d.label === "Reply" && "whitespace-pre-wrap rounded-lg bg-black/25 px-3 py-2")}>{d.value}</dd>
               </div>
             ))}
@@ -97,7 +97,7 @@ export function ActionCard({ block, onDecided }: { block: ActionBlock; onDecided
                 {busy === "cancel" ? <Loader2 className="h-4 w-4 animate-spin" /> : <X className="h-4 w-4" />}
                 Cancel
               </button>
-              <span className="flex items-center gap-1 text-[11.5px] text-white/35">
+              <span className="flex items-center gap-1 text-[11.5px] text-[#9a9aa8]">
                 <Clock className="h-3 w-3" /> {minutesLeft > 0 ? `Expires in ${minutesLeft} min` : "Expires soon"}
               </span>
             </div>

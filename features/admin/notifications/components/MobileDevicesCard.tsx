@@ -107,7 +107,7 @@ function ConnectPhoneDialog({ open, onOpenChange }: { open: boolean; onOpenChang
           {pairing.data && !expired && (
             <div className="flex items-center gap-3 text-xs text-white/50">
               <span className="tabular-nums">Expires in {label}</span>
-              <span className="text-white/20">·</span>
+              <span className="text-[#9a9aa8]">·</span>
               <button
                 type="button"
                 onClick={() =>
@@ -172,10 +172,10 @@ export function MobileDevicesCard() {
       <div className="mt-3 space-y-1">
         {devices.isLoading ? (
           <div className="flex justify-center py-4">
-            <Loader2 className="h-4 w-4 animate-spin text-white/40" />
+            <Loader2 className="h-4 w-4 animate-spin text-[#9a9aa8]" />
           </div>
         ) : list.length === 0 ? (
-          <p className="py-3 text-[13px] text-white/40">No devices yet.</p>
+          <p className="py-3 text-[13px] text-[#9a9aa8]">No devices yet.</p>
         ) : (
           list.map((d) => {
             const Icon = d.platform === "web" ? Globe : d.platform === "desktop" ? Monitor : Smartphone;
@@ -187,11 +187,11 @@ export function MobileDevicesCard() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-medium">
                     {deviceLabel(d)}
-                    <span className="ml-2 rounded-full border border-white/10 px-1.5 py-px text-[10px] font-normal uppercase text-white/45">
+                    <span className="ml-2 rounded-full border border-white/10 px-1.5 py-px text-[11px] font-normal uppercase text-white/45">
                       {d.platform}
                     </span>
                   </p>
-                  <p className="truncate text-[11px] text-white/40">
+                  <p className="truncate text-[11px] text-[#9a9aa8]">
                     {d.email ?? "Unknown admin"} · active {formatDistanceToNow(new Date(d.lastSeenAt), { addSuffix: true })}
                   </p>
                 </div>
@@ -200,7 +200,7 @@ export function MobileDevicesCard() {
                   aria-label="Disconnect device"
                   onClick={() => remove.mutate(d.id)}
                   disabled={remove.isPending}
-                  className="rounded-lg p-2 text-white/40 transition-colors hover:bg-red-500/10 hover:text-red-300 disabled:opacity-40"
+                  className="rounded-lg p-2 text-[#9a9aa8] transition-colors hover:bg-red-500/10 hover:text-red-300 disabled:opacity-40"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

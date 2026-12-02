@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Download, FileSpreadsheet, Loader2, Mail, Presentation, Send, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { type as adminType } from "@/features/admin/components/type";
 
 type Frequency = "daily" | "weekly";
 
@@ -179,7 +180,7 @@ export function SummaryReportsPage() {
   return (
     <div className="flex flex-col gap-5 p-4 sm:p-6">
       <div>
-        <h1 className="text-xl font-semibold text-white">Summary Reports</h1>
+        <h1 className={adminType.pageTitle}>Summary Reports</h1>
         <p className="text-sm text-white/50">
           A 4-slide SMPL summary (new users, generation cost &amp; profit, revenue, system health) emailed to the admins every day or week: the slides
           show in the email, with the PDF attached.
@@ -187,7 +188,7 @@ export function SummaryReportsPage() {
       </div>
 
       {settings.isLoading || !form || !s ? (
-        <Loader2 className="size-5 animate-spin text-white/40" />
+        <Loader2 className="size-5 animate-spin text-[#9a9aa8]" />
       ) : (
         <>
           <section className={cn(card, "flex flex-col gap-4")}>
@@ -246,7 +247,7 @@ export function SummaryReportsPage() {
                 </datalist>
               </label>
             </div>
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-[#9a9aa8]">
               {form.frequency === "daily"
                 ? `Each day at ${hourLabel(form.hour)} (${form.timezone}), covering the day before.`
                 : `Every ${WEEKDAYS[form.weekday]} at ${hourLabel(form.hour)} (${form.timezone}), covering the last full Monday–Sunday week.`}
@@ -260,7 +261,7 @@ export function SummaryReportsPage() {
                 <input type="checkbox" className="mt-0.5" checked={form.includeAdmins} onChange={(e) => set({ includeAdmins: e.target.checked })} />
                 <span>
                   All admin accounts
-                  <span className="block text-xs break-all text-white/40">{s.admins.length ? s.admins.join(", ") : "No admin accounts with an email"}</span>
+                  <span className="block text-xs break-all text-[#9a9aa8]">{s.admins.length ? s.admins.join(", ") : "No admin accounts with an email"}</span>
                 </span>
               </label>
               <label className="flex flex-col gap-1.5">
@@ -311,7 +312,7 @@ export function SummaryReportsPage() {
             </span>
             <div className="flex flex-wrap items-center gap-2 text-[13px]">
               <input type="date" value={range.from} onChange={(e) => setRange({ ...range, from: e.target.value })} className={cn(input, "[color-scheme:dark]")} />
-              <span className="text-white/40">to</span>
+              <span className="text-[#9a9aa8]">to</span>
               <input type="date" value={range.to} onChange={(e) => setRange({ ...range, to: e.target.value })} className={cn(input, "[color-scheme:dark]")} />
               <button
                 type="button"
@@ -332,7 +333,7 @@ export function SummaryReportsPage() {
                 Detailed .xlsx
               </button>
             </div>
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-[#9a9aa8]">
               Slides: {SLIDES.join(" · ")}. The spreadsheet has every row: {TABS.join(" · ")}. Up to 366 days.
             </p>
           </section>
@@ -340,9 +341,9 @@ export function SummaryReportsPage() {
           <section className={cn(card, "flex flex-col gap-3")}>
             <span className="text-sm font-medium text-white">Recent sends</span>
             {runs.isLoading ? (
-              <Loader2 className="size-4 animate-spin text-white/40" />
+              <Loader2 className="size-4 animate-spin text-[#9a9aa8]" />
             ) : !runs.data?.length ? (
-              <p className="text-sm text-white/40">Nothing sent yet.</p>
+              <p className="text-sm text-[#9a9aa8]">Nothing sent yet.</p>
             ) : (
               <div className="divide-y divide-white/5">
                 {runs.data.map((r) => (
@@ -352,14 +353,14 @@ export function SummaryReportsPage() {
                     ) : r.status === "failed" ? (
                       <XCircle className="mt-0.5 size-4 text-red-400" />
                     ) : (
-                      <Loader2 className="mt-0.5 size-4 animate-spin text-white/40" />
+                      <Loader2 className="mt-0.5 size-4 animate-spin text-[#9a9aa8]" />
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="text-white">
                         {r.label}
-                        <span className="text-white/40"> · {r.periodKey.startsWith("weekly") ? "weekly" : r.manual ? "sent manually" : "daily"}</span>
+                        <span className="text-[#9a9aa8]"> · {r.periodKey.startsWith("weekly") ? "weekly" : r.manual ? "sent manually" : "daily"}</span>
                       </span>
-                      <span className="block text-xs break-all text-white/40">
+                      <span className="block text-xs break-all text-[#9a9aa8]">
                         {r.status === "failed" && r.error ? <span className="text-red-300">{r.error}</span> : r.recipients.join(", ")}
                       </span>
                     </span>

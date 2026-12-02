@@ -217,7 +217,7 @@ export function HomeSectionForm({ section, onSaved }: { section: AdminHomeSectio
           {showPreview ? "Hide preview" : "Show preview"}
         </button>
         {showPreview && (
-          <div className="rounded-xl border border-dashed border-white/15 bg-black/40 p-4 sm:p-6">
+          <div className="app-font rounded-xl border border-dashed border-white/15 bg-black/40 p-4 sm:p-6">
             <HomeSectionView section={{ header: draft.header, body: previewBody }} />
           </div>
         )}

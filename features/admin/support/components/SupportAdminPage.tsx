@@ -86,7 +86,7 @@ export function PriorityBadge({ priority }: { priority: SupportPriority }) {
         "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize",
         priority === "high" && "bg-red-500/15 text-red-300",
         priority === "normal" && "bg-white/[0.08] text-white/60",
-        priority === "low" && "bg-white/[0.04] text-white/35",
+        priority === "low" && "bg-white/[0.04] text-[#9a9aa8]",
       )}
     >
       {priority}
@@ -182,7 +182,7 @@ export function SupportAdminPage() {
         </div>
         <div className="flex-1">
           <h2 className="text-xl font-bold text-white">Support</h2>
-          <p className="text-[13px] text-white/40">
+          <p className="text-[13px] text-[#9a9aa8]">
             {total} ticket{total !== 1 ? "s" : ""}
             {status ? ` ${status === "waiting_on_user" ? "waiting on user" : status}` : ""}
           </p>
@@ -218,7 +218,7 @@ export function SupportAdminPage() {
         </div>
 
         <div className="relative max-w-xs min-w-[200px] flex-1">
-          <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-white/30" />
+          <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-[#9a9aa8]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -248,7 +248,7 @@ export function SupportAdminPage() {
         <div className="min-w-[860px]">
           <div
             className={cn(
-              "grid border-b border-white/[0.07] bg-white/[0.04] px-4 py-2.5 text-[11px] font-bold tracking-wider text-white/30 uppercase",
+              "grid border-b border-white/[0.07] bg-white/[0.04] px-4 py-2.5 text-[11px] font-bold tracking-wider text-[#9a9aa8] uppercase",
               cols,
             )}
           >
@@ -271,12 +271,12 @@ export function SupportAdminPage() {
           ) : error ? (
             <div className="py-16 text-center">
               <p className="text-[14px] text-red-400">Failed to load tickets</p>
-              <p className="mt-1 text-[12px] text-white/30">{String(error)}</p>
+              <p className="mt-1 text-[12px] text-[#9a9aa8]">{String(error)}</p>
             </div>
           ) : tickets.length === 0 ? (
             <div className="py-16 text-center">
               <CheckCircle2 className="mx-auto mb-3 size-10 text-white/15" />
-              <p className="text-[14px] text-white/30">No tickets found</p>
+              <p className="text-[14px] text-[#9a9aa8]">No tickets found</p>
             </div>
           ) : (
             tickets.map((ticket) => (
@@ -294,11 +294,11 @@ export function SupportAdminPage() {
                 </span>
                 <div className="min-w-0 self-center">
                   <p className="truncate text-[13px] font-medium text-white">{getUserName(ticket.userId)}</p>
-                  <p className="truncate text-[11px] text-white/35">{ticket.userId?.email ?? ""}</p>
+                  <p className="truncate text-[11px] text-[#9a9aa8]">{ticket.userId?.email ?? ""}</p>
                 </div>
                 <div className="min-w-0 self-center">
                   <p className="truncate text-[12px] text-white/75">{ticket.categoryLabel}</p>
-                  <p className="flex items-center gap-2 truncate text-[11px] text-white/35">
+                  <p className="flex items-center gap-2 truncate text-[11px] text-[#9a9aa8]">
                     {ticket.invoice && (
                       <span className="flex items-center gap-0.5">
                         <Receipt className="size-3" />
@@ -323,7 +323,7 @@ export function SupportAdminPage() {
                 <span className="self-center">
                   <PriorityBadge priority={ticket.priority} />
                 </span>
-                <span className="self-center text-[12px] text-white/40">{timeAgo(ticket.lastMessageAt)}</span>
+                <span className="self-center text-[12px] text-[#9a9aa8]">{timeAgo(ticket.lastMessageAt)}</span>
                 <span className="self-center">
                   <AdminStatusPill status={ticket.status} />
                 </span>

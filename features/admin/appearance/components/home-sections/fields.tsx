@@ -9,14 +9,14 @@ import type { MediaKind } from "@/features/home-sections/types";
 /** Small form controls shared by the Homepage Sections editor. */
 
 const INPUT =
-  "w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:border-blue-500/50 focus:outline-none";
+  "w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-[#9a9aa8] focus:border-blue-500/50 focus:outline-none";
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="flex min-w-0 flex-col gap-1.5">
       <span className="text-[11px] font-medium uppercase tracking-wide text-white/45">{label}</span>
       {children}
-      {hint && <span className="text-[11px] text-white/30">{hint}</span>}
+      {hint && <span className="text-[11px] text-[#9a9aa8]">{hint}</span>}
     </label>
   );
 }
@@ -126,7 +126,7 @@ export function MediaField({
             <img loading="lazy" decoding="async" src={url} alt="" className="h-full w-full object-cover" />
           )
         ) : (
-          <div className="flex h-full items-center justify-center text-[10px] text-white/30">None</div>
+          <div className="flex h-full items-center justify-center text-[11px] text-[#9a9aa8]">None</div>
         )}
       </div>
       <div className="flex flex-wrap gap-1.5">

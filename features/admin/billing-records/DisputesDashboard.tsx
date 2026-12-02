@@ -8,6 +8,7 @@ import { KpiTile } from "@/features/admin/components/data-viz/kpi";
 import { int, pct, usd } from "@/features/admin/components/data-viz/format";
 import { cn } from "@/lib/utils";
 import { Badge, billingApi, inputClass, money, Pager, Paged, Section, Tone, UserLink, when } from "./shared";
+import { type as adminType } from "@/features/admin/components/type";
 
 export interface DisputeRow {
   id: string;
@@ -80,8 +81,8 @@ function useNow(everyMs = 60_000) {
 export function DueIn({ due, status }: { due: string | null; status: string }) {
   const now = useNow();
   if (!due || CLOSED.has(status) || status === "under_review" || status === "warning_under_review")
-    return <span className="text-white/30">—</span>;
-  if (now === null) return <span className="text-white/30">…</span>;
+    return <span className="text-[#9a9aa8]">—</span>;
+  if (now === null) return <span className="text-[#9a9aa8]">…</span>;
   const ms = new Date(due).getTime() - now;
   const hours = ms / 3_600_000;
   const text = ms < 0 ? "Overdue" : hours < 48 ? `${Math.max(1, Math.round(hours))} h left` : `${Math.floor(hours / 24)} days left`;
@@ -114,7 +115,7 @@ export function DisputesDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
+        <h1 className={cn("flex items-center gap-2", adminType.pageTitle)}>
           <Gavel className="size-6 text-amber-400" /> Disputes
         </h1>
         <p className="mt-1 max-w-3xl text-sm text-white/50">
@@ -157,7 +158,7 @@ export function DisputesDashboard() {
           <div className="space-y-4">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-left text-[13px]">
-                <thead className="text-[11px] tracking-wide text-white/40 uppercase">
+                <thead className="text-[11px] tracking-wide text-[#9a9aa8] uppercase">
                   <tr className="border-b border-white/[0.06]">
                     <th className="py-2 pr-3 font-medium">Opened</th>
                     <th className="py-2 pr-3 font-medium">Customer</th>
@@ -171,14 +172,14 @@ export function DisputesDashboard() {
                 <tbody>
                   {list.isLoading && (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-white/40">
+                      <td colSpan={7} className="py-8 text-center text-[#9a9aa8]">
                         Loading…
                       </td>
                     </tr>
                   )}
                   {list.data?.data.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="py-8 text-center text-white/40">
+                      <td colSpan={7} className="py-8 text-center text-[#9a9aa8]">
                         {status === "open" ? "No open disputes." : "No disputes match."}
                       </td>
                     </tr>

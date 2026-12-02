@@ -16,6 +16,7 @@ import { BillingHistory } from "@/features/admin/users/components/BillingHistory
 import { AdminUserBilling } from "@/features/admin/users/types/billing";
 import { cn } from "@/lib/utils";
 import { notFound } from "next/navigation";
+import { type as adminType } from "@/features/admin/components/type";
 
 const STATUS_STYLES: Record<string, string> = {
   active: "bg-green-900/40 text-green-300 border border-green-700/40",
@@ -204,7 +205,7 @@ export default async function UserDetailPage({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6">
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className={adminType.pageTitle}>
             {formatName(user)}
           </h1>
           <p className="text-muted-foreground text-sm">{user.email}</p>

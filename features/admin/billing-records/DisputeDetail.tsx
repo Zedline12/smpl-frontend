@@ -9,6 +9,7 @@ import { int } from "@/features/admin/components/data-viz/format";
 import { cn } from "@/lib/utils";
 import { DisputeRow, disputeStatusTone, DueIn, statusLabel } from "./DisputesDashboard";
 import { Badge, billingApi, day, Facts, money, Section, StripeId, Timeline, TimelineEntry, UserLink, when } from "./shared";
+import { type as adminType } from "@/features/admin/components/type";
 
 /** The frozen evidence (see the backend's EvidenceSnapshot). */
 interface Evidence {
@@ -150,7 +151,7 @@ export function DisputeDetail({ id }: { id: string }) {
   });
 
   if (detail.isError) return <p className="text-sm text-red-300">{(detail.error as Error).message}</p>;
-  if (!d) return <p className="text-sm text-white/40">Loading…</p>;
+  if (!d) return <p className="text-sm text-[#9a9aa8]">Loading…</p>;
   const e = d.evidence;
   const closed = ["won", "lost", "warning_closed"].includes(d.status);
   const fileUrl = (name: string) => `/api/admin/billing/disputes/${id}/files/${encodeURIComponent(name)}`;
@@ -163,7 +164,7 @@ export function DisputeDetail({ id }: { id: string }) {
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">
+          <h1 className={adminType.pageTitle}>
             {money(d.amount, d.currency)} disputed{d.reason ? ` · ${statusLabel(d.reason)}` : ""}
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-white/50">
@@ -236,7 +237,7 @@ export function DisputeDetail({ id }: { id: string }) {
             </Section>
           ) : (
             <>
-              <Section title="Customer" actions={<span className="text-[12px] text-white/35">Evidence gathered {when(e.builtAt)}</span>}>
+              <Section title="Customer" actions={<span className="text-[12px] text-[#9a9aa8]">Evidence gathered {when(e.builtAt)}</span>}>
                 <Facts
                   rows={[
                     ["Name", e.customer.name ?? "—"],
@@ -282,13 +283,13 @@ export function DisputeDetail({ id }: { id: string }) {
                     <div key={label} className="rounded-xl border border-white/[0.06] bg-black/20 p-3">
                       <p className="text-[11px] text-white/45">{label}</p>
                       <p className="mt-1 text-lg font-bold text-white">{value}</p>
-                      <p className="text-[11px] text-white/40">{sub}</p>
+                      <p className="text-[11px] text-[#9a9aa8]">{sub}</p>
                     </div>
                   ))}
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[520px] text-left text-[13px]">
-                    <thead className="text-[11px] tracking-wide text-white/40 uppercase">
+                    <thead className="text-[11px] tracking-wide text-[#9a9aa8] uppercase">
                       <tr className="border-b border-white/[0.06]">
                         <th className="py-2 pr-3 font-medium">Payment</th>
                         <th className="py-2 pr-3 text-right font-medium">Amount</th>
@@ -302,7 +303,7 @@ export function DisputeDetail({ id }: { id: string }) {
                           <td className="py-2 pr-3 text-white/60">{day(i.date)}</td>
                           <td className="py-2 pr-3 text-right text-white tabular-nums">
                             {money(i.amount, i.currency)}
-                            {i.refunded ? <span className="text-white/40"> ({money(i.refunded, i.currency)} refunded)</span> : null}
+                            {i.refunded ? <span className="text-[#9a9aa8]"> ({money(i.refunded, i.currency)} refunded)</span> : null}
                           </td>
                           <td className="py-2 pr-3 text-white/60">{i.status}</td>
                           <td className="py-2 text-white/80">{i.usedAfter ? `${int(i.usedAfter.credits)} credits · ${int(i.usedAfter.generations)} generations` : "—"}</td>
@@ -311,16 +312,16 @@ export function DisputeDetail({ id }: { id: string }) {
                     </tbody>
                   </table>
                 </div>
-                {e.usage.truncated && <p className="mt-2 text-[12px] text-white/40">Long history: the newest rows are kept; the totals count them.</p>}
+                {e.usage.truncated && <p className="mt-2 text-[12px] text-[#9a9aa8]">Long history: the newest rows are kept; the totals count them.</p>}
               </Section>
 
               <Section title={`Sign-ins and actions (${e.activity.length})`}>
                 {e.activity.length === 0 ? (
-                  <p className="text-sm text-white/40">No activity recorded (older accounts were created before the activity log).</p>
+                  <p className="text-sm text-[#9a9aa8]">No activity recorded (older accounts were created before the activity log).</p>
                 ) : (
                   <div className="max-h-80 overflow-auto">
                     <table className="w-full min-w-[640px] text-left text-[12px]">
-                      <thead className="sticky top-0 bg-[#141414] text-[11px] tracking-wide text-white/40 uppercase">
+                      <thead className="sticky top-0 bg-[#141414] text-[11px] tracking-wide text-[#9a9aa8] uppercase">
                         <tr>
                           <th className="py-1.5 pr-3 font-medium">Time</th>
                           <th className="py-1.5 pr-3 font-medium">Action</th>
@@ -334,7 +335,7 @@ export function DisputeDetail({ id }: { id: string }) {
                             <td className="py-1.5 pr-3 whitespace-nowrap text-white/55">{when(a.at)}</td>
                             <td className="py-1.5 pr-3 text-white/85">
                               {statusLabel(a.action)}
-                              {a.method ? <span className="text-white/40"> · {a.method}</span> : null}
+                              {a.method ? <span className="text-[#9a9aa8]"> · {a.method}</span> : null}
                             </td>
                             <td className="py-1.5 pr-3 text-white/65">
                               {a.ip ?? "—"}
@@ -357,17 +358,17 @@ export function DisputeDetail({ id }: { id: string }) {
 
               <Section title="Communication">
                 {e.communication.tickets.length === 0 ? (
-                  <p className="text-sm text-white/40">The customer did not contact support.</p>
+                  <p className="text-sm text-[#9a9aa8]">The customer did not contact support.</p>
                 ) : (
                   <div className="space-y-3">
                     {e.communication.tickets.map((t, n) => (
                       <div key={n} className="rounded-xl border border-white/[0.06] p-3">
                         <p className="text-[13px] font-semibold text-white">
-                          {t.topic ?? "Support ticket"} <span className="font-normal text-white/40">{t.code} · {when(t.openedAt)} · {t.status}</span>
+                          {t.topic ?? "Support ticket"} <span className="font-normal text-[#9a9aa8]">{t.code} · {when(t.openedAt)} · {t.status}</span>
                         </p>
                         {t.messages.map((m, k) => (
                           <p key={k} className="mt-1.5 text-[12px] text-white/70">
-                            <span className="font-semibold text-white/85">{m.from}</span> <span className="text-white/35">{when(m.at)}</span> — {m.body}
+                            <span className="font-semibold text-white/85">{m.from}</span> <span className="text-[#9a9aa8]">{when(m.at)}</span> — {m.body}
                           </p>
                         ))}
                       </div>
@@ -380,7 +381,7 @@ export function DisputeDetail({ id }: { id: string }) {
                     <ul className="max-h-40 space-y-0.5 overflow-y-auto text-[12px] text-white/65">
                       {e.communication.emails.map((m, n) => (
                         <li key={n}>
-                          <span className="text-white/35">{when(m.at)}</span> · {m.subject ?? "—"}
+                          <span className="text-[#9a9aa8]">{when(m.at)}</span> · {m.subject ?? "—"}
                         </li>
                       ))}
                     </ul>
@@ -389,7 +390,7 @@ export function DisputeDetail({ id }: { id: string }) {
               </Section>
 
               {d.stripeText && (
-                <Section title="Text for Stripe" actions={<span className="text-[12px] text-white/35">The draft fills these; copy them if you answer in Stripe by hand.</span>}>
+                <Section title="Text for Stripe" actions={<span className="text-[12px] text-[#9a9aa8]">The draft fills these; copy them if you answer in Stripe by hand.</span>}>
                   <div className="space-y-3">
                     {Object.entries(d.stripeText)
                       .filter(([, v]) => v)
@@ -406,7 +407,7 @@ export function DisputeDetail({ id }: { id: string }) {
         <div className="space-y-6">
           <Section title="Downloads">
             {!e ? (
-              <p className="text-sm text-white/40">Available once the evidence is gathered.</p>
+              <p className="text-sm text-[#9a9aa8]">Available once the evidence is gathered.</p>
             ) : (
               <>
                 <p className="mb-3 text-[12px] text-white/45">
@@ -422,10 +423,10 @@ export function DisputeDetail({ id }: { id: string }) {
                         className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] px-3 py-2 text-[13px] text-white/80 hover:border-white/15 hover:text-white"
                       >
                         <span className="flex min-w-0 items-center gap-2">
-                          <FileText className={cn("size-4 shrink-0", f.forStripe ? "text-sky-300" : "text-white/40")} />
+                          <FileText className={cn("size-4 shrink-0", f.forStripe ? "text-sky-300" : "text-[#9a9aa8]")} />
                           <span className="truncate">{f.label}</span>
                         </span>
-                        <Download className="size-4 shrink-0 text-white/40" />
+                        <Download className="size-4 shrink-0 text-[#9a9aa8]" />
                       </a>
                     </li>
                   ))}
@@ -440,7 +441,7 @@ export function DisputeDetail({ id }: { id: string }) {
               onChange={(ev) => setNotesDraft(ev.target.value.slice(0, 5000))}
               rows={5}
               placeholder="What you sent, who handled it…"
-              className="w-full resize-y rounded-xl border border-white/[0.08] bg-black/30 p-3 text-[13px] text-white placeholder:text-white/30"
+              className="w-full resize-y rounded-xl border border-white/[0.08] bg-black/30 p-3 text-[13px] text-white placeholder:text-[#9a9aa8]"
             />
             <button
               type="button"

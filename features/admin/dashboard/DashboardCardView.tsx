@@ -97,10 +97,10 @@ export function DashboardCardView({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 truncate text-[14px] font-semibold text-white">
-            {editing && <GripVertical className="size-4 shrink-0 text-white/30" />}
+            {editing && <GripVertical className="size-4 shrink-0 text-[#9a9aa8]" />}
             {def?.title ?? card.metric}
           </p>
-          <p className="mt-0.5 truncate text-[11.5px] text-white/40">
+          <p className="mt-0.5 truncate text-[11.5px] text-[#9a9aa8]">
             {RANGE_LABELS[card.range]}
             {total && (
               <>
@@ -124,7 +124,7 @@ export function DashboardCardView({
             type="button"
             onClick={refresh}
             aria-label="Refresh"
-            className="flex size-7 shrink-0 items-center justify-center rounded-md text-white/30 hover:text-white"
+            className="flex size-7 shrink-0 items-center justify-center rounded-md text-[#9a9aa8] hover:text-white"
           >
             <RefreshCw className={cn("size-3.5", metric.isFetching && "animate-spin")} />
           </button>

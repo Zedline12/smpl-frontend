@@ -103,7 +103,7 @@ function SlideCard({
     <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5 flex flex-col gap-4">
       {/* slide header */}
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold uppercase tracking-wider text-white/40">
+        <span className="text-xs font-bold uppercase tracking-wider text-[#9a9aa8]">
           Slide {index + 1}
         </span>
         <div className="flex items-center gap-1">
@@ -111,7 +111,7 @@ function SlideCard({
             type="button"
             onClick={onMoveUp}
             disabled={index === 0}
-            className="p-1.5 rounded text-white/40 hover:text-white disabled:opacity-25 hover:bg-white/5 transition-colors"
+            className="p-1.5 rounded text-[#9a9aa8] hover:text-white disabled:opacity-25 hover:bg-white/5 transition-colors"
           >
             <ChevronUp className="w-4 h-4" />
           </button>
@@ -119,7 +119,7 @@ function SlideCard({
             type="button"
             onClick={onMoveDown}
             disabled={index === total - 1}
-            className="p-1.5 rounded text-white/40 hover:text-white disabled:opacity-25 hover:bg-white/5 transition-colors"
+            className="p-1.5 rounded text-[#9a9aa8] hover:text-white disabled:opacity-25 hover:bg-white/5 transition-colors"
           >
             <ChevronDown className="w-4 h-4" />
           </button>
@@ -154,39 +154,39 @@ function SlideCard({
       {/* text fields */}
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <label className="text-[11px] text-white/40 uppercase tracking-wider">Eyebrow</label>
+          <label className="text-[11px] text-[#9a9aa8] uppercase tracking-wider">Eyebrow</label>
           <input
             value={slide.eyebrow}
             onChange={(e) => set({ eyebrow: e.target.value })}
             placeholder="THE IDEA"
-            className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-blue-500/50"
+            className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#9a9aa8] focus:outline-none focus:border-blue-500/50"
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-[11px] text-white/40 uppercase tracking-wider">Title</label>
+          <label className="text-[11px] text-[#9a9aa8] uppercase tracking-wider">Title</label>
           <input
             value={slide.title}
             onChange={(e) => set({ title: e.target.value })}
             placeholder="ONE VIDEO, MANY VERSIONS"
-            className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-blue-500/50"
+            className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#9a9aa8] focus:outline-none focus:border-blue-500/50"
           />
         </div>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-[11px] text-white/40 uppercase tracking-wider">Description</label>
+        <label className="text-[11px] text-[#9a9aa8] uppercase tracking-wider">Description</label>
         <textarea
           value={slide.description}
           onChange={(e) => set({ description: e.target.value })}
           rows={2}
           placeholder="Upload any video and remake it…"
-          className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/25 focus:outline-none focus:border-blue-500/50 resize-none"
+          className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#9a9aa8] focus:outline-none focus:border-blue-500/50 resize-none"
         />
       </div>
 
       {/* media items */}
       <div className="flex flex-col gap-2">
-        <p className="text-[11px] text-white/40 uppercase tracking-wider">Media</p>
+        <p className="text-[11px] text-[#9a9aa8] uppercase tracking-wider">Media</p>
         {slide.media.map((item, i) => (
           <div key={i} className="rounded-lg border border-white/8 bg-white/[0.02] p-3 flex flex-col gap-2">
             <div className="flex items-start gap-2">
@@ -195,7 +195,7 @@ function SlideCard({
                   value={item.src}
                   onChange={(e) => setMedia(i, { src: e.target.value })}
                   placeholder="https://pub-…/video.mp4"
-                  className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder:text-white/25 focus:outline-none focus:border-blue-500/50 w-full"
+                  className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder:text-[#9a9aa8] focus:outline-none focus:border-blue-500/50 w-full"
                 />
               </div>
               <button
@@ -219,7 +219,7 @@ function SlideCard({
                 value={item.label}
                 onChange={(e) => setMedia(i, { label: e.target.value })}
                 placeholder="Label (optional)"
-                className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white placeholder:text-white/25 focus:outline-none focus:border-blue-500/50"
+                className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white placeholder:text-[#9a9aa8] focus:outline-none focus:border-blue-500/50"
               />
               <label className="flex items-center gap-1.5 text-xs text-white/50 cursor-pointer select-none">
                 <input
@@ -236,7 +236,7 @@ function SlideCard({
         <button
           type="button"
           onClick={addMedia}
-          className="flex items-center gap-1.5 text-xs text-white/40 hover:text-white transition-colors self-start"
+          className="flex items-center gap-1.5 text-xs text-[#9a9aa8] hover:text-white transition-colors self-start"
         >
           <Plus className="w-3.5 h-3.5" />
           Add media item
@@ -328,7 +328,7 @@ export function HowItWorksEditor() {
     <div className="flex gap-6 h-full">
       {/* left: model list */}
       <aside className="w-56 flex-shrink-0 flex flex-col gap-1">
-        <p className="text-xs font-bold uppercase tracking-wider text-white/40 mb-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#9a9aa8] mb-2">
           Models
         </p>
         {ALL_MODELS.map((m) => {
@@ -347,8 +347,8 @@ export function HowItWorksEditor() {
             >
               <span className="truncate">{offeringName(m.id, m.name)}</span>
               <span
-                className={`text-[10px] font-bold ml-2 flex-shrink-0 ${
-                  count > 0 ? "text-blue-400" : "text-white/20"
+                className={`text-[11px] font-bold ml-2 flex-shrink-0 ${
+                  count > 0 ? "text-blue-400" : "text-[#9a9aa8]"
                 }`}
               >
                 {count > 0 ? `${count}` : "—"}
@@ -363,7 +363,7 @@ export function HowItWorksEditor() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold">{modelName}</h2>
-            <p className="text-sm text-white/40">
+            <p className="text-sm text-[#9a9aa8]">
               {slides.length} slide{slides.length !== 1 ? "s" : ""}
             </p>
           </div>
@@ -404,7 +404,7 @@ export function HowItWorksEditor() {
         <button
           type="button"
           onClick={addSlide}
-          className="flex items-center gap-2 px-4 py-3 rounded-xl border border-dashed border-white/15 text-white/40 hover:text-white hover:border-white/30 transition-colors self-start text-sm"
+          className="flex items-center gap-2 px-4 py-3 rounded-xl border border-dashed border-white/15 text-[#9a9aa8] hover:text-white hover:border-white/30 transition-colors self-start text-sm"
         >
           <Plus className="w-4 h-4" />
           Add slide

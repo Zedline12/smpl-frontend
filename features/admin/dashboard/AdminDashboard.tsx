@@ -8,6 +8,7 @@ import { AddCardDialog } from "./AddCardDialog";
 import { DashboardCardView } from "./DashboardCardView";
 import { fetchCatalog, fetchLayout, resetLayout, saveLayout } from "./api";
 import type { DashboardCard, DashboardLayout, MetricDef } from "./types";
+import { type as adminType } from "@/features/admin/components/type";
 
 const newId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -92,14 +93,14 @@ export function AdminDashboard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
+          <h1 className={cn("flex items-center gap-2", adminType.pageTitle)}>
             <LayoutDashboard className="size-6 text-blue-400" /> Dashboard
           </h1>
           <p className="mt-1 text-sm text-white/50">
             {editing
               ? "Drag cards (or use the arrows) to reorder; pick each card's chart, range and size."
               : "Your board. Edit it to add, remove or rearrange cards."}
-            {saving && <span className="ml-2 text-white/35">Saving…</span>}
+            {saving && <span className="ml-2 text-[#9a9aa8]">Saving…</span>}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

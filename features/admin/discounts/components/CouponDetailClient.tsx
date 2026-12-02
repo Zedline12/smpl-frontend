@@ -231,7 +231,7 @@ export function CouponDetailClient({ couponId }: { couponId: string }) {
           <div>
             <h2 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
               {coupon.name ?? coupon.providerCouponId}
-              <button onClick={() => setEditing(true)} className="text-white/35 hover:text-white" aria-label="Edit name">
+              <button onClick={() => setEditing(true)} className="text-[#9a9aa8] hover:text-white" aria-label="Edit name">
                 <Pencil className="size-4" />
               </button>
             </h2>
@@ -281,12 +281,12 @@ export function CouponDetailClient({ couponId }: { couponId: string }) {
           )}
         </div>
         {data.codes.length === 0 ? (
-          <p className="text-sm text-white/40">No codes yet. Without a code, this coupon can only be applied from Stripe.</p>
+          <p className="text-sm text-[#9a9aa8]">No codes yet. Without a code, this coupon can only be applied from Stripe.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
               <thead>
-                <tr className="text-left text-xs text-white/40">
+                <tr className="text-left text-xs text-[#9a9aa8]">
                   <th className="pb-2 font-medium">Code</th>
                   <th className="pb-2 font-medium">Source</th>
                   <th className="pb-2 text-right font-medium">Used</th>
@@ -304,7 +304,7 @@ export function CouponDetailClient({ couponId }: { couponId: string }) {
                     <td className="py-2 text-white/60">{code.source ?? "—"}</td>
                     <td className="py-2 text-right tabular-nums">
                       {code.stats.redemptions}
-                      {code.maxRedemptions ? <span className="text-white/35"> / {code.maxRedemptions}</span> : null}
+                      {code.maxRedemptions ? <span className="text-[#9a9aa8]"> / {code.maxRedemptions}</span> : null}
                     </td>
                     <td className="py-2 text-right tabular-nums">{code.stats.newCustomers}</td>
                     <td className="py-2 text-right tabular-nums">{money(code.stats.totalDiscounted)}</td>
@@ -346,11 +346,11 @@ export function CouponDetailClient({ couponId }: { couponId: string }) {
       <section className={cn(card, "overflow-x-auto")}>
         <p className="mb-3 text-sm font-semibold">Who used it ({data.redemptions.length})</p>
         {data.redemptions.length === 0 ? (
-          <p className="text-sm text-white/40">Nobody yet.</p>
+          <p className="text-sm text-[#9a9aa8]">Nobody yet.</p>
         ) : (
           <table className="w-full min-w-[900px] text-sm">
             <thead>
-              <tr className="text-left text-xs text-white/40">
+              <tr className="text-left text-xs text-[#9a9aa8]">
                 <th className="pb-2 font-medium">User</th>
                 <th className="pb-2 font-medium">Code</th>
                 <th className="pb-2 font-medium">Plan</th>
@@ -369,7 +369,7 @@ export function CouponDetailClient({ couponId }: { couponId: string }) {
                     <Link href={`/admin/users/${r.userId}`} className="hover:underline">
                       {r.email ?? r.userId}
                     </Link>
-                    <div className="text-[11px] text-white/40">
+                    <div className="text-[11px] text-[#9a9aa8]">
                       {humanize(r.appliedVia)}
                       {r.isNewCustomer ? " · new customer" : " · existing customer"}
                     </div>

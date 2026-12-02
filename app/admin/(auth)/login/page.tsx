@@ -2,6 +2,7 @@
 
 import React from "react";
 import { GoogleLoginButton } from "@/features/auth/components/google-login-button";
+import { type as adminType } from "@/features/admin/components/type";
 
 export default function AdminLoginPage() {
   return (
@@ -11,7 +12,7 @@ export default function AdminLoginPage() {
 
       <div className="w-full max-w-md bg-background-light p-8 rounded-2xl shadow-2xl border border-white/10 relative z-10 space-y-8 animate-fade-in-up">
         <div className="text-center space-y-3">
-          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-cyan-400">
+          <h1 className={adminType.pageTitle}>
             Admin Portal
           </h1>
           <p className="text-gray-400 text-sm">

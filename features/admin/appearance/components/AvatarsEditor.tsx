@@ -22,6 +22,7 @@ import {
 } from "@/features/ads-studio/hooks/use-ads-library";
 import type { AdminAvatar } from "@/features/ads-studio/types";
 import { cn } from "@/lib/utils";
+import { type as adminType } from "@/features/admin/components/type";
 
 const iconButton =
   "flex size-7 items-center justify-center rounded-md text-white/60 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-25";
@@ -53,7 +54,7 @@ export function AvatarsEditor() {
     <div className="flex max-w-5xl flex-col gap-6 p-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-white">Avatars</h1>
+          <h1 className={adminType.pageTitle}>Avatars</h1>
           <p className="text-sm text-white/50">
             The &quot;Our avatars&quot; users can pick in Ads Studio. Hidden
             ones stay out of the list.

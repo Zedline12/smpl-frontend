@@ -202,7 +202,7 @@ export function BroadcastForm({
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-white/60">
                   Button {i + 1}
-                  {stats && <span className="ml-2 text-white/35">· {stats.clicksByButton[i] ?? 0} clicks</span>}
+                  {stats && <span className="ml-2 text-[#9a9aa8]">· {stats.clicksByButton[i] ?? 0} clicks</span>}
                 </span>
                 <ItemControls
                   index={i}
@@ -259,7 +259,7 @@ export function BroadcastForm({
 
       {/* Live preview + stats */}
       <div className="flex flex-col gap-4 xl:sticky xl:top-4 xl:self-start">
-        <div className="flex min-h-[420px] items-center justify-center rounded-2xl border border-white/10 bg-black/80 p-6">
+        <div className="app-font flex min-h-[420px] items-center justify-center rounded-2xl border border-white/10 bg-black/80 p-6">
           <BroadcastCard design={d} onButton={() => {}} onClose={() => {}} />
         </div>
         {stats && (

@@ -136,10 +136,10 @@ function Row({
         <span className={active ? "text-white/90" : "text-white/60"}>{conv.title}</span>
       </button>
       <div className="mr-1 flex shrink-0 items-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-        <button type="button" onClick={() => setMode("rename")} aria-label={`Rename ${conv.title}`} className="rounded p-1 text-white/40 hover:bg-white/10 hover:text-white">
+        <button type="button" onClick={() => setMode("rename")} aria-label={`Rename ${conv.title}`} className="rounded p-1 text-[#9a9aa8] hover:bg-white/10 hover:text-white">
           <Pencil className="h-3 w-3" />
         </button>
-        <button type="button" onClick={() => setMode("confirm")} aria-label={`Delete ${conv.title}`} className="rounded p-1 text-white/40 hover:bg-white/10 hover:text-red-300">
+        <button type="button" onClick={() => setMode("confirm")} aria-label={`Delete ${conv.title}`} className="rounded p-1 text-[#9a9aa8] hover:bg-white/10 hover:text-red-300">
           <Trash2 className="h-3 w-3" />
         </button>
       </div>
@@ -191,16 +191,16 @@ export function ConversationSidebar({
       </div>
       <div className="px-3 pb-2">
         <label className="flex h-8 items-center gap-2 rounded-lg border border-white/[0.07] bg-white/[0.03] px-2.5">
-          <Search className="h-3.5 w-3.5 text-white/30" />
+          <Search className="h-3.5 w-3.5 text-[#9a9aa8]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search chats"
             aria-label="Search chats"
-            className="min-w-0 flex-1 border-0! bg-transparent! p-0! text-[12.5px]! text-white outline-none! placeholder:text-white/30"
+            className="min-w-0 flex-1 border-0! bg-transparent! p-0! text-[12.5px]! text-white outline-none! placeholder:text-[#9a9aa8]"
           />
           {search && (
-            <button type="button" onClick={() => setSearch("")} aria-label="Clear search" className="text-white/35 hover:text-white">
+            <button type="button" onClick={() => setSearch("")} aria-label="Clear search" className="text-[#9a9aa8] hover:text-white">
               <X className="h-3.5 w-3.5" />
             </button>
           )}
@@ -212,11 +212,11 @@ export function ConversationSidebar({
           Array.from({ length: 7 }).map((_, i) => <div key={i} className="mx-1 my-1.5 h-7 animate-pulse rounded-lg bg-white/[0.04]" />)}
         {query.isError && <p className="px-3 py-4 text-[12px] text-red-300/80">{(query.error as Error).message}</p>}
         {!query.isLoading && !list.length && !query.isError && (
-          <p className="px-3 py-6 text-center text-[12px] text-white/30">{q ? "No chats match" : "No conversations yet"}</p>
+          <p className="px-3 py-6 text-center text-[12px] text-[#9a9aa8]">{q ? "No chats match" : "No conversations yet"}</p>
         )}
         {groups.map((g) => (
           <div key={g.label} className="mb-2">
-            <p className="px-3 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-wider text-white/25">{g.label}</p>
+            <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-[#9a9aa8]">{g.label}</p>
             <div className="space-y-0.5">
               {g.items.map((c) => (
                 <Row key={c.id} conv={c} active={c.id === activeId} onOpen={() => onOpen(c.id)} onDeleted={() => c.id === activeId && onNew()} />

@@ -12,6 +12,7 @@ import {
   fetchAllCreditPacks,
   updateCreditPack,
 } from "@/features/credit-packs/api";
+import { type as adminType } from "@/features/admin/components/type";
 
 const EMPTY: CreditPackInput = {
   name: "",
@@ -26,14 +27,14 @@ const EMPTY: CreditPackInput = {
 };
 
 const input =
-  "w-full rounded-lg border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-white/30 focus:outline-none";
+  "w-full rounded-lg border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-[#9a9aa8] focus:border-white/30 focus:outline-none";
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
       <span className="text-xs font-medium text-white/70">{label}</span>
       {children}
-      {hint && <span className="text-[11px] text-white/35">{hint}</span>}
+      {hint && <span className="text-[11px] text-[#9a9aa8]">{hint}</span>}
     </label>
   );
 }
@@ -195,7 +196,7 @@ export function CreditPacksManager() {
     <div className="flex flex-col gap-6 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">Credit Packs</h1>
+          <h1 className={adminType.pageTitle}>Credit Packs</h1>
           <p className="text-sm text-white/50">
             One-time top-ups for active subscribers. Pack credits don&apos;t reset at renewal.
           </p>
@@ -212,7 +213,7 @@ export function CreditPacksManager() {
       {isLoading ? (
         <div className="h-40 animate-pulse rounded-xl bg-white/5" />
       ) : !packs?.length ? (
-        <p className="text-sm text-white/40">No credit packs yet.</p>
+        <p className="text-sm text-[#9a9aa8]">No credit packs yet.</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-white/10">
           <table className="w-full text-sm">
@@ -235,7 +236,7 @@ export function CreditPacksManager() {
                       {pack.name}
                       {pack.isMostPopular && <Star className="size-3.5 fill-amber-400 text-amber-400" />}
                     </div>
-                    <p className="mt-0.5 line-clamp-2 text-xs text-white/40">{pack.description}</p>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-[#9a9aa8]">{pack.description}</p>
                   </td>
                   <td className="px-4 py-3 tabular-nums">{pack.credits.toLocaleString("en-US")}</td>
                   <td className="px-4 py-3 tabular-nums">{formatPackPrice(pack)}</td>

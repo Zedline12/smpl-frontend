@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { type as adminType } from "@/features/admin/components/type";
 
 interface Report {
   id: string;
@@ -54,7 +55,7 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
     },
     onError: (e: Error) => toast.error(e.message),
   });
-  if (!r) return <Loader2 className="size-5 animate-spin text-white/40" />;
+  if (!r) return <Loader2 className="size-5 animate-spin text-[#9a9aa8]" />;
 
   return (
     <div className="flex flex-col gap-4">
@@ -74,12 +75,12 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
       )}
       <div className="grid gap-3 text-sm sm:grid-cols-2">
         <div className="rounded-lg border border-white/10 p-3">
-          <p className="text-xs text-white/40">Reporter</p>
+          <p className="text-xs text-[#9a9aa8]">Reporter</p>
           <p className="text-white">{r.reporter.name} · {r.reporter.email}</p>
           <p className="text-xs text-white/50">{r.reporter.relation}</p>
         </div>
         <div className="rounded-lg border border-white/10 p-3">
-          <p className="text-xs text-white/40">Links</p>
+          <p className="text-xs text-[#9a9aa8]">Links</p>
           {r.urls.map((u) => (
             <a key={u} href={u} target="_blank" rel="noreferrer" className="block truncate text-white underline">{u}</a>
           ))}
@@ -88,7 +89,7 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
       {r.description && <p className="rounded-lg border border-white/10 p-3 text-sm text-white/75">{r.description}</p>}
       {r.statement && <pre className="overflow-x-auto rounded-lg border border-white/10 p-3 text-xs text-white/60">{JSON.stringify(r.statement, null, 2)}</pre>}
       <div>
-        <p className="mb-2 text-xs text-white/40">
+        <p className="mb-2 text-xs text-[#9a9aa8]">
           Items found: {r.media?.length ?? 0}
           {r.identicalCopies ? ` · ${r.identicalCopies} identical copies elsewhere (removed too)` : ""}
         </p>
@@ -102,7 +103,7 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={m.thumbUrl || m.url} alt="" loading="lazy" className="size-full object-cover blur-md" />
               )}
-              {m.deletedAt && <span className="absolute inset-x-0 bottom-0 bg-black/70 text-center text-[10px] text-white">removed</span>}
+              {m.deletedAt && <span className="absolute inset-x-0 bottom-0 bg-black/70 text-center text-[11px] text-white">removed</span>}
             </a>
           ))}
         </div>
@@ -135,7 +136,7 @@ export function ReportsAdminPage() {
   return (
     <div className="flex flex-col gap-5 p-6">
       <div>
-        <h1 className="text-xl font-semibold text-white">Reports</h1>
+        <h1 className={adminType.pageTitle}>Reports</h1>
         <p className="text-sm text-white/50">Content reports from /report. Intimate-image reports must be decided within 48 hours (TAKE IT DOWN Act).</p>
       </div>
       {open ? (
@@ -149,7 +150,7 @@ export function ReportsAdminPage() {
               </button>
             ))}
           </div>
-          {isLoading && <Loader2 className="size-5 animate-spin text-white/40" />}
+          {isLoading && <Loader2 className="size-5 animate-spin text-[#9a9aa8]" />}
           {data && !data.length && <p className="text-sm text-white/45">Nothing here.</p>}
           <div className="divide-y divide-white/5 rounded-xl border border-white/10">
             {data?.map((r) => (

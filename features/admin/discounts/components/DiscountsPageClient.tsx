@@ -79,13 +79,13 @@ export default function DiscountsPageClient() {
           {!coupons ? (
             <div className="h-32 animate-pulse" />
           ) : visible.length === 0 ? (
-            <div className="py-14 text-center text-sm text-white/40">
+            <div className="py-14 text-center text-sm text-[#9a9aa8]">
               No coupons yet. Create one, or sync the ones you made in Stripe.
             </div>
           ) : (
             <table className="w-full min-w-[860px] text-sm">
               <thead>
-                <tr className="border-b border-white/10 text-left text-xs text-white/40">
+                <tr className="border-b border-white/10 text-left text-xs text-[#9a9aa8]">
                   <th className="px-4 py-3 font-medium">Coupon</th>
                   <th className="px-4 py-3 font-medium">Codes</th>
                   <th className="px-4 py-3 text-right font-medium">Used</th>
@@ -112,25 +112,25 @@ export default function DiscountsPageClient() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex max-w-[220px] flex-wrap gap-1">
-                        {c.codes.length === 0 && <span className="text-xs text-white/35">—</span>}
+                        {c.codes.length === 0 && <span className="text-xs text-[#9a9aa8]">—</span>}
                         {c.codes.slice(0, 4).map((code) => (
                           <span
                             key={code.id}
                             className={cn(
                               "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[11px]",
-                              code.active ? "border-white/15 text-white/85" : "border-white/5 text-white/35 line-through",
+                              code.active ? "border-white/15 text-white/85" : "border-white/5 text-[#9a9aa8] line-through",
                             )}
                           >
                             <Tag className="size-2.5" />
                             {code.code}
                           </span>
                         ))}
-                        {c.codes.length > 4 && <span className="text-[11px] text-white/40">+{c.codes.length - 4}</span>}
+                        {c.codes.length > 4 && <span className="text-[11px] text-[#9a9aa8]">+{c.codes.length - 4}</span>}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums">
                       {c.stats.redemptions}
-                      {c.maxRedemptions ? <span className="text-white/35"> / {c.maxRedemptions}</span> : null}
+                      {c.maxRedemptions ? <span className="text-[#9a9aa8]"> / {c.maxRedemptions}</span> : null}
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums">{c.stats.activeNow}</td>
                     <td className="px-4 py-3 text-right tabular-nums">{c.stats.newCustomers}</td>
@@ -140,7 +140,7 @@ export default function DiscountsPageClient() {
                       {c.stats.discountEnded ? pct(c.stats.postDiscountRetention) : "—"}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Link href={`/admin/discounts/${c.id}`} className="text-white/40 hover:text-white" aria-label="Open coupon">
+                      <Link href={`/admin/discounts/${c.id}`} className="text-[#9a9aa8] hover:text-white" aria-label="Open coupon">
                         <ChevronRight className="size-4" />
                       </Link>
                     </td>

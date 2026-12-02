@@ -13,6 +13,7 @@ import {
   TextArea,
   TextInput,
 } from "@/features/admin/appearance/components/home-sections/fields";
+import { type as adminType } from "@/features/admin/components/type";
 
 type Kind = "location" | "weather" | "time";
 type Tab = Kind | "video" | "character";
@@ -113,7 +114,7 @@ export function ArtistClipContentEditor() {
         <Link href="/admin/catalog" className="flex items-center gap-1 text-sm text-white/50 hover:text-white">
           <ArrowLeft className="size-4" /> Catalog
         </Link>
-        <h1 className="text-xl font-semibold text-white">Artist video clip · content</h1>
+        <h1 className={adminType.pageTitle}>Artist video clip · content</h1>
       </div>
       <p className="max-w-2xl text-sm text-white/50">
         “Our artists”, the characters users can choose for Video clips, and the places and ready-made videos
@@ -136,7 +137,7 @@ export function ArtistClipContentEditor() {
         ))}
       </div>
 
-      {isLoading && <p className="text-sm text-white/40">Loading…</p>}
+      {isLoading && <p className="text-sm text-[#9a9aa8]">Loading…</p>}
       {error && <p className="text-sm text-red-300">{(error as Error).message}</p>}
 
       {data && tab === "video" && (
@@ -244,7 +245,7 @@ function OptionList({
               <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <div className="flex items-center gap-2">
                   <span className="truncate font-semibold text-white">{o.label}</span>
-                  <code className="text-[11px] text-white/35">{o.key}</code>
+                  <code className="text-[11px] text-[#9a9aa8]">{o.key}</code>
                   {!o.enabled && <span className="text-[11px] text-amber-300">Hidden</span>}
                 </div>
                 <p className="line-clamp-2 text-xs text-white/50">{o.promptText}</p>
@@ -380,7 +381,7 @@ function VideoList({
           <Plus className="size-4" /> Add video
         </button>
       )}
-      {!videos.length && editing !== "new" && <p className="text-sm text-white/40">No videos yet.</p>}
+      {!videos.length && editing !== "new" && <p className="text-sm text-[#9a9aa8]">No videos yet.</p>}
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {videos.map((v, i) =>
           editing === v.id ? (
@@ -402,7 +403,7 @@ function VideoList({
               />
               <div className="flex items-center gap-2">
                 <span className="truncate font-semibold text-white">{v.title}</span>
-                <span className="text-[11px] text-white/35">{v.durationSec}s</span>
+                <span className="text-[11px] text-[#9a9aa8]">{v.durationSec}s</span>
                 {!v.enabled && <span className="text-[11px] text-amber-300">Hidden</span>}
               </div>
               <p className="truncate text-xs text-white/45 capitalize">
@@ -517,7 +518,7 @@ function CharacterList({
           <Plus className="size-4" /> Add character
         </button>
       )}
-      {!characters.length && editing !== "new" && <p className="text-sm text-white/40">No characters yet.</p>}
+      {!characters.length && editing !== "new" && <p className="text-sm text-[#9a9aa8]">No characters yet.</p>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {characters.map((ch, i) =>
           editing === ch.id ? (

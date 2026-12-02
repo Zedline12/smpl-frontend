@@ -12,6 +12,7 @@ import {
   money,
   shortDate,
 } from "@/features/admin/users/types/billing";
+import { type as adminType } from "@/features/admin/components/type";
 
 const RANGES = [
   { label: "7 days", days: 7 },
@@ -347,7 +348,7 @@ export function BillingMetricsPanel() {
     <section className="mb-10 space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Revenue &amp; churn</h2>
+          <h2 className={adminType.sectionTitle}>Revenue &amp; churn</h2>
           <p className="text-muted-foreground text-sm">From the subscription history. MRR is after running coupons, before tax.</p>
         </div>
         <div className="flex rounded-lg border border-white/10 p-0.5">

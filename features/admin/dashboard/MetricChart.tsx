@@ -56,14 +56,14 @@ function KpiNumber({ payload }: { payload: KpiPayload }) {
         {payload.value !== null && (
           <DeltaText now={payload.value} before={payload.previous} goodWhenUp={!payload.invert} />
         )}
-        {payload.hint && <span className="ml-1 text-white/35">{payload.hint}</span>}
+        {payload.hint && <span className="ml-1 text-[#9a9aa8]">{payload.hint}</span>}
       </p>
     </div>
   );
 }
 
 function Empty() {
-  return <p className="py-10 text-center text-[12.5px] text-white/40">No data in this range.</p>;
+  return <p className="py-10 text-center text-[12.5px] text-[#9a9aa8]">No data in this range.</p>;
 }
 
 function SimpleTable({
@@ -275,7 +275,7 @@ function Breakdown({ metric, payload, chart }: { metric: string; payload: Breakd
             <span className="truncate text-white/75">{breakdownLabel(metric, d.label)}</span>
             <span className="shrink-0 text-white/60 tabular-nums">
               {formatValue(d.value, f)}
-              <span className="ml-2 text-white/35">{payload.total ? `${((d.value / payload.total) * 100).toFixed(0)}%` : ""}</span>
+              <span className="ml-2 text-[#9a9aa8]">{payload.total ? `${((d.value / payload.total) * 100).toFixed(0)}%` : ""}</span>
             </span>
           </div>
           <div className="h-2 rounded-full bg-white/[0.05]">

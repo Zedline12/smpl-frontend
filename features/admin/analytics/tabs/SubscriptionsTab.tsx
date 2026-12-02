@@ -7,6 +7,7 @@ import {
 } from "@/features/admin/subscriptions/types/types";
 import { fetchWithToken } from "@/lib/fetcher";
 import { BillingMetricsPanel } from "@/features/admin/subscriptions/components/BillingMetricsPanel";
+import { type as adminType } from "@/features/admin/components/type";
 interface PaymentStats {
   totalRevenue: number;
   salesCount: number;
@@ -39,7 +40,7 @@ export async function SubscriptionsTab() {
     <>
       <BillingMetricsPanel />
       <div>
-        <h2 className="text-2xl font-bold tracking-tight">
+        <h2 className={adminType.sectionTitle}>
           Subscriptions Analytics
         </h2>
         <p className="text-muted-foreground">

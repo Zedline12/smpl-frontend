@@ -203,7 +203,7 @@ function BrainChat() {
             <p className="truncate text-[14px] font-semibold text-white">{title || "Smpl Brain"}</p>
           </div>
           {chat.busy && (
-            <span className="flex items-center gap-1.5 text-[12px] text-white/40">
+            <span className="flex items-center gap-1.5 text-[12px] text-[#9a9aa8]">
               <Loader2 className="h-3.5 w-3.5 animate-spin" /> Working
             </span>
           )}
@@ -217,7 +217,7 @@ function BrainChat() {
         <div ref={scroller} onScroll={onScroll} data-brain-thread className="custom-scrollbar relative flex-1 overflow-y-auto">
           {empty && <EmptyState onAsk={ask} />}
           {chat.loading && (
-            <div className="flex h-full items-center justify-center gap-2 text-[13px] text-white/40">
+            <div className="flex h-full items-center justify-center gap-2 text-[13px] text-[#9a9aa8]">
               <Loader2 className="h-4 w-4 animate-spin" /> Loading conversation…
             </div>
           )}
@@ -275,7 +275,7 @@ export function BrainPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex h-[60vh] items-center justify-center gap-2 text-[13px] text-white/40">
+        <div className="flex h-[60vh] items-center justify-center gap-2 text-[13px] text-[#9a9aa8]">
           <Loader2 className="h-4 w-4 animate-spin" /> Loading Smpl Brain…
         </div>
       }

@@ -100,14 +100,14 @@ function usd(n: number | null | undefined): string {
 }
 
 const profitClass = (n: number | null | undefined) =>
-  n === null || n === undefined ? "text-white/40" : n < 0 ? "text-red-300" : n > 0 ? "text-emerald-300" : "text-white/60";
+  n === null || n === undefined ? "text-[#9a9aa8]" : n < 0 ? "text-red-300" : n > 0 ? "text-emerald-300" : "text-white/60";
 
 const CARD_STYLE = { borderColor: "rgba(255,255,255,0.07)", background: "oklch(0.13 0 0)" };
 
 function Stat({ label, value, className }: { label: string; value: string; className?: string }) {
   return (
     <div className="rounded-xl border px-4 py-3" style={CARD_STYLE}>
-      <p className="text-[11px] font-medium tracking-wide text-white/40 uppercase">{label}</p>
+      <p className="text-[11px] font-medium tracking-wide text-[#9a9aa8] uppercase">{label}</p>
       <p className={cn("mt-1 text-lg font-semibold tabular-nums", className ?? "text-white")}>{value}</p>
     </div>
   );
@@ -145,7 +145,7 @@ export function GenerationEconomicsCard({ userId }: { userId: string }) {
     <section className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold">Generations &amp; profit</h2>
-        {(summary.isFetching || page.isFetching) && <Loader2 className="size-4 animate-spin text-white/40" />}
+        {(summary.isFetching || page.isFetching) && <Loader2 className="size-4 animate-spin text-[#9a9aa8]" />}
       </div>
 
       {/* Totals */}
@@ -161,16 +161,16 @@ export function GenerationEconomicsCard({ userId }: { userId: string }) {
             <Stat label="Gross profit" value={usd(t.profitUsd)} className={profitClass(t.profitUsd)} />
             <Stat label="Net profit" value={usd(t.netProfitUsd)} className={profitClass(t.netProfitUsd)} />
           </div>
-          <p className="text-xs text-white/40">Net is after Stripe&apos;s fees ({usd(t.stripeFeeUsd)}).</p>
+          <p className="text-xs text-[#9a9aa8]">Net is after Stripe&apos;s fees ({usd(t.stripeFeeUsd)}).</p>
           {t.withoutEconomics > 0 && (
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-[#9a9aa8]">
               {t.withoutEconomics.toLocaleString()} older generation{t.withoutEconomics === 1 ? "" : "s"} from before
               cost tracking aren&apos;t included in the $ totals.
             </p>
           )}
         </>
       ) : (
-        <div className="flex items-center gap-2 text-sm text-white/40">
+        <div className="flex items-center gap-2 text-sm text-[#9a9aa8]">
           <Loader2 className="size-4 animate-spin" /> Loading…
         </div>
       )}
@@ -180,7 +180,7 @@ export function GenerationEconomicsCard({ userId }: { userId: string }) {
         <div className="overflow-x-auto rounded-xl border" style={CARD_STYLE}>
           <table className="w-full min-w-[640px] text-sm">
             <thead>
-              <tr className="text-left text-[11px] tracking-wide text-white/40 uppercase">
+              <tr className="text-left text-[11px] tracking-wide text-[#9a9aa8] uppercase">
                 <th className="px-4 py-2.5 font-medium">Model</th>
                 <th className="px-4 py-2.5 text-right font-medium">Generations</th>
                 <th className="px-4 py-2.5 text-right font-medium">Credits</th>
@@ -214,15 +214,15 @@ export function GenerationEconomicsCard({ userId }: { userId: string }) {
         {page.isError ? (
           <p className="px-6 py-10 text-center text-sm text-red-400">Couldn&apos;t load the generations.</p>
         ) : page.isLoading ? (
-          <div className="flex items-center justify-center gap-2 px-6 py-10 text-sm text-white/40">
+          <div className="flex items-center justify-center gap-2 px-6 py-10 text-sm text-[#9a9aa8]">
             <Loader2 className="size-4 animate-spin" /> Loading…
           </div>
         ) : !rows.length ? (
-          <p className="px-6 py-10 text-center text-sm text-white/35">No generations yet.</p>
+          <p className="px-6 py-10 text-center text-sm text-[#9a9aa8]">No generations yet.</p>
         ) : (
           <table className="w-full min-w-[980px] text-sm">
             <thead>
-              <tr className="text-left text-[11px] tracking-wide text-white/40 uppercase">
+              <tr className="text-left text-[11px] tracking-wide text-[#9a9aa8] uppercase">
                 <th className="px-4 py-2.5 font-medium">Date</th>
                 <th className="px-4 py-2.5 font-medium">Model</th>
                 <th className="px-4 py-2.5 font-medium">Status</th>
@@ -249,7 +249,7 @@ export function GenerationEconomicsCard({ userId }: { userId: string }) {
                   </td>
                   <td className="px-4 py-2.5 text-white/80">
                     {modelName(g.model)}
-                    <span className="ml-1.5 text-[11px] text-white/35 capitalize">{g.type}</span>
+                    <span className="ml-1.5 text-[11px] text-[#9a9aa8] capitalize">{g.type}</span>
                   </td>
                   <td className="px-4 py-2.5 text-xs text-white/50 capitalize">{g.status.toLowerCase()}</td>
                   <td
@@ -262,15 +262,15 @@ export function GenerationEconomicsCard({ userId }: { userId: string }) {
                     {g.origin ? (
                       <>
                         {SOURCE_LABEL[g.origin.source] ?? g.origin.source}
-                        {g.origin.device && <span className="ml-1 text-white/35 capitalize">· {g.origin.device}</span>}
+                        {g.origin.device && <span className="ml-1 text-[#9a9aa8] capitalize">· {g.origin.device}</span>}
                         {g.origin.recreatedFrom && (
-                          <span className="ml-1.5 rounded bg-white/[0.06] px-1.5 py-0.5 text-[10px] text-white/50">
+                          <span className="ml-1.5 rounded bg-white/[0.06] px-1.5 py-0.5 text-[11px] text-white/50">
                             Recreated {g.origin.recreatedFrom.kind}
                           </span>
                         )}
                       </>
                     ) : (
-                      <span className="text-white/30">—</span>
+                      <span className="text-[#9a9aa8]">—</span>
                     )}
                   </td>
                   <td className="px-4 py-2.5 text-right tabular-nums text-white/70">{g.creditsUsed.toLocaleString()}</td>

@@ -113,7 +113,7 @@ export function NotificationsHistory() {
       </div>
 
       {!query.isLoading && (
-        <p className="text-xs tabular-nums text-white/40">
+        <p className="text-xs tabular-nums text-[#9a9aa8]">
           {totalCount} notification{totalCount === 1 ? "" : "s"} · {unreadCount} unread
         </p>
       )}
@@ -125,12 +125,12 @@ export function NotificationsHistory() {
       ) : query.isError ? (
         <p className="py-12 text-center text-sm text-red-300">Couldn&apos;t load notifications.</p>
       ) : items.length === 0 ? (
-        <p className="py-16 text-center text-sm text-white/40">No notifications here.</p>
+        <p className="py-16 text-center text-sm text-[#9a9aa8]">No notifications here.</p>
       ) : (
         <div className="space-y-6">
           {groups.map(([day, list]) => (
             <section key={day} className="space-y-1.5">
-              <h2 className="sticky top-16 z-10 bg-background/90 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/40 backdrop-blur">
+              <h2 className="sticky top-16 z-10 bg-background/90 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#9a9aa8] backdrop-blur">
                 {dayLabel(new Date(list[0].createdAt))}
               </h2>
               <div className="space-y-1 rounded-2xl border border-white/[0.07] bg-neutral-900/30 p-1.5">

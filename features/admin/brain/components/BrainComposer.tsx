@@ -50,7 +50,7 @@ export const BrainComposer = forwardRef<
             onKeyDown={onKeyDown}
             placeholder="Ask about users, revenue, usage, errors, support…"
             aria-label="Ask Smpl Brain"
-            className="custom-scrollbar max-h-[200px] flex-1 resize-none border-0! bg-transparent! px-0! py-1.5! text-[14px]! rounded-none! outline-none! placeholder:text-white/30"
+            className="custom-scrollbar max-h-[200px] flex-1 resize-none border-0! bg-transparent! px-0! py-1.5! text-[14px]! rounded-none! outline-none! placeholder:text-[#9a9aa8]"
           />
           {busy ? (
             <button
@@ -70,14 +70,14 @@ export const BrainComposer = forwardRef<
               aria-label="Send"
               className={cn(
                 "flex size-9 shrink-0 items-center justify-center rounded-xl transition-opacity",
-                canSend ? "bg-gradient-primary text-white hover:opacity-90" : "cursor-not-allowed bg-white/[0.06] text-white/30",
+                canSend ? "bg-gradient-primary text-white hover:opacity-90" : "cursor-not-allowed bg-white/[0.06] text-[#9a9aa8]",
               )}
             >
               <ArrowUp className="size-4" />
             </button>
           )}
         </div>
-        <p className="mt-1.5 flex justify-between px-1 text-[11px] text-white/30">
+        <p className="mt-1.5 flex justify-between px-1 text-[11px] text-[#9a9aa8]">
           <span>Reads live data. Changes always wait for your confirmation.</span>
           {value.length > MAX_BRAIN_MESSAGE - 500 && (
             <span className={value.length >= MAX_BRAIN_MESSAGE ? "text-red-400" : ""}>

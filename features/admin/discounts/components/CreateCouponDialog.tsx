@@ -9,14 +9,14 @@ import { SubscriptionPlan } from "@/lib/types/subscription-plan.type";
 import { adminJson, CouponDuration } from "../types";
 
 export const fieldInput =
-  "w-full rounded-lg border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-white/30 focus:border-white/30 focus:outline-none [color-scheme:dark]";
+  "w-full rounded-lg border border-white/10 bg-transparent px-3 py-2 text-sm text-white placeholder:text-[#9a9aa8] focus:border-white/30 focus:outline-none [color-scheme:dark]";
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
       <span className="text-xs font-medium text-white/70">{label}</span>
       {children}
-      {hint && <span className="text-[11px] text-white/35">{hint}</span>}
+      {hint && <span className="text-[11px] text-[#9a9aa8]">{hint}</span>}
     </label>
   );
 }

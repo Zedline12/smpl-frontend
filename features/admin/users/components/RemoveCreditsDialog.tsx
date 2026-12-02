@@ -85,7 +85,7 @@ export function RemoveCreditsDialog({ open, onOpenChange, userId, onSuccess }: P
         <div className="px-6 py-5 space-y-5">
           {/* Type selector */}
           <div className="space-y-2">
-            <label className="text-xs text-white/40 uppercase tracking-wider">Transaction Type</label>
+            <label className="text-xs text-[#9a9aa8] uppercase tracking-wider">Transaction Type</label>
             <div className="flex gap-2">
               {(["FRAUD", "OTHER"] as RemoveTransactionType[]).map((t) => (
                 <button
@@ -94,7 +94,7 @@ export function RemoveCreditsDialog({ open, onOpenChange, userId, onSuccess }: P
                   className={`flex-1 py-2 rounded-xl border text-sm font-semibold transition-colors ${
                     type === t
                       ? TYPE_STYLES[t].active
-                      : "bg-neutral-800 border-white/10 text-white/40 hover:text-white/70 hover:border-white/20"
+                      : "bg-neutral-800 border-white/10 text-[#9a9aa8] hover:text-white/70 hover:border-white/20"
                   }`}
                 >
                   {TYPE_STYLES[t].label}
@@ -105,14 +105,14 @@ export function RemoveCreditsDialog({ open, onOpenChange, userId, onSuccess }: P
 
           {/* Credits amount */}
           <div className="space-y-2">
-            <label className="text-xs text-white/40 uppercase tracking-wider">Amount</label>
+            <label className="text-xs text-[#9a9aa8] uppercase tracking-wider">Amount</label>
             <input
               type="number"
               min={1}
               value={credits}
               onChange={(e) => setCredits(e.target.value)}
               placeholder="e.g. 500"
-              className="w-full rounded-xl border border-white/10 bg-neutral-800 px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:outline-none focus:ring-1 focus:ring-white/20"
+              className="w-full rounded-xl border border-white/10 bg-neutral-800 px-4 py-2.5 text-sm text-white placeholder:text-[#9a9aa8] focus:outline-none focus:ring-1 focus:ring-white/20"
             />
             {credits !== "" && !(Number.isInteger(amount) && amount > 0) && (
               <p className="text-xs text-red-400">Use a whole number above 0.</p>
@@ -121,16 +121,16 @@ export function RemoveCreditsDialog({ open, onOpenChange, userId, onSuccess }: P
 
           {/* Reason: kept on the ledger row and shown to the user next to it */}
           <div className="space-y-2">
-            <label className="text-xs text-white/40 uppercase tracking-wider">Reason</label>
+            <label className="text-xs text-[#9a9aa8] uppercase tracking-wider">Reason</label>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
               maxLength={500}
               rows={2}
               placeholder="e.g. Chargeback on invoice in_123"
-              className="w-full resize-none rounded-xl border border-white/10 bg-neutral-800 px-4 py-2.5 text-sm text-white placeholder:text-white/25 focus:outline-none focus:ring-1 focus:ring-white/20"
+              className="w-full resize-none rounded-xl border border-white/10 bg-neutral-800 px-4 py-2.5 text-sm text-white placeholder:text-[#9a9aa8] focus:outline-none focus:ring-1 focus:ring-white/20"
             />
-            <p className="text-[11px] text-white/30">Saved on the credit history and shown to the user.</p>
+            <p className="text-[11px] text-[#9a9aa8]">Saved on the credit history and shown to the user.</p>
           </div>
 
           {error && (

@@ -90,7 +90,7 @@ export function MediaFilters({ models }: { models: { id: string; name: string }[
           set({ user: user.trim() });
         }}
       >
-        <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-white/35" />
+        <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-[#9a9aa8]" />
         <input value={user} onChange={(e) => setUser(e.target.value)} placeholder="User email or id (Enter)" className="h-9 w-full rounded-lg border border-white/10 bg-white/[0.03] pr-3 pl-8 text-sm text-white outline-none focus:border-white/30" />
       </form>
       {any && (

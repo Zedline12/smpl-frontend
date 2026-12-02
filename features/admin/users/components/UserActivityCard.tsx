@@ -87,9 +87,9 @@ export function UserActivityCard({ userId }: { userId: string }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-base font-semibold">
-            Activity {isFetching && <Loader2 className="size-3.5 animate-spin text-white/40" />}
+            Activity {isFetching && <Loader2 className="size-3.5 animate-spin text-[#9a9aa8]" />}
           </h2>
-          <p className="text-xs text-white/40">Kept 3 years. Used as evidence if a payment is disputed.</p>
+          <p className="text-xs text-[#9a9aa8]">Kept 3 years. Used as evidence if a payment is disputed.</p>
         </div>
         <select
           value={action}
@@ -107,7 +107,7 @@ export function UserActivityCard({ userId }: { userId: string }) {
 
       <div className="overflow-x-auto rounded-xl border border-white/[0.06]">
         <table className="w-full min-w-[760px] text-left text-[13px]">
-          <thead className="bg-white/[0.02] text-[11px] tracking-wide text-white/40 uppercase">
+          <thead className="bg-white/[0.02] text-[11px] tracking-wide text-[#9a9aa8] uppercase">
             <tr>
               <th className="px-3 py-2 font-medium">When</th>
               <th className="px-3 py-2 font-medium">Action</th>
@@ -118,7 +118,7 @@ export function UserActivityCard({ userId }: { userId: string }) {
           <tbody>
             {isLoading && (
               <tr>
-                <td colSpan={4} className="px-3 py-6 text-center text-white/40">
+                <td colSpan={4} className="px-3 py-6 text-center text-[#9a9aa8]">
                   Loading…
                 </td>
               </tr>
@@ -132,7 +132,7 @@ export function UserActivityCard({ userId }: { userId: string }) {
             )}
             {data?.data.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-3 py-6 text-center text-white/40">
+                <td colSpan={4} className="px-3 py-6 text-center text-[#9a9aa8]">
                   Nothing recorded yet.
                 </td>
               </tr>
@@ -149,7 +149,7 @@ export function UserActivityCard({ userId }: { userId: string }) {
                   </td>
                   <td className="px-3 py-2">
                     <span className={cn("font-medium", a.tone)}>{a.label}</span>
-                    {r.method && <span className="text-white/40"> · {r.method}</span>}
+                    {r.method && <span className="text-[#9a9aa8]"> · {r.method}</span>}
                     {extra && <p className="text-[12px] text-white/45">{extra}</p>}
                   </td>
                   <td className="px-3 py-2 text-white/70" title={r.userAgent ?? undefined}>
@@ -159,15 +159,15 @@ export function UserActivityCard({ userId }: { userId: string }) {
                         {[r.browser && `${r.browser.name}${r.browser.version ? ` ${String(r.browser.version).split(".")[0]}` : ""}`, r.os && `${r.os.name}${r.os.version ? ` ${r.os.version}` : ""}`]
                           .filter(Boolean)
                           .join(" · ")}
-                        {r.device?.model && <span className="text-white/40">· {[r.device.vendor, r.device.model].filter(Boolean).join(" ")}</span>}
+                        {r.device?.model && <span className="text-[#9a9aa8]">· {[r.device.vendor, r.device.model].filter(Boolean).join(" ")}</span>}
                       </span>
                     ) : (
-                      <span className="text-white/30">—</span>
+                      <span className="text-[#9a9aa8]">—</span>
                     )}
-                    {r.contextFromCheckout && <p className="text-[11px] text-white/35">From the checkout session</p>}
+                    {r.contextFromCheckout && <p className="text-[11px] text-[#9a9aa8]">From the checkout session</p>}
                   </td>
                   <td className="px-3 py-2 text-white/70">
-                    {r.ip ? <span className="font-mono text-[12px]">{r.ip}</span> : <span className="text-white/30">—</span>}
+                    {r.ip ? <span className="font-mono text-[12px]">{r.ip}</span> : <span className="text-[#9a9aa8]">—</span>}
                     {place && <span className="text-white/50"> · {place}</span>}
                     {flags.length > 0 && <span className="ml-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-[11px] text-amber-300">{flags.join(", ")}</span>}
                   </td>

@@ -38,6 +38,7 @@ import type { BillingAnalytics, PackStats, PeriodKpis, PlanStats, RangeKey } fro
 import { GRID, INK, MUTED, RAMP, SERIES, SURFACE, axisProps, cardClass } from "@/features/admin/components/data-viz/palette";
 import { humanize, int, monthLabel, pct, usd } from "@/features/admin/components/data-viz/format";
 import { ChartCard, Legend, TooltipBox as BaseTooltipBox } from "@/features/admin/components/data-viz/parts";
+import { type as adminType } from "@/features/admin/components/type";
 
 const months = (m: number | null | undefined) => (m == null ? "—" : `${m.toFixed(1)} mo`);
 
@@ -84,9 +85,9 @@ export function BillingAnalyticsDashboard() {
     <div className="space-y-10">
       <header className="flex flex-wrap items-end justify-between gap-4 pb-8 border-b border-white/[0.06]">
         <div>
-          <h1 className="text-[36px] leading-none tracking-tight text-white" style={{ fontFamily: "var(--font-display)" }}>
+          <h2 className={adminType.sectionTitle}>
             Billing Analytics
-          </h1>
+          </h2>
           <p className="mt-3 text-[13px] text-white/45">
             Subscriptions and credit packs over <span className="font-semibold text-white/75">{rangeLabel}</span>
             {data && <> · compared with the {range === "all" ? "same length before" : `previous ${range} months`}</>}
@@ -119,7 +120,7 @@ export function BillingAnalyticsDashboard() {
       </header>
 
       {isLoading && (
-        <div className={cn(card, "h-64 flex items-center justify-center gap-2 text-sm text-white/40")}>
+        <div className={cn(card, "h-64 flex items-center justify-center gap-2 text-sm text-[#9a9aa8]")}>
           <Loader2 className="w-4 h-4 animate-spin" /> Crunching billing data…
         </div>
       )}
@@ -187,7 +188,7 @@ function Section({ title, description, children }: { title: string; description?
     <section className="space-y-4">
       <div>
         <h2 className="text-[17px] font-bold text-white">{title}</h2>
-        {description && <p className="text-[13px] text-white/40 mt-0.5">{description}</p>}
+        {description && <p className="text-[13px] text-[#9a9aa8] mt-0.5">{description}</p>}
       </div>
       {children}
     </section>
@@ -210,9 +211,9 @@ const ACCENTS: Record<Accent, { card: string; icon: string }> = {
 
 /** Change vs the previous period. `goodWhenUp` false for churn and refunds. */
 function Delta({ now, before, goodWhenUp = true, asRate = false }: { now: number; before: number; goodWhenUp?: boolean; asRate?: boolean }) {
-  if (!before && !now) return <span className="text-white/35">No change</span>;
+  if (!before && !now) return <span className="text-[#9a9aa8]">No change</span>;
   const diff = now - before;
-  if (diff === 0) return <span className="text-white/35">Same as before</span>;
+  if (diff === 0) return <span className="text-[#9a9aa8]">Same as before</span>;
   const up = diff > 0;
   const good = up === goodWhenUp;
   const Icon = up ? ArrowUpRight : ArrowDownRight;
@@ -225,7 +226,7 @@ function Delta({ now, before, goodWhenUp = true, asRate = false }: { now: number
     <span className={cn("inline-flex items-center gap-0.5 font-semibold", good ? "text-emerald-400" : "text-red-400")}>
       <Icon className="w-3.5 h-3.5" />
       {text}
-      <span className="font-normal text-white/35 ml-1">vs before</span>
+      <span className="font-normal text-[#9a9aa8] ml-1">vs before</span>
     </span>
   );
 }
@@ -249,7 +250,7 @@ function Kpi({
       <div className="min-w-0 flex-1">
         <p className="text-[12px] font-medium text-white/55">{label}</p>
         <p className="mt-2.5 text-[28px] font-bold leading-none tabular-nums text-white truncate">{value}</p>
-        {children && <div className="mt-3 text-[12px] text-white/40 leading-snug">{children}</div>}
+        {children && <div className="mt-3 text-[12px] text-[#9a9aa8] leading-snug">{children}</div>}
       </div>
       <div className={cn("w-10 h-10 shrink-0 rounded-xl flex items-center justify-center", a.icon)}>
         <Icon className="w-5 h-5" />
@@ -487,7 +488,7 @@ function LifetimeHistogram({ data }: { data: BillingAnalytics }) {
     <ChartContainer config={cfg(["count"])} className="h-[240px] w-full aspect-auto">
       <BarChart data={rows} barCategoryGap="22%">
         <CartesianGrid vertical={false} stroke={GRID} />
-        <XAxis dataKey="label" {...axisProps} interval={0} tick={{ fill: MUTED, fontSize: 10 }} />
+        <XAxis dataKey="label" {...axisProps} interval={0} tick={{ fill: MUTED, fontSize: 11 }} />
         <YAxis allowDecimals={false} width={32} {...axisProps} />
         <ChartTooltip
           cursor={{ fill: "rgba(255,255,255,0.04)" }}
@@ -514,7 +515,7 @@ function StatTile({ label, value, sub }: { label: string; value: string; sub?: R
     <div className="px-5 py-4 min-w-0">
       <p className="text-[12px] font-medium text-white/45">{label}</p>
       <p className="mt-1.5 text-[22px] font-bold tabular-nums text-white leading-tight">{value}</p>
-      {sub && <p className="mt-1 text-[12px] text-white/35">{sub}</p>}
+      {sub && <p className="mt-1 text-[12px] text-[#9a9aa8]">{sub}</p>}
     </div>
   );
 }
@@ -547,13 +548,13 @@ function rampColor(v: number) {
 
 function CohortTable({ data }: { data: BillingAnalytics }) {
   const cohorts = data.retention.cohorts.filter((c) => c.size > 0);
-  if (!cohorts.length) return <p className="text-[13px] text-white/40">No subscribers in this range yet.</p>;
+  if (!cohorts.length) return <p className="text-[13px] text-[#9a9aa8]">No subscribers in this range yet.</p>;
   const cols = Array.from({ length: 12 }, (_, i) => i + 1);
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-[12px] border-separate" style={{ borderSpacing: 2 }}>
         <thead>
-          <tr className="text-white/40">
+          <tr className="text-[#9a9aa8]">
             <th className="text-left font-semibold px-2 py-1.5">Started</th>
             <th className="text-right font-semibold px-2 py-1.5">Users</th>
             {cols.map((c) => (
@@ -586,7 +587,7 @@ function CohortTable({ data }: { data: BillingAnalytics }) {
           ))}
         </tbody>
       </table>
-      <div className="mt-3 flex items-center gap-2 text-[11px] text-white/40">
+      <div className="mt-3 flex items-center gap-2 text-[11px] text-[#9a9aa8]">
         <span>0%</span>
         <div className="flex">
           {RAMP.map((c) => (
@@ -603,7 +604,7 @@ function CohortTable({ data }: { data: BillingAnalytics }) {
 // ─── cancellations ─────────────────────────────────────────────────────────────
 
 function BarList({ rows, total, empty }: { rows: { key: string; count: number }[]; total: number; empty: string }) {
-  if (!rows.length) return <p className="text-[13px] text-white/40">{empty}</p>;
+  if (!rows.length) return <p className="text-[13px] text-[#9a9aa8]">{empty}</p>;
   const max = Math.max(...rows.map((r) => r.count));
   return (
     <div className="space-y-2.5">
@@ -691,13 +692,13 @@ function SortableTable<T extends { id: string }>({ rows, columns, initial, empty
     });
   }, [rows, columns, sort]);
 
-  if (!rows.length) return <div className={cn(card, "p-5 text-[13px] text-white/40")}>{empty}</div>;
+  if (!rows.length) return <div className={cn(card, "p-5 text-[13px] text-[#9a9aa8]")}>{empty}</div>;
 
   return (
     <div className={cn(card, "overflow-x-auto")}>
       <table className="w-full text-[13px]">
         <thead>
-          <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-white/40">
+          <tr className="border-b border-white/[0.06] text-[11px] uppercase tracking-wider text-[#9a9aa8]">
             {columns.map((c) => (
               <th key={c.key} className={cn("px-4 py-3 font-semibold whitespace-nowrap", c.align === "left" ? "text-left" : "text-right")}>
                 <button
@@ -737,7 +738,7 @@ function PlansTable({ plans }: { plans: PlanStats[] }) {
       render: (p) => (
         <span>
           <span className="font-semibold text-white">{p.name}</span>
-          <span className="ml-2 text-white/35">
+          <span className="ml-2 text-[#9a9aa8]">
             ${p.priceAmount}/{p.billingPeriod === "YEARLY" ? "yr" : "mo"}
           </span>
         </span>
@@ -766,7 +767,7 @@ function PacksTable({ packs }: { packs: PackStats[] }) {
       render: (p) => (
         <span>
           <span className="font-semibold text-white">{p.name}</span>
-          <span className="ml-2 text-white/35">
+          <span className="ml-2 text-[#9a9aa8]">
             {int(p.credits)} credits · ${p.priceAmount}
           </span>
         </span>

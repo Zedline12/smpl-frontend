@@ -23,7 +23,7 @@ const PREVIEW_AS = [
   { value: "paid", label: "as a paying user" },
 ];
 
-const input = "h-9 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-sm text-white placeholder:text-white/30";
+const input = "h-9 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-sm text-white placeholder:text-[#9a9aa8]";
 
 /**
  * Pick the preset to edit; make it live, copy, rename, preview or delete it.
@@ -83,7 +83,7 @@ export function PresetBar({
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-medium tracking-wide text-white/40 uppercase">Preset</span>
+        <span className="text-xs font-medium tracking-wide text-[#9a9aa8] uppercase">Preset</span>
         <div className="flex flex-wrap gap-1.5">
           {presets.map((p) => (
             <button
@@ -99,7 +99,7 @@ export function PresetBar({
             >
               {p.isActive && <span className="size-1.5 rounded-full bg-green-400" aria-label="Live" />}
               {p.name}
-              <span className="text-[11px] text-white/35">{p.sectionCount}</span>
+              <span className="text-[11px] text-[#9a9aa8]">{p.sectionCount}</span>
             </button>
           ))}
           <button
@@ -113,7 +113,7 @@ export function PresetBar({
             <Plus className="size-3.5" /> New preset
           </button>
         </div>
-        {busy && <Loader2 className="size-4 animate-spin text-white/40" />}
+        {busy && <Loader2 className="size-4 animate-spin text-[#9a9aa8]" />}
       </div>
 
       {mode !== "idle" && (

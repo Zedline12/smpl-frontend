@@ -59,7 +59,7 @@ export function TemplatesBodyEditor({ body, onChange }: { body: TemplatesBody; o
       {/* Picked, in display order */}
       <Field label={`Picked templates (${body.templateIds.length}/${L.maxItems})`}>
         {body.templateIds.length === 0 ? (
-          <p className="text-xs text-white/35">None yet: click templates below to add them.</p>
+          <p className="text-xs text-[#9a9aa8]">None yet: click templates below to add them.</p>
         ) : (
           <div className="flex flex-col gap-2">
             {body.templateIds.map((id, i) => {
@@ -119,10 +119,10 @@ export function TemplatesBodyEditor({ body, onChange }: { body: TemplatesBody; o
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
           placeholder="Filter by model…"
-          className="mb-2 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/25 focus:outline-none"
+          className="mb-2 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-[#9a9aa8] focus:outline-none"
         />
         {isLoading ? (
-          <Loader2 className="size-4 animate-spin text-white/40" />
+          <Loader2 className="size-4 animate-spin text-[#9a9aa8]" />
         ) : (
           <div className="grid max-h-80 grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4 lg:grid-cols-6">
             {shown.map((t) => (

@@ -54,7 +54,7 @@ export function AccountDefaultsCard() {
         }
         className="h-10 rounded-lg border border-white/10 bg-black/40 px-3 text-sm text-white focus:border-primary/50 focus:outline-none"
       />
-      <span className="text-[11px] text-white/35">{hint}</span>
+      <span className="text-[11px] text-[#9a9aa8]">{hint}</span>
     </label>
   );
 
@@ -68,7 +68,7 @@ export function AccountDefaultsCard() {
       </div>
 
       {isLoading ? (
-        <p className="text-xs text-white/40">Loading…</p>
+        <p className="text-xs text-[#9a9aa8]">Loading…</p>
       ) : isError || !values ? (
         <p className="text-xs text-red-300">Couldn&apos;t load the account defaults.</p>
       ) : (

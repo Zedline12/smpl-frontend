@@ -58,7 +58,7 @@ function AcquisitionChart({ monthly }: { monthly: DiscountAnalytics["monthly"] }
         </div>
       </div>
       <div className="relative flex gap-2">
-        <div className="relative w-6 shrink-0 text-right text-[10px] tabular-nums text-muted-foreground" style={{ height: H }}>
+        <div className="relative w-6 shrink-0 text-right text-[11px] tabular-nums text-muted-foreground" style={{ height: H }}>
           {ticks.map((t) => (
             <span key={t} className="absolute right-0 -translate-y-1/2" style={{ top: H - (t / top) * H }}>
               {t}
@@ -115,7 +115,7 @@ function AcquisitionChart({ monthly }: { monthly: DiscountAnalytics["monthly"] }
           </div>
         </div>
       </div>
-      <div className="ml-8 mt-1.5 flex justify-around text-[10px] text-muted-foreground">
+      <div className="ml-8 mt-1.5 flex justify-around text-[11px] text-muted-foreground">
         {monthly.map((m) => (
           <span key={m.month} className="flex-1 text-center">
             {label(m.month)}

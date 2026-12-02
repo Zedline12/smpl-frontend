@@ -275,7 +275,7 @@ export function GenerationTimesManager() {
             Save
           </button>
         </div>
-        <p className="mt-3 text-xs text-white/40">
+        <p className="mt-3 text-xs text-[#9a9aa8]">
           Leave a setting on “Any” to cover all its values. Users see this time
           blended with real jobs: (base × 5 + recent job times) ÷ (5 + jobs), so
           it adjusts as people generate. Jobs that take over 4× the base are
@@ -300,12 +300,12 @@ export function GenerationTimesManager() {
               <Timer className="size-4 text-white/60" />
               <span className="font-semibold text-white">{modelName(m)}</span>
               {PER_MINUTE.has(m) && (
-                <span className="text-xs text-white/40">
+                <span className="text-xs text-[#9a9aa8]">
                   (times per source minute)
                 </span>
               )}
             </div>
-            <div className="grid grid-cols-[2fr_1fr_1.6fr_1fr_auto] gap-3 border-b border-white/[0.06] px-4 py-2 text-[11px] font-semibold tracking-wider text-white/35 uppercase">
+            <div className="grid grid-cols-[2fr_1fr_1.6fr_1fr_auto] gap-3 border-b border-white/[0.06] px-4 py-2 text-[11px] font-semibold tracking-wider text-[#9a9aa8] uppercase">
               <span>Settings</span>
               <span>Base time</span>
               <span>Measured</span>
@@ -331,7 +331,7 @@ export function GenerationTimesManager() {
                 </span>
                 <span className="text-white/45">
                   {formatDuration(s.baseSeconds)}{" "}
-                  <span className="text-[10px]">
+                  <span className="text-[11px]">
                     (
                     {s.baseSource === "rule"
                       ? "from a broader rule"
@@ -368,12 +368,12 @@ export function GenerationTimesManager() {
 
 function Measured({ stat }: { stat?: StatRow }) {
   if (!stat || !stat.count)
-    return <span className="text-white/35">No jobs yet</span>;
+    return <span className="text-[#9a9aa8]">No jobs yet</span>;
   return (
     <span className="text-white/75">
       avg {formatDuration(stat.avgSeconds)} · median{" "}
       {formatDuration(stat.medianSeconds)}
-      <span className="text-white/40">
+      <span className="text-[#9a9aa8]">
         {" "}
         · {stat.count} job{stat.count === 1 ? "" : "s"}
         {stat.outliers ? ` (+${stat.outliers} ignored)` : ""}
@@ -423,7 +423,7 @@ function RuleRow({
             type="button"
             aria-label="Cancel"
             onClick={() => setEditing(false)}
-            className="text-white/40 hover:text-white"
+            className="text-[#9a9aa8] hover:text-white"
           >
             <X className="size-4" />
           </button>

@@ -27,6 +27,7 @@ import {
   isoToLocalInput,
   localInputToIso,
 } from "@/features/admin/appearance/components/home-sections/fields";
+import { type as adminType } from "@/features/admin/components/type";
 
 type Period = "day" | "week" | "month" | "lifetime";
 type Status = "active" | "scheduled" | "ended" | "disabled";
@@ -72,7 +73,7 @@ const STATUS_STYLE: Record<Status, string> = {
   active: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
   scheduled: "bg-sky-500/15 text-sky-300 border-sky-500/30",
   ended: "bg-white/[0.06] text-white/50 border-white/10",
-  disabled: "bg-white/[0.06] text-white/40 border-white/10",
+  disabled: "bg-white/[0.06] text-[#9a9aa8] border-white/10",
 };
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
@@ -144,7 +145,7 @@ export function GiftsDashboard() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-white">
+          <h1 className={cn("flex items-center gap-2", adminType.pageTitle)}>
             <Gift className="size-6 text-pink-400" /> Gifts
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-white/50">
@@ -235,7 +236,7 @@ export function GiftsDashboard() {
       <section className="space-y-3">
         <h2 className="text-[17px] font-bold text-white">Gift campaigns</h2>
         {campaigns.isLoading ? (
-          <p className="text-sm text-white/40">Loading…</p>
+          <p className="text-sm text-[#9a9aa8]">Loading…</p>
         ) : !campaigns.data?.length ? (
           <p className="rounded-2xl border border-dashed border-white/10 py-10 text-center text-sm text-white/45">
             No gifts yet. Create one to give new Google or verified accounts free credits.
@@ -250,7 +251,7 @@ export function GiftsDashboard() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="truncate font-semibold text-white">{c.name}</span>
-                    <span className={cn("rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase", STATUS_STYLE[c.status])}>
+                    <span className={cn("rounded-full border px-2 py-0.5 text-[11px] font-bold uppercase", STATUS_STYLE[c.status])}>
                       {c.status}
                     </span>
                   </div>
@@ -261,7 +262,7 @@ export function GiftsDashboard() {
                 <div className="text-right">
                   <p className="text-sm font-semibold text-white tabular-nums">{int(c.credits)} credits</p>
                   {quote.data && (
-                    <p className="text-xs text-white/40">{usd(c.credits * quote.data.perCreditCents)} each</p>
+                    <p className="text-xs text-[#9a9aa8]">{usd(c.credits * quote.data.perCreditCents)} each</p>
                   )}
                 </div>
                 <div className="w-28 text-right text-xs text-white/50">
@@ -491,9 +492,9 @@ function GiftForm({
               What {int(credits)} credits buys
             </span>
             {!quote ? (
-              <p className="text-xs text-white/40">Loading prices…</p>
+              <p className="text-xs text-[#9a9aa8]">Loading prices…</p>
             ) : !affordable.length ? (
-              <p className="text-xs text-white/40">Not enough for one generation of any model.</p>
+              <p className="text-xs text-[#9a9aa8]">Not enough for one generation of any model.</p>
             ) : (
               <div className="grid max-h-64 grid-cols-1 gap-1.5 overflow-y-auto sm:grid-cols-2 [scrollbar-width:thin]">
                 {affordable.map((m) => (
@@ -510,7 +511,7 @@ function GiftForm({
                 ))}
               </div>
             )}
-            <p className="text-[11px] text-white/35">
+            <p className="text-[11px] text-[#9a9aa8]">
               Each model at its cheapest setting (videos and audio: a {quote?.models.find((m) => m.unit !== "one")?.unit ?? "5 s"} clip).
               Models one gift can&apos;t buy once are hidden.
             </p>

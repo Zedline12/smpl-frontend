@@ -22,6 +22,7 @@ import {
   type BroadcastStatus,
 } from "@/features/broadcasts/types";
 import { BroadcastForm } from "./BroadcastForm";
+import { type as adminType } from "@/features/admin/components/type";
 
 const KEY = ["admin-broadcasts"];
 
@@ -29,7 +30,7 @@ const STATUS_STYLE: Record<BroadcastStatus, string> = {
   live: "bg-emerald-500/15 text-emerald-300",
   scheduled: "bg-sky-500/15 text-sky-300",
   ended: "bg-white/10 text-white/50",
-  disabled: "bg-white/5 text-white/40",
+  disabled: "bg-white/5 text-[#9a9aa8]",
 };
 
 function when(iso: string | null, empty: string) {
@@ -78,7 +79,7 @@ export function BroadcastsAdminPage() {
   if (editing) {
     return (
       <div className="flex flex-col gap-4 p-6">
-        <h1 className="text-xl font-semibold text-white">{editing === "new" ? "New announcement" : `Edit: ${editing.name}`}</h1>
+        <h1 className={adminType.pageTitle}>{editing === "new" ? "New announcement" : `Edit: ${editing.name}`}</h1>
         <BroadcastForm
           key={editing === "new" ? "new" : editing.id}
           initial={editing === "new" ? blankBroadcast() : editing}
@@ -94,7 +95,7 @@ export function BroadcastsAdminPage() {
     <div className="flex flex-col gap-5 p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-white">Announcements</h1>
+          <h1 className={adminType.pageTitle}>Announcements</h1>
           <p className="text-sm text-white/50">
             Popups for signed-in users. Each person sees one once, whether they close it or click it.
           </p>
@@ -108,7 +109,7 @@ export function BroadcastsAdminPage() {
         </button>
       </div>
 
-      {isLoading && <Loader2 className="size-5 animate-spin text-white/40" />}
+      {isLoading && <Loader2 className="size-5 animate-spin text-[#9a9aa8]" />}
       {error && <p className="text-sm text-red-400">{(error as Error).message}</p>}
       {list && list.length === 0 && (
         <p className="rounded-xl border border-dashed border-white/10 p-8 text-center text-sm text-white/45">
@@ -137,7 +138,7 @@ export function BroadcastsAdminPage() {
                 <tr key={b.id} className="text-white/80">
                   <td className="px-4 py-3">
                     <div className="font-medium text-white">{b.name}</div>
-                    <div className="max-w-[260px] truncate text-xs text-white/40">{b.design.title}</div>
+                    <div className="max-w-[260px] truncate text-xs text-[#9a9aa8]">{b.design.title}</div>
                   </td>
                   <td className="px-4 py-3">
                     <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", STATUS_STYLE[b.status])}>
@@ -151,7 +152,7 @@ export function BroadcastsAdminPage() {
                   <td className="px-4 py-3 text-right tabular-nums">{b.stats.views}</td>
                   <td className="px-4 py-3 text-right tabular-nums">
                     {b.stats.clicks}
-                    <span className="ml-1 text-xs text-white/40">({Math.round(b.stats.clickRate * 100)}%)</span>
+                    <span className="ml-1 text-xs text-[#9a9aa8]">({Math.round(b.stats.clickRate * 100)}%)</span>
                   </td>
                   <td className="px-4 py-3 text-right tabular-nums">{b.stats.closes}</td>
                   <td className="px-4 py-3">

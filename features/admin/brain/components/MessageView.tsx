@@ -20,7 +20,7 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
       onClick={onClick}
       title={label}
       aria-label={label}
-      className="flex h-7 w-7 items-center justify-center rounded-md text-white/35 transition-colors hover:bg-white/[0.06] hover:text-white/80"
+      className="flex h-7 w-7 items-center justify-center rounded-md text-[#9a9aa8] transition-colors hover:bg-white/[0.06] hover:text-white/80"
     >
       {children}
     </button>
@@ -52,7 +52,7 @@ export function UserMessage({ message, onEdit }: { message: ChatMessage; onEdit?
           <p className="whitespace-pre-wrap break-words">{message.content}</p>
         </div>
         <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-          <span className="mr-1 text-[11px] text-white/30">{time(message.createdAt)}</span>
+          <span className="mr-1 text-[11px] text-[#9a9aa8]">{time(message.createdAt)}</span>
           <CopyButton text={message.content} />
           {onEdit && (
             <IconButton label="Edit and ask again" onClick={onEdit}>
@@ -124,7 +124,7 @@ export function AssistantMessage({
           </div>
         )}
         {message.status === "stopped" && (
-          <p className="flex items-center gap-2 text-[12px] text-white/40">
+          <p className="flex items-center gap-2 text-[12px] text-[#9a9aa8]">
             Stopped.
             {onRetry && (
               <button type="button" onClick={onRetry} className="font-semibold text-white/60 hover:text-white">
@@ -136,7 +136,7 @@ export function AssistantMessage({
 
         {message.status === "done" && (
           <div className={cn("flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100")}>
-            <span className="mr-1 text-[11px] text-white/30">{time(message.createdAt)}</span>
+            <span className="mr-1 text-[11px] text-[#9a9aa8]">{time(message.createdAt)}</span>
             {message.content && <CopyButton text={message.content} />}
             {onAskAgain && (
               <IconButton label="Ask again" onClick={onAskAgain}>

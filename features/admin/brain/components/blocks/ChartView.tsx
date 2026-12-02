@@ -45,7 +45,7 @@ function ShareBars({ block }: { block: ChartBlock }) {
             <span className="truncate text-white/75">{formatX(r.label, block.xFormat)}</span>
             <span className="shrink-0 tabular-nums text-white/60">
               {formatValue(r.value, block.format)}
-              <span className="ml-2 text-white/35">{total ? `${((r.value / total) * 100).toFixed(0)}%` : ""}</span>
+              <span className="ml-2 text-[#9a9aa8]">{total ? `${((r.value / total) * 100).toFixed(0)}%` : ""}</span>
             </span>
           </div>
           <div className="h-2 rounded-full bg-white/[0.05]">
@@ -53,7 +53,7 @@ function ShareBars({ block }: { block: ChartBlock }) {
           </div>
         </div>
       ))}
-      {rows.length > 12 && <p className="text-[11.5px] text-white/35">+{rows.length - 12} more (see the table view)</p>}
+      {rows.length > 12 && <p className="text-[11.5px] text-[#9a9aa8]">+{rows.length - 12} more (see the table view)</p>}
     </div>
   );
 }
@@ -89,7 +89,7 @@ export function ChartView({ block }: { block: ChartBlock }) {
   if (!data.length || !series.length) {
     return (
       <ChartCard title={block.title} subtitle={block.subtitle}>
-        <p className="text-[12.5px] text-white/40">No data in this range.</p>
+        <p className="text-[12.5px] text-[#9a9aa8]">No data in this range.</p>
       </ChartCard>
     );
   }
