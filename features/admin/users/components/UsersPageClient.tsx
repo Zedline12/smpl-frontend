@@ -69,8 +69,9 @@ export default function UsersPageClient() {
   const [page, setPage] = useState(1);
   const [accumulated, setAccumulated] = useState<SubscribedUser[]>([]);
   const [mapOpen, setMapOpen] = useState(false);
-  const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
+  // The navbar search opens this page with ?search=.
+  const [searchInput, setSearchInput] = useState(() => searchParams.get("search") ?? "");
+  const [search, setSearch] = useState(() => (searchParams.get("search") ?? "").trim());
 
   // Search 300 ms after typing stops, from the first page.
   useEffect(() => {

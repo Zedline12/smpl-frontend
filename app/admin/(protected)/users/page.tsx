@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import UsersPageClient from "@/features/admin/users/components/UsersPageClient";
 import { type as adminType } from "@/features/admin/components/type";
 
-export default function Users() {
+/** `?search=` (the navbar search) starts a search; a new one starts the list over. */
+export default async function Users({ searchParams }: { searchParams: Promise<{ search?: string }> }) {
+  const search = (await searchParams).search ?? "";
   return (
     <div className="space-y-6">
       <div>
@@ -13,7 +15,7 @@ export default function Users() {
       </div>
       {/* UsersPageClient reads ?billing= from the URL. */}
       <Suspense>
-        <UsersPageClient />
+        <UsersPageClient key={search} />
       </Suspense>
     </div>
   );

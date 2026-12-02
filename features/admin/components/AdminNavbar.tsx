@@ -1,9 +1,9 @@
 "use client";
 
 import React from "react";
-import { Search } from "lucide-react";
 import { NotificationBell } from "@/features/admin/notifications/components/NotificationBell";
 import { AdminMobileNav } from "./AdminMobileNav";
+import { AdminSearch } from "./AdminSearch";
 
 export const AdminNavbar = () => {
   return (
@@ -42,30 +42,7 @@ export const AdminNavbar = () => {
 
       {/* Right: search + actions */}
       <div className="flex items-center gap-3">
-        <div className="relative hidden md:block">
-          <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5"
-            style={{ color: "rgba(255,255,255,0.3)" }}
-          />
-          <input
-            type="text"
-            placeholder="Search…"
-            className="rounded-[10px] pl-9 pr-4 py-1.5 text-[13px] focus:outline-none transition-colors w-56"
-            style={{
-              background: "rgba(255,255,255,0.05)",
-              border: "1px solid rgba(255,255,255,0.09)",
-              color: "rgba(255,255,255,0.8)",
-            }}
-            onFocus={(e) => {
-              e.currentTarget.style.borderColor = "rgba(107,65,255,0.5)";
-              e.currentTarget.style.background = "rgba(107,65,255,0.06)";
-            }}
-            onBlur={(e) => {
-              e.currentTarget.style.borderColor = "rgba(255,255,255,0.09)";
-              e.currentTarget.style.background = "rgba(255,255,255,0.05)";
-            }}
-          />
-        </div>
+        <AdminSearch />
 
         <NotificationBell />
 
