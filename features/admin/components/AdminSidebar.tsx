@@ -37,8 +37,9 @@ export function AdminNavMenu({ onNavigate }: { onNavigate?: () => void }) {
   const canSeeUpdates = useCanSeeUpdates();
   const settings = isSettingsPath(pathname);
   const sections: AdminNavSection[] = settings ? SETTINGS_SECTIONS : ADMIN_SECTIONS;
-  // On the primary (purple) sidebar: white text, the active link on a lighter tint.
-  const accent = { bg: "rgba(255,255,255,0.18)", text: "#ffffff", icon: "#ffffff", bar: "#ffffff" };
+  const accent = settings
+    ? { bg: "rgba(234,75,255,0.12)", text: "#f5a8ff", icon: "#ea4bff", bar: "#ea4bff" }
+    : { bg: "rgba(107,65,255,0.14)", text: "#b89dff", icon: "#9370ff", bar: "var(--purple-500)" };
 
   return (
     <>
@@ -47,13 +48,13 @@ export function AdminNavMenu({ onNavigate }: { onNavigate?: () => void }) {
           <Link
             href="/admin"
             onClick={onNavigate}
-            className="mb-4 flex items-center gap-1.5 text-[12px] font-medium text-white/90 transition-colors hover:text-white"
+            className="mb-4 flex items-center gap-1.5 text-[12px] text-[#9a9aa8] transition-colors hover:text-[#f4f4f6]"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             Back to Admin
           </Link>
         )}
-        <div className={cn(t.label, "text-white/90")}>
+        <div className={t.label}>
           {settings ? "App Settings" : "Admin"}
         </div>
       </div>
@@ -61,7 +62,7 @@ export function AdminNavMenu({ onNavigate }: { onNavigate?: () => void }) {
       <nav className="flex-1 space-y-5 px-3 pb-4">
         {sections.map((section) => (
           <div key={section.label}>
-            <p className={cn("mb-1.5 px-3", t.label, "text-white/90")}>{section.label}</p>
+            <p className={cn("mb-1.5 px-3", t.label)}>{section.label}</p>
             <div className="space-y-0.5">
               {section.links
                 .filter((link) => !link.ownerOrDev || canSeeUpdates)
@@ -77,14 +78,14 @@ export function AdminNavMenu({ onNavigate }: { onNavigate?: () => void }) {
                       onClick={onNavigate}
                       className={cn(
                         "relative flex items-center gap-3 rounded-[10px] px-3 py-2 text-[13px] font-medium transition-all duration-150",
-                        !active && "text-white hover:bg-white/10",
+                        !active && "text-[#c9c9d4] hover:bg-white/5 hover:text-[#f4f4f6]",
                       )}
                       style={active ? { background: accent.bg, color: accent.text } : undefined}
                     >
                       {active && (
                         <span className="absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2 rounded-full" style={{ background: accent.bar }} />
                       )}
-                      <Icon className="h-4 w-4 flex-shrink-0" style={{ color: active ? accent.icon : "rgba(255,255,255,0.85)" }} />
+                      <Icon className="h-4 w-4 flex-shrink-0" style={{ color: active ? accent.icon : "#8a8a99" }} />
                       {link.label}
                     </Link>
                   );
@@ -101,8 +102,8 @@ export function AdminNavMenu({ onNavigate }: { onNavigate?: () => void }) {
 export const AdminSidebar = () => (
   <aside
     // No visible scrollbar; very short windows can still scroll it.
-    className="sticky top-16 hidden h-[calc(100vh-64px)] w-64 shrink-0 flex-col overflow-y-auto [scrollbar-width:none] md:flex [&::-webkit-scrollbar]:hidden"
-    style={{ background: "var(--purple-500)" }}
+    className="sticky top-16 hidden h-[calc(100vh-64px)] w-56 shrink-0 flex-col overflow-y-auto [scrollbar-width:none] md:flex [&::-webkit-scrollbar]:hidden"
+    style={{ background: "#0c0c0c", borderRight: "1px solid rgba(255,255,255,0.07)" }}
   >
     <AdminNavMenu />
   </aside>
