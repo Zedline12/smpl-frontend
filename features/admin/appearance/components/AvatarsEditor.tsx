@@ -51,11 +51,11 @@ export function AvatarsEditor() {
   };
 
   return (
-    <div className="flex max-w-5xl flex-col gap-6 p-6">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className={adminType.pageTitle}>Avatars</h1>
-          <p className="text-sm text-white/50">
+          <p className="mt-1 max-w-3xl text-[13px] leading-[1.5] text-[#9a9aa8]">
             The &quot;Our avatars&quot; users can pick in Ads Studio. Hidden
             ones stay out of the list.
           </p>

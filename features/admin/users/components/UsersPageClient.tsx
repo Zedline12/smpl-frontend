@@ -7,6 +7,10 @@ import { Map, Search, X } from "lucide-react";
 import { SubscribedUser } from "@/features/admin/users/types/types";
 import { UsersTable } from "./UsersTable";
 import dynamic from "next/dynamic";
+import { cn } from "@/lib/utils";
+import { cardClass } from "@/features/admin/components/data-viz/palette";
+import { type as t } from "@/features/admin/components/type";
+import { StatGrid } from "@/features/admin/components/kit";
 
 const LocationHeatMap = dynamic(() => import("./LocationHeatMap"), { ssr: false });
 
@@ -29,6 +33,40 @@ const SORT_OPTIONS: { label: string; value: SortBy }[] = [
   { label: "Newest", value: "date" },
   { label: "Highest Plan", value: "subscriptionPlan" },
 ];
+
+/** The status tiles on top: how many users each filter holds (one tiny request each). */
+const COUNTS: { value: SubscriptionFilter; label: string; foot: string }[] = [
+  { value: "paid", label: "Paying", foot: "active and trialing" },
+  { value: "past_due", label: "Past due", foot: "card retries running" },
+  { value: "canceling", label: "Canceling", foot: "ends at period end" },
+  { value: "lapsed", label: "Lapsed", foot: "paid before, not now" },
+];
+
+async function countUsers(filter: SubscriptionFilter): Promise<number | null> {
+  const params = new URLSearchParams({ isSubscribed: filter === "paid" ? "true" : "all", page: "1", limit: "1" });
+  if (filter !== "paid") params.set("billing", filter);
+  const res = await fetch(`/api/admin/users?${params}`);
+  if (!res.ok) return null;
+  const json = await res.json();
+  const page = json.data ?? json;
+  return typeof page?.totalCount === "number" ? page.totalCount : null;
+}
+
+function CountTile({ filter, label, foot, active, onPick }: { filter: SubscriptionFilter; label: string; foot: string; active: boolean; onPick: () => void }) {
+  const { data, isLoading } = useQuery({ queryKey: ["admin-users-count", filter], queryFn: () => countUsers(filter), staleTime: 60_000 });
+  return (
+    <button
+      type="button"
+      onClick={onPick}
+      aria-pressed={active}
+      className={cn(cardClass, "min-w-0 px-5 py-4 text-left transition-colors hover:border-white/20", active && "border-white/25")}
+    >
+      <p className={cn("truncate", t.label)}>{label}</p>
+      <p className={cn("mt-2 truncate", t.stat)}>{isLoading ? "…" : data === null || data === undefined ? "—" : data.toLocaleString("en-US")}</p>
+      <p className={cn("mt-1", t.foot)}>{foot}</p>
+    </button>
+  );
+}
 
 interface PageResult {
   data: SubscribedUser[];
@@ -123,10 +161,24 @@ export default function UsersPageClient() {
   const hasMore = data?.hasMore ?? false;
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-4 flex-wrap">
+    <div className="flex flex-col gap-6">
+      <StatGrid>
+        {COUNTS.map((c) => (
+          <CountTile
+            key={c.value}
+            filter={c.value}
+            label={c.label}
+            foot={c.foot}
+            active={!search && subscriptionFilter === c.value}
+            onPick={() => handleFilterChange(c.value)}
+          />
+        ))}
+      </StatGrid>
+
+      <section className={cn(cardClass, "min-w-0 overflow-hidden")}>
+      <div className="flex flex-wrap items-center gap-3 border-b border-white/[0.08] px-5 py-4">
         {/* Search by email (searches every user, ignoring the filter) */}
-        <div className="relative w-full sm:w-72">
+        <div className="relative w-full flex-1 sm:min-w-[260px]">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <input
             type="search"
@@ -134,7 +186,7 @@ export default function UsersPageClient() {
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search by email"
             aria-label="Search users by email"
-            className="w-full rounded-lg border border-neutral-700 bg-neutral-800/50 py-1.5 pr-8 pl-8 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-neutral-500 [&::-webkit-search-cancel-button]:hidden"
+            className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.03] pr-8 pl-8 text-[14px] text-[#f4f4f6] placeholder:text-[#9a9aa8] focus:border-white/25 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {searchInput && (
             <button
@@ -151,22 +203,22 @@ export default function UsersPageClient() {
         {/* Heat map button */}
         <button
           onClick={() => setMapOpen(true)}
-          className="flex items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-800/50 px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-neutral-500 hover:text-foreground"
+          className="flex h-10 items-center gap-1.5 rounded-xl border border-white/10 px-3.5 text-[14px] font-medium text-[#c9c9d4] transition-colors hover:text-[#f4f4f6]"
         >
           <Map className="h-3.5 w-3.5" />
           Heat Map
         </button>
 
         {/* Subscription filter */}
-        <div className="flex flex-wrap items-center rounded-lg border border-neutral-700 bg-neutral-800/50 p-1 gap-1">
+        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/[0.08] p-1">
           {FILTERS.map((f) => (
             <button
               key={f.value}
               onClick={() => handleFilterChange(f.value)}
-              className={`px-3 py-1 text-sm rounded-md font-medium transition-colors ${
+              className={`rounded-lg px-3 py-1.5 text-[14px] font-medium transition-colors ${
                 !search && subscriptionFilter === f.value
-                  ? "bg-neutral-700 text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "bg-white/[0.08] text-[#f4f4f6]"
+                  : "text-[#c9c9d4] hover:text-[#f4f4f6]"
               }`}
             >
               {f.label}
@@ -176,11 +228,11 @@ export default function UsersPageClient() {
 
         {/* Sort filter */}
         <div className="flex items-center gap-3">
-          <label className="text-sm text-muted-foreground font-medium">Sort by</label>
+          <label className="text-[13px] text-[#9a9aa8]">Sort</label>
           <select
             value={sortBy}
             onChange={(e) => handleSortChange(e.target.value as SortBy)}
-            className="text-sm rounded-md border border-neutral-700 bg-background px-3 py-1.5 text-foreground focus:outline-none focus:ring-1 focus:ring-neutral-500"
+            className="h-10 rounded-xl border border-white/10 bg-[#131318] px-3 text-[14px] text-[#f4f4f6] focus:outline-none"
           >
             {SORT_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -190,30 +242,33 @@ export default function UsersPageClient() {
           </select>
         </div>
 
-        {data?.totalCount !== undefined && (
-          <span className="text-xs text-muted-foreground ml-auto">
-            {data.totalCount} user{data.totalCount !== 1 ? "s" : ""}
-          </span>
-        )}
       </div>
 
       {isError && (
-        <p className="text-sm text-destructive">Failed to load users. Please try again.</p>
+        <p className="px-5 pt-4 text-sm text-red-300">Failed to load users. Please try again.</p>
       )}
 
-      <UsersTable users={users} isLoading={isLoading} />
+      <div className="overflow-x-auto">
+        <UsersTable users={users} isLoading={isLoading} />
+      </div>
 
-      {hasMore && (
-        <div className="flex justify-center pt-2">
+      <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] px-5 py-3.5">
+        <span className={t.foot}>
+          {data?.totalCount !== undefined
+            ? `Showing ${users.length.toLocaleString("en-US")} of ${data.totalCount.toLocaleString("en-US")} user${data.totalCount !== 1 ? "s" : ""}`
+            : ""}
+        </span>
+        {hasMore && (
           <button
             onClick={handleSeeMore}
             disabled={isFetching}
-            className="rounded-lg border border-neutral-700 bg-neutral-800/50 px-5 py-2 text-sm text-muted-foreground transition-colors hover:border-neutral-500 hover:text-foreground disabled:opacity-50"
+            className="h-10 rounded-xl border border-white/10 px-4 text-[14px] font-semibold text-[#f4f4f6] transition-colors hover:bg-white/[0.06] disabled:opacity-50"
           >
             {isFetching ? "Loading…" : "See more"}
           </button>
-        </div>
-      )}
+        )}
+      </div>
+      </section>
 
       {mapOpen && (
         <LocationHeatMap

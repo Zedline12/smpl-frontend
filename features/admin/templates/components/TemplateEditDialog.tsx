@@ -7,8 +7,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Template } from "@/features/templates/types";
 import { updateTemplate, uploadTemplateFile } from "@/features/templates/api";
 import { TemplateMedia } from "@/features/templates/components/TemplateMedia";
-import { suggestSteps, stepKey } from "@/features/templates/recreate-steps";
-import { RecreateStepsEditor, stepsToSave } from "./RecreateStepsEditor";
 
 type Kind = "images" | "videos";
 
@@ -120,15 +118,12 @@ export function TemplateEditDialog({
   const [images, setImages] = useState(template.images);
   const [videos, setVideos] = useState(template.videos);
   const [saving, setSaving] = useState(false);
-  const [steps, setSteps] = useState(() => template.recreateSteps?.length ? template.recreateSteps : suggestSteps(template));
-  const [stepsSaved, setStepsSaved] = useState(!!template.recreateSteps?.length);
   const empty = images.length + videos.length === 0;
-  const stepsClash = new Set(steps.map(stepKey)).size !== steps.length;
 
   const save = async () => {
     setSaving(true);
     try {
-      onSaved(await updateTemplate(template.id, { images, videos, recreateSteps: stepsToSave(steps, stepsSaved) }));
+      onSaved(await updateTemplate(template.id, { images, videos }));
       toast.success("Template saved");
       onClose();
     } catch (e) {
@@ -156,17 +151,6 @@ export function TemplateEditDialog({
           <MediaListEditor kind="images" items={images} onChange={setImages} hint="Photos, shown in this order" />
         </div>
         {empty && <p className="text-xs text-red-400">A template needs at least one image or video.</p>}
-        <div className="border-t border-white/10 pt-4">
-          <RecreateStepsEditor
-            template={template}
-            steps={steps}
-            saved={stepsSaved}
-            onChange={(next, saved) => {
-              setSteps(next);
-              setStepsSaved(saved);
-            }}
-          />
-        </div>
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} disabled={saving} className="rounded-lg border border-white/15 px-4 py-2 text-sm">
             Cancel
@@ -174,7 +158,7 @@ export function TemplateEditDialog({
           <button
             type="button"
             onClick={save}
-            disabled={saving || empty || stepsClash}
+            disabled={saving || empty}
             className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-50"
           >
             {saving && <Loader2 className="size-4 animate-spin" />} Save

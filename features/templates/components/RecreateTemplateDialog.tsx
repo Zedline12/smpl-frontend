@@ -1,4 +1,5 @@
 "use client";
+import { offeringRecreateSteps, useCatalog } from "@/features/catalog/catalog";
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -93,7 +94,13 @@ function Wizard({ template, onClose }: { template: Template; onClose: () => void
   const router = useRouter();
   const user = useAuth()?.user;
   const model = normalizeModelId(template.model) as AiModelsEnum;
-  const steps = useMemo(() => stepsFor(template), [template]);
+  const { version: catalogVersion } = useCatalog();
+  const steps = useMemo(
+    () => stepsFor(template, offeringRecreateSteps(model)),
+    // catalogVersion: the model's steps arrive with the catalog.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [template, model, catalogVersion],
+  );
   const blanks = useMemo(() => promptBlanks(template.input?.prompt), [template]);
   const hasStyle = STYLE_MODEL_IDS.has(model);
   const { data: styles = [] } = useStylesQuery();

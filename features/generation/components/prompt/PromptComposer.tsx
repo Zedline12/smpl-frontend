@@ -1,4 +1,5 @@
 "use client";
+import { ComposerVariantContext } from "./PromptComposerFooter";
 import React, { useState } from "react";
 import PromptInputHeader from "@/features/generation/components/prompt/PromptComposerHeader";
 import {
@@ -54,13 +55,20 @@ export interface MediaComposerHandle {
   reset(): void;
 }
 
-export default function PromptComposer() {
+/**
+ * bare: just the prompt box with its settings (admin Templates): no model header, no
+ * glass container, settings always shown.
+ */
+export default function PromptComposer({
+  bare = false,
+}: { bare?: boolean } = {}) {
   const { model, mediaType, setMediaType, templateMode } =
     useAiGenerationControlStore();
   // getModel() names below follow the catalog.
   useCatalog();
 
-  const [isFocused, setIsFocused] = useState(false);
+  const [focusedState, setIsFocused] = useState(false);
+  const isFocused = bare || focusedState;
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
@@ -82,91 +90,101 @@ export default function PromptComposer() {
   const handleFocus = () => setIsFocused(true);
 
   return (
-    <div
-      id="tour-prompt-composer"
-      ref={containerRef}
-      onFocus={handleFocus}
-      onClick={handleFocus}
-      className="w-full bg-black/50 backdrop-blur-lg   rounded-2xl shadow-xl   transition-all duration-100"
-    >
+    <ComposerVariantContext.Provider value={bare ? "template" : "full"}>
       <div
-        className={`transition-all duration-500 ease-in-out overflow-hidden ${
-          isFocused ? "max-h-[100px] " : "max-h-0 "
-        }`}
+        id="tour-prompt-composer"
+        ref={containerRef}
+        onFocus={handleFocus}
+        onClick={handleFocus}
+        className={
+          bare
+            ? "w-full"
+            : "w-full bg-black/50 backdrop-blur-lg   rounded-2xl shadow-xl   transition-all duration-100"
+        }
       >
-        <PromptInputHeader />
-      </div>
-
-      <div className="p-2 ">
-        {!HAS_COMPOSER.has(model) && (
-          <div className="flex flex-wrap items-center justify-between gap-3 px-2 py-3">
-            <p className="text-foreground/70 text-sm">
-              <span className="text-foreground font-semibold">
-                {getModel(model)?.name ?? "This tool"}
-              </span>{" "}
-              isn't available in this prompt box.
-            </p>
-            {/* Not in the admin templates editor, where the model is picked on purpose. */}
-            {!templateMode && (
-              <button
-                type="button"
-                // setMediaType switches back to that type's default model.
-                onClick={() => setMediaType(mediaType)}
-                className="bg-primary cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-              >
-                Use{" "}
-                {getModel(MediaTypeDefaultModel[mediaType])?.name ??
-                  "the default model"}
-              </button>
-            )}
+        {!bare && (
+          <div
+            className={`transition-all duration-500 ease-in-out overflow-hidden ${
+              isFocused ? "max-h-[100px] " : "max-h-0 "
+            }`}
+          >
+            <PromptInputHeader />
           </div>
         )}
-        {model === AiModelsEnum.GEMINI_FLASH_IMAGE && (
-          <GeminiFlashImageComposer isFocused={isFocused} />
-        )}
-        {model === AiModelsEnum.KLING_O3_IMAGE && (
-          <KlingO3ImageComposer isFocused={isFocused} />
-        )}
-        {model === AiModelsEnum.VEO_3 && <Veo3Composer isFocused={isFocused} />}
-        {model === AiModelsEnum.KLING_V3_PRO_MOTION_CONTROL && (
-          <KlingV3ProMotionControlComposer isFocused={isFocused} />
-        )}
-        {model === AiModelsEnum.KLING_V3_IMAGE_TO_VIDEO && (
-          <KlingV3ImageToVideoComposer isFocused={isFocused} />
-        )}
-        {model === AiModelsEnum.KLING_V3_TEXT_TO_VIDEO && (
-          <KlingV3TextToVideoComposer isFocused={isFocused} />
-        )}
-        {model === AiModelsEnum.ELEVEN_LABS_V3_TTS && (
-          <ElevenLabsV3Composer isFocused={isFocused} />
-        )}
-        {model === AiModelsEnum.SEEDREAM_V4_5 && (
-          <SeedreamV45Composer isFocused={isFocused} />
-        )}
-        {model === AiModelsEnum.SEEDANCE_2_0 && (
-          <Seedance20Composer isFocused={isFocused} />
-        )}
-        {(model === AiModelsEnum.SEEDANCE_2_5 ||
-          model === AiModelsEnum.FAL_SEEDANCE_2_5) && (
-          <Seedance25RefComposer isFocused={isFocused} model={model} />
-        )}
-        {model === AiModelsEnum.GPT_IMAGE_2 && (
-          <GptImage2Composer isFocused={isFocused} />
-        )}
-        {model === AiModelsEnum.GROK_IMAGINE_VIDEO_1_5 && (
-          <GrokImagineVideo15Composer isFocused={isFocused} />
-        )}
-        {model === AiModelsEnum.OMNIHUMAN_V2 && (
-          <OmniHumanV2Composer isFocused={isFocused} />
-        )}
-        {model === AiModelsEnum.SMPL_GENSU && (
-          <GensuComposer isFocused={isFocused} />
-        )}
-        {(model === AiModelsEnum.KLING_4_0 ||
-          model === AiModelsEnum.KLING_4_0_FLASH) && (
-          <Kling40Composer isFocused={isFocused} model={model} />
-        )}
+
+        <div className={bare ? "" : "p-2 "}>
+          {!HAS_COMPOSER.has(model) && (
+            <div className="flex flex-wrap items-center justify-between gap-3 px-2 py-3">
+              <p className="text-foreground/70 text-sm">
+                <span className="text-foreground font-semibold">
+                  {getModel(model)?.name ?? "This tool"}
+                </span>{" "}
+                isn&apos;t available in this prompt box.
+              </p>
+              {/* Not in the admin templates editor, where the model is picked on purpose. */}
+              {!templateMode && (
+                <button
+                  type="button"
+                  // setMediaType switches back to that type's default model.
+                  onClick={() => setMediaType(mediaType)}
+                  className="bg-primary cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                >
+                  Use{" "}
+                  {getModel(MediaTypeDefaultModel[mediaType])?.name ??
+                    "the default model"}
+                </button>
+              )}
+            </div>
+          )}
+          {model === AiModelsEnum.GEMINI_FLASH_IMAGE && (
+            <GeminiFlashImageComposer isFocused={isFocused} />
+          )}
+          {model === AiModelsEnum.KLING_O3_IMAGE && (
+            <KlingO3ImageComposer isFocused={isFocused} />
+          )}
+          {model === AiModelsEnum.VEO_3 && (
+            <Veo3Composer isFocused={isFocused} />
+          )}
+          {model === AiModelsEnum.KLING_V3_PRO_MOTION_CONTROL && (
+            <KlingV3ProMotionControlComposer isFocused={isFocused} />
+          )}
+          {model === AiModelsEnum.KLING_V3_IMAGE_TO_VIDEO && (
+            <KlingV3ImageToVideoComposer isFocused={isFocused} />
+          )}
+          {model === AiModelsEnum.KLING_V3_TEXT_TO_VIDEO && (
+            <KlingV3TextToVideoComposer isFocused={isFocused} />
+          )}
+          {model === AiModelsEnum.ELEVEN_LABS_V3_TTS && (
+            <ElevenLabsV3Composer isFocused={isFocused} />
+          )}
+          {model === AiModelsEnum.SEEDREAM_V4_5 && (
+            <SeedreamV45Composer isFocused={isFocused} />
+          )}
+          {model === AiModelsEnum.SEEDANCE_2_0 && (
+            <Seedance20Composer isFocused={isFocused} />
+          )}
+          {(model === AiModelsEnum.SEEDANCE_2_5 ||
+            model === AiModelsEnum.FAL_SEEDANCE_2_5) && (
+            <Seedance25RefComposer isFocused={isFocused} model={model} />
+          )}
+          {model === AiModelsEnum.GPT_IMAGE_2 && (
+            <GptImage2Composer isFocused={isFocused} />
+          )}
+          {model === AiModelsEnum.GROK_IMAGINE_VIDEO_1_5 && (
+            <GrokImagineVideo15Composer isFocused={isFocused} />
+          )}
+          {model === AiModelsEnum.OMNIHUMAN_V2 && (
+            <OmniHumanV2Composer isFocused={isFocused} />
+          )}
+          {model === AiModelsEnum.SMPL_GENSU && (
+            <GensuComposer isFocused={isFocused} />
+          )}
+          {(model === AiModelsEnum.KLING_4_0 ||
+            model === AiModelsEnum.KLING_4_0_FLASH) && (
+            <Kling40Composer isFocused={isFocused} model={model} />
+          )}
+        </div>
       </div>
-    </div>
+    </ComposerVariantContext.Provider>
   );
 }

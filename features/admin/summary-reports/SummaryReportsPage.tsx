@@ -178,10 +178,10 @@ export function SummaryReportsPage() {
   const input = "h-9 rounded-lg border border-white/10 bg-[#111] px-2.5 text-sm text-white outline-none focus:border-white/30";
 
   return (
-    <div className="flex flex-col gap-5 p-4 sm:p-6">
+    <div className="flex flex-col gap-6">
       <div>
         <h1 className={adminType.pageTitle}>Summary Reports</h1>
-        <p className="text-sm text-white/50">
+        <p className="mt-1 max-w-3xl text-[13px] leading-[1.5] text-[#9a9aa8]">
           A 4-slide SMPL summary (new users, generation cost &amp; profit, revenue, system health) emailed to the admins every day or week: the slides
           show in the email, with the PDF attached.
         </p>

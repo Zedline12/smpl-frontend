@@ -144,9 +144,14 @@ export function suggestSteps(template: Pick<Template, "model" | "input">): Recre
   return steps.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || a.index - b.index);
 }
 
-/** The template's own steps when the admin set them, else the suggestion. */
-export function stepsFor(template: Template): RecreateStep[] {
+/**
+ * The steps Recreate asks for: the model's steps (set once for all its templates), else
+ * steps saved on the template before steps moved to models, else the suggestion.
+ */
+export function stepsFor(template: Template, modelSteps?: RecreateStep[] | null): RecreateStep[] {
   const slots = slotsOf(template.model);
+  const fromModel = (modelSteps ?? []).filter((s) => s.field in slots);
+  if (fromModel.length) return fromModel;
   const saved = (template.recreateSteps ?? []).filter((s) => s.field in slots);
   return saved.length ? saved : suggestSteps(template);
 }

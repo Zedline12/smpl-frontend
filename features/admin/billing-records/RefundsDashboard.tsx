@@ -153,10 +153,9 @@ export function RefundsDashboard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className={cn("flex items-center gap-2", adminType.pageTitle)}>
-            <RotateCcw className="size-6 text-sky-400" /> Refunds
+          <h1 className={adminType.pageTitle}>Refunds
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-white/50">
+          <p className="mt-1 max-w-3xl text-[13px] leading-[1.5] text-[#9a9aa8]">
             Every refund: users&apos; own &ldquo;cancel and refund&rdquo;, automatic refunds on Stripe fraud warnings, admin and support
             refunds, and refunds made in the Stripe dashboard.
           </p>

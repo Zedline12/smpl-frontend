@@ -1,4 +1,10 @@
 "use client";
+import { cardClass } from "@/features/admin/components/data-viz/palette";
+import {
+  AdminPage,
+  PageHeader,
+  SegmentedTabs,
+} from "@/features/admin/components/kit";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -47,15 +53,30 @@ interface AdminStudio extends Base {
 type Tab = Kind | "studio";
 
 const TABS: { id: Tab; label: string; description: string }[] = [
-  { id: "generator", label: "Smpl generators", description: "Our white-label generators. Users never see what they run on." },
-  { id: "model", label: "Models", description: "Third-party models we resell. They keep their official names." },
-  { id: "compute", label: "Smpl compute", description: "Tools that run on our own servers." },
-  { id: "studio", label: "Studios", description: "Pages built from the offerings above." },
+  {
+    id: "generator",
+    label: "Smpl generators",
+    description:
+      "Our white-label generators. Users never see what they run on.",
+  },
+  {
+    id: "model",
+    label: "Models",
+    description:
+      "Third-party models we resell. They keep their official names.",
+  },
+  {
+    id: "compute",
+    label: "Smpl compute",
+    description: "Tools that run on our own servers.",
+  },
+  {
+    id: "studio",
+    label: "Studios",
+    description: "Pages built from the offerings above.",
+  },
 ];
 
-const card = "rounded-2xl border border-white/[0.08] bg-[#161616]";
-const input =
-  "w-full rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 text-[13px] text-white placeholder:text-[#9a9aa8] focus:border-white/25 focus:outline-none";
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api/admin/catalog${path}`, {
@@ -63,12 +84,19 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
   });
   const json = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(json?.error || json?.message || "Request failed");
+  if (!res.ok)
+    throw new Error(json?.error || json?.message || "Request failed");
   return (json?.data ?? json) as T;
 }
 
 const when = (iso: string | null) =>
-  iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : null;
+  iso
+    ? new Date(iso).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : null;
 
 // ─── page ──────────────────────────────────────────────────────────────────────
 
@@ -82,7 +110,8 @@ export function CatalogManager() {
   const [showInternal, setShowInternal] = useState(false);
   const catalog = useQuery({
     queryKey: ["admin", "catalog"],
-    queryFn: () => api<{ offerings: AdminOffering[]; studios: AdminStudio[] }>(""),
+    queryFn: () =>
+      api<{ offerings: AdminOffering[]; studios: AdminStudio[] }>(""),
   });
 
   // Templates per model and the media studios run on, counted.
@@ -95,65 +124,92 @@ export function CatalogManager() {
   const rows = useMemo(() => {
     if (!catalog.data) return [];
     if (tab === "studio") return catalog.data.studios;
-    return catalog.data.offerings.filter((o) => o.kind === tab && (showInternal || !o.internal));
+    return catalog.data.offerings.filter(
+      (o) => o.kind === tab && (showInternal || !o.internal),
+    );
   }, [catalog.data, tab, showInternal]);
 
   const counts = useMemo(() => {
-    const out: Record<Tab, number> = { generator: 0, model: 0, compute: 0, studio: catalog.data?.studios.length ?? 0 };
-    for (const o of catalog.data?.offerings ?? []) if (!o.internal) out[o.kind] += 1;
+    const out: Record<Tab, number> = {
+      generator: 0,
+      model: 0,
+      compute: 0,
+      studio: catalog.data?.studios.length ?? 0,
+    };
+    for (const o of catalog.data?.offerings ?? [])
+      if (!o.internal) out[o.kind] += 1;
     return out;
   }, [catalog.data]);
 
   const active = TABS.find((t) => t.id === tab)!;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className={adminType.pageTitle}>Catalog</h1>
-        <p className="mt-1 text-[13px] text-white/50">
-          Everything we sell, and the content each needs: studios show their media (scenes, avatars, options), models
-          their templates. Names and descriptions change everywhere users see them; ids never change.
-        </p>
-      </div>
+    <AdminPage>
+      <PageHeader
+        title="Catalog"
+        subtitle="Everything we sell, and the content each needs. Names and descriptions change everywhere users see them; ids never change."
+      />
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        {TABS.map((t) => (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <SegmentedTabs
+          tabs={TABS.map((t) => ({
+            id: t.id,
+            label: (
+              <>
+                {t.label}
+                <span className="ml-1.5 tabular-nums text-[#9a9aa8]">
+                  {counts[t.id]}
+                </span>
+              </>
+            ),
+          }))}
+          value={tab}
+          onChange={setTab}
+        />
+        {tab === "model" && (
           <button
-            key={t.id}
             type="button"
-            onClick={() => setTab(t.id)}
+            aria-pressed={showInternal}
+            onClick={() => setShowInternal((v) => !v)}
             className={cn(
-              "rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
-              tab === t.id ? "bg-white/10 text-white" : "text-white/50 hover:text-white",
+              "h-10 rounded-xl border px-3.5 text-[14px] font-medium transition-colors",
+              showInternal
+                ? "border-white/25 bg-white/[0.08] text-[#f4f4f6]"
+                : "border-white/10 text-[#c9c9d4] hover:text-[#f4f4f6]",
             )}
           >
-            {t.label}
-            <span className="ml-1.5 text-[#9a9aa8] tabular-nums">{counts[t.id]}</span>
-          </button>
-        ))}
-        {tab === "model" && (
-          <label className="ml-auto flex items-center gap-2 text-[12px] text-white/50">
-            <input type="checkbox" checked={showInternal} onChange={(e) => setShowInternal(e.target.checked)} />
             Show internal models
-          </label>
+          </button>
         )}
       </div>
-      <p className="text-[13px] text-white/45">{active.description}</p>
 
-      {catalog.isError ? (
-        <p className="text-[13px] text-red-400">{(catalog.error as Error).message}</p>
-      ) : !catalog.data ? (
-        <div className={cn(card, "flex h-40 items-center justify-center gap-2 text-sm text-[#9a9aa8]")}>
-          <Loader2 className="size-4 animate-spin" /> Loading…
+      <section className={cn(cardClass, "min-w-0 overflow-hidden")}>
+        <div className="border-b border-white/[0.08] px-5 py-4">
+          <p className={adminType.cardTitle}>{active.label}</p>
+          <p className={cn("mt-0.5", adminType.helper)}>{active.description}</p>
         </div>
-      ) : (
-        <div className="space-y-3">
-          {rows.map((row) => (
-            <EntryCard key={`${tab}:${row.id}:${row.updatedAt ?? ""}`} row={row} studio={tab === "studio"} content={content.data} />
-          ))}
-        </div>
-      )}
-    </div>
+        {catalog.isError ? (
+          <p className="px-5 py-6 text-[14px] text-red-300">
+            {(catalog.error as Error).message}
+          </p>
+        ) : !catalog.data ? (
+          <div className="flex h-40 items-center justify-center gap-2 text-[14px] text-[#9a9aa8]">
+            <Loader2 className="size-4 animate-spin" /> Loading…
+          </div>
+        ) : (
+          <div className="divide-y divide-white/[0.05]">
+            {rows.map((row) => (
+              <EntryCard
+                key={`${tab}:${row.id}:${row.updatedAt ?? ""}`}
+                row={row}
+                studio={tab === "studio"}
+                content={content.data}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    </AdminPage>
   );
 }
 
@@ -166,11 +222,22 @@ const CONTENT_PAGES: Record<string, string> = {
 
 interface CatalogContent {
   templates: Record<string, { total: number; published: number }>;
-  studios: Record<string, { items: { label: string; count: number; href: string }[] }>;
+  studios: Record<
+    string,
+    { items: { label: string; count: number; href: string }[] }
+  >;
 }
 
 /** What this entry runs on: a studio's media, or a model's templates (with where to edit them). */
-function ContentLine({ row, studio, content }: { row: AdminOffering | AdminStudio; studio: boolean; content?: CatalogContent }) {
+function ContentLine({
+  row,
+  studio,
+  content,
+}: {
+  row: AdminOffering | AdminStudio;
+  studio: boolean;
+  content?: CatalogContent;
+}) {
   if (!content) return null;
   if (studio) {
     const items = content.studios[row.id]?.items ?? [];
@@ -178,8 +245,15 @@ function ContentLine({ row, studio, content }: { row: AdminOffering | AdminStudi
     return (
       <div className="flex flex-wrap gap-2">
         {items.map((i) => (
-          <Link key={i.label} href={i.href} className="flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1 text-[12px] text-white/70 hover:border-white/25 hover:text-white">
-            <span className="font-semibold text-white tabular-nums">{i.count}</span> {i.label}
+          <Link
+            key={i.label}
+            href={i.href}
+            className="flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1 text-[12px] text-[#c9c9d4] hover:border-white/25 hover:text-[#f4f4f6]"
+          >
+            <span className="font-semibold text-white tabular-nums">
+              {i.count}
+            </span>{" "}
+            {i.label}
             <ArrowUpRight className="size-3" />
           </Link>
         ))}
@@ -192,13 +266,22 @@ function ContentLine({ row, studio, content }: { row: AdminOffering | AdminStudi
       href={`/admin/appearance/templates?model=${encodeURIComponent(row.id)}`}
       className={cn(
         "flex w-fit items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] hover:text-white",
-        t?.published ? "border-white/10 text-white/70 hover:border-white/25" : "border-amber-400/30 text-amber-200",
+        t?.published
+          ? "border-white/10 text-white/70 hover:border-white/25"
+          : "border-amber-400/30 text-amber-200",
       )}
     >
       {t ? (
         <>
-          <span className="font-semibold text-white tabular-nums">{t.published}</span> published template{t.published === 1 ? "" : "s"}
-          {t.total > t.published && <span className="text-[#9a9aa8]">· {t.total - t.published} hidden</span>}
+          <span className="font-semibold text-white tabular-nums">
+            {t.published}
+          </span>{" "}
+          published template{t.published === 1 ? "" : "s"}
+          {t.total > t.published && (
+            <span className="text-[#9a9aa8]">
+              · {t.total - t.published} hidden
+            </span>
+          )}
         </>
       ) : (
         "No templates yet"
@@ -208,7 +291,15 @@ function ContentLine({ row, studio, content }: { row: AdminOffering | AdminStudi
   );
 }
 
-function EntryCard({ row, studio, content }: { row: AdminOffering | AdminStudio; studio: boolean; content?: CatalogContent }) {
+function EntryCard({
+  row,
+  studio,
+  content,
+}: {
+  row: AdminOffering | AdminStudio;
+  studio: boolean;
+  content?: CatalogContent;
+}) {
   const queryClient = useQueryClient();
   const offering = studio ? null : (row as AdminOffering);
   const renamable = studio || !!offering?.renamable;
@@ -217,10 +308,13 @@ function EntryCard({ row, studio, content }: { row: AdminOffering | AdminStudio;
 
   const save = useMutation({
     mutationFn: (patch: Record<string, unknown>) =>
-      api(`/${studio ? "studios" : "offerings"}/${encodeURIComponent(row.id)}`, {
-        method: "PATCH",
-        body: JSON.stringify(patch),
-      }),
+      api(
+        `/${studio ? "studios" : "offerings"}/${encodeURIComponent(row.id)}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify(patch),
+        },
+      ),
     onSuccess: () => {
       toast.success(`${name || row.defaults.name} saved`);
       void queryClient.invalidateQueries({ queryKey: ["admin", "catalog"] });
@@ -232,125 +326,186 @@ function EntryCard({ row, studio, content }: { row: AdminOffering | AdminStudio;
   });
 
   const patch: Record<string, unknown> = {};
-  if (renamable && name.trim() !== row.name) patch.name = name.trim() === row.defaults.name ? null : name.trim();
+  if (renamable && name.trim() !== row.name)
+    patch.name = name.trim() === row.defaults.name ? null : name.trim();
   if (description.trim() !== row.description)
-    patch.description = description.trim() === row.defaults.description ? null : description.trim();
+    patch.description =
+      description.trim() === row.defaults.description
+        ? null
+        : description.trim();
   const dirty = Object.keys(patch).length > 0;
-  const customized = row.name !== row.defaults.name || row.description !== row.defaults.description;
+  const customized =
+    row.name !== row.defaults.name ||
+    row.description !== row.defaults.description;
   const last = row.history[row.history.length - 1];
 
-  return (
-    <div className={cn(card, "p-4", !row.enabled && "opacity-70")}>
-      <div className="flex flex-wrap items-start gap-4">
-        <div className="min-w-0 flex-1 space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <code className="rounded bg-white/[0.06] px-1.5 py-0.5 text-[11px] text-white/50">{row.id}</code>
-            {offering?.provider && <span className="text-[11px] text-[#9a9aa8]">by {offering.provider}</span>}
-            {offering?.internal && (
-              <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-[11px] text-white/45 uppercase">Internal</span>
-            )}
-            {!row.enabled && (
-              <span className="flex items-center gap-1 rounded bg-red-500/10 px-1.5 py-0.5 text-[11px] text-red-300 uppercase">
-                <EyeOff className="size-3" /> Hidden
-              </span>
-            )}
-          </div>
+  const [editing, setEditing] = useState(false);
+  const kitInput =
+    "h-10 w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 text-[14px] text-[#f4f4f6] placeholder:text-[#9a9aa8] focus:border-white/25 focus:outline-none";
 
-          <div className="grid gap-2 sm:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
+  return (
+    <div className={cn("px-5 py-4", !row.enabled && "opacity-70")}>
+      <div className="grid items-center gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,1.4fr)_auto]">
+        <div className="min-w-0">
+          <p className="truncate text-[14px] font-semibold text-[#f4f4f6]">
+            {row.name}
+          </p>
+          <p className={cn("truncate", adminType.foot)}>
+            {row.id}
+            {offering?.provider && <> · by {offering.provider}</>}
+            {offering?.internal && <> · internal</>}
+            {offering?.kind === "generator" && (
+              <>
+                {" "}
+                · runs on{" "}
+                {offering.engines.map((e) => e.name).join(" → ") || "—"}
+              </>
+            )}
+            {studio && <> · {(row as AdminStudio).route}</>}
+          </p>
+        </div>
+        <p className="line-clamp-2 text-[13px] text-[#c9c9d4]">
+          {row.description}
+        </p>
+        <div className="min-w-0">
+          <ContentLine row={row} studio={studio} content={content} />
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={save.isPending}
+            onClick={() => save.mutate({ enabled: !row.enabled })}
+            title={
+              row.enabled
+                ? "Shown to users: click to hide"
+                : "Hidden: click to show"
+            }
+            className={cn(
+              adminType.pill,
+              "transition-opacity hover:opacity-80",
+              row.enabled
+                ? "bg-emerald-500/15 text-emerald-300"
+                : "bg-white/[0.06] text-[#c9c9d4]",
+            )}
+          >
+            {row.enabled ? (
+              "Visible"
+            ) : (
+              <>
+                <EyeOff className="mr-1 size-3" /> Hidden
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setEditing((v) => !v)}
+            aria-expanded={editing}
+            className="flex h-9 items-center rounded-xl border border-white/10 px-3 text-[13px] font-semibold text-[#f4f4f6] hover:bg-white/[0.06]"
+          >
+            {editing ? "Close" : "Edit"}
+          </button>
+        </div>
+      </div>
+
+      {editing && (
+        <div className="mt-4 flex flex-col gap-3 rounded-xl border border-white/[0.08] p-4">
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
             <div>
-              <label className="mb-1 block text-[11px] text-[#9a9aa8]">Name</label>
+              <label className={cn("mb-1.5 block", adminType.label)}>
+                Name
+              </label>
               {renamable ? (
-                <input className={input} value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
+                <input
+                  className={kitInput}
+                  value={name}
+                  maxLength={40}
+                  onChange={(e) => setName(e.target.value)}
+                />
               ) : (
-                <p className="py-2 text-[13px] font-medium text-white" title="Third-party models keep their official names">
+                <p
+                  className="py-2 text-[14px] font-medium text-[#f4f4f6]"
+                  title="Third-party models keep their official names"
+                >
                   {row.name}
                 </p>
               )}
             </div>
             <div>
-              <label className="mb-1 block text-[11px] text-[#9a9aa8]">Description</label>
+              <label className={cn("mb-1.5 block", adminType.label)}>
+                Description
+              </label>
               <input
-                className={input}
+                className={kitInput}
                 value={description}
                 maxLength={200}
                 onChange={(e) => setDescription(e.target.value)}
               />
             </div>
           </div>
-
-          {offering && offering.kind === "generator" && (
-            <p className="text-[12px] text-white/45">
-              Runs on{" "}
-              <span className="text-white/75">{offering.engines.map((e) => e.name).join(" → ") || "—"}</span>
-              {offering.costFromEngine ? " · costs come from it" : " · own cost rate"}
-              <span className="ml-2 text-[#9a9aa8]">(never shown to users)</span>
+          {offering?.kind === "generator" && (
+            <p className={adminType.foot}>
+              Runs on {offering.engines.map((e) => e.name).join(" → ") || "—"}
+              {offering.costFromEngine
+                ? " · costs come from it"
+                : " · own cost rate"}{" "}
+              (never shown to users)
             </p>
           )}
-          <ContentLine row={row} studio={studio} content={content} />
-          {studio && (
-            <p className="text-[12px] text-white/45">
-              Page <code className="text-white/60">{(row as AdminStudio).route}</code>
-            </p>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={adminType.foot}>
+              {last
+                ? `Last edited ${when(last.at)}${last.by ? ` by ${last.by}` : ""}`
+                : "Using the defaults"}
+            </span>
+            {CONTENT_PAGES[row.id] && (
+              <Link
+                href={CONTENT_PAGES[row.id]}
+                className="flex items-center gap-1 text-[13px] font-medium text-[#c9c9d4] hover:text-[#f4f4f6]"
+              >
+                Edit content <ArrowUpRight className="size-3.5" />
+              </Link>
+            )}
+            {offering && !offering.internal && (
+              <Link
+                href={`/admin/credit-pricing?model=${encodeURIComponent(row.id)}`}
+                className="flex items-center gap-1 text-[13px] font-medium text-[#c9c9d4] hover:text-[#f4f4f6]"
+              >
+                Pricing <ArrowUpRight className="size-3.5" />
+              </Link>
+            )}
+            <div className="ml-auto flex items-center gap-2">
+              {customized && (
+                <button
+                  type="button"
+                  disabled={save.isPending}
+                  onClick={() =>
+                    save.mutate({
+                      ...(renamable ? { name: null } : {}),
+                      description: null,
+                    })
+                  }
+                  className="flex h-9 items-center gap-1 rounded-xl px-3 text-[13px] font-medium text-[#c9c9d4] hover:bg-white/[0.06] hover:text-[#f4f4f6]"
+                >
+                  <RotateCcw className="size-3.5" /> Reset to default
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={!dirty || save.isPending}
+                onClick={() => save.mutate(patch)}
+                className="flex h-9 items-center gap-1.5 rounded-xl bg-[#f4f4f6] px-3 text-[13px] font-semibold text-[#0b0b0e] hover:bg-white disabled:opacity-40"
+              >
+                {save.isPending ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <Check className="size-3.5" />
+                )}
+                Save
+              </button>
+            </div>
+          </div>
         </div>
-
-        <div className="flex flex-col items-end gap-2">
-          <label className="flex items-center gap-2 text-[12px] text-white/60">
-            Visible
-            <input
-              type="checkbox"
-              checked={row.enabled}
-              disabled={save.isPending}
-              onChange={(e) => save.mutate({ enabled: e.target.checked })}
-            />
-          </label>
-          {CONTENT_PAGES[row.id] && (
-            <Link
-              href={CONTENT_PAGES[row.id]}
-              className="flex items-center gap-1 text-[12px] font-medium text-primary hover:text-white"
-            >
-              Edit content <ArrowUpRight className="size-3.5" />
-            </Link>
-          )}
-          {offering && !offering.internal && (
-            <Link
-              href={`/admin/credit-pricing?model=${encodeURIComponent(row.id)}`}
-              className="flex items-center gap-1 text-[12px] text-white/50 hover:text-white"
-            >
-              Pricing <ArrowUpRight className="size-3.5" />
-            </Link>
-          )}
-        </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-3">
-        <span className="text-[11px] text-[#9a9aa8]">
-          {last ? `Last edited ${when(last.at)}${last.by ? ` by ${last.by}` : ""}` : "Using the defaults"}
-        </span>
-        <div className="ml-auto flex items-center gap-2">
-          {customized && (
-            <button
-              type="button"
-              disabled={save.isPending}
-              onClick={() => save.mutate({ ...(renamable ? { name: null } : {}), description: null })}
-              className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[12px] text-white/50 hover:bg-white/[0.06] hover:text-white"
-            >
-              <RotateCcw className="size-3.5" /> Reset to default
-            </button>
-          )}
-          {dirty && (
-            <button
-              type="button"
-              disabled={save.isPending}
-              onClick={() => save.mutate(patch)}
-              className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-[12px] font-semibold text-black hover:bg-white/90 disabled:opacity-60"
-            >
-              {save.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
-              Save
-            </button>
-          )}
-        </div>
-      </div>
+      )}
     </div>
   );
 }

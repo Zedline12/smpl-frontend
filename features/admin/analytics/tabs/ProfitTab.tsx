@@ -16,7 +16,7 @@ export async function ProfitTab() {
   }
 
   return (
-    <div className="space-y-8 sm:p-2">
+    <div>
       <ProfitDashboard months={months} />
     </div>
   );

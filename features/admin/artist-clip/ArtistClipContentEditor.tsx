@@ -109,7 +109,7 @@ export function ArtistClipContentEditor() {
   });
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
         <Link href="/admin/catalog" className="flex items-center gap-1 text-sm text-white/50 hover:text-white">
           <ArrowLeft className="size-4" /> Catalog

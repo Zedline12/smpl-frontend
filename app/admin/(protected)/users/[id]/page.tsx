@@ -201,14 +201,14 @@ export default async function UserDetailPage({
     : "bg-neutral-800 text-neutral-400 border border-neutral-700";
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="space-y-6 pb-12">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6">
         <div className="space-y-2">
           <h1 className={adminType.pageTitle}>
             {formatName(user)}
           </h1>
-          <p className="text-muted-foreground text-sm">{user.email}</p>
+          <p className="mt-1 max-w-3xl text-[13px] leading-[1.5] text-[#9a9aa8]">{user.email}</p>
           <div className="flex items-center gap-2 flex-wrap">
             <span
               className={cn(

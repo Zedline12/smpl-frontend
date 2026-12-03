@@ -1,14 +1,11 @@
 import EmailMarketingPageClient from "@/features/admin/email-marketing/components/EmailMarketingPageClient";
-import { type as adminType } from "@/features/admin/components/type";
+import { AdminPage, PageHeader } from "@/features/admin/components/kit";
 
 export default function EmailMarketingPage() {
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className={adminType.pageTitle}>Email Marketing</h2>
-        <p className="text-muted-foreground">Target unpaid users with campaigns to convert them to paid subscribers.</p>
-      </div>
+    <AdminPage>
+      <PageHeader title="Email Marketing" subtitle="Target unpaid users with campaigns to convert them to paid subscribers." />
       <EmailMarketingPageClient />
-    </div>
+    </AdminPage>
   );
 }

@@ -25,7 +25,7 @@ export default async function AdminLayout({
       <AdminNavbar />
       <div className="flex">
         <AdminSidebar />
-        <main className="min-w-0 flex-1 space-y-8 overflow-x-hidden px-4 pt-4 pb-10 sm:px-6 sm:pt-6">
+        <main className="admin-kit min-w-0 flex-1 space-y-8 overflow-x-hidden px-4 pt-4 pb-10 sm:px-6 sm:pt-6">
           {children}
         </main>
       </div>

@@ -10,7 +10,12 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { markAllNotificationsRead, markNotificationRead, notificationKeys, type AdminNotification } from "../api";
+import {
+  markAllNotificationsRead,
+  markNotificationRead,
+  notificationKeys,
+  type AdminNotification,
+} from "../api";
 import { useAdminNotifications } from "../useAdminNotifications";
 import { NotificationItem } from "./NotificationItem";
 
@@ -18,12 +23,25 @@ export function NotificationBell() {
   const router = useRouter();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
-  const { notifications, isLoading, unreadCount, criticalUnread, permission, requestPermission } =
-    useAdminNotifications();
+  const {
+    notifications,
+    isLoading,
+    unreadCount,
+    criticalUnread,
+    permission,
+    requestPermission,
+  } = useAdminNotifications();
 
-  const invalidate = () => qc.invalidateQueries({ queryKey: notificationKeys.all });
-  const markAll = useMutation({ mutationFn: markAllNotificationsRead, onSuccess: invalidate });
-  const markOne = useMutation({ mutationFn: markNotificationRead, onSuccess: invalidate });
+  const invalidate = () =>
+    qc.invalidateQueries({ queryKey: notificationKeys.all });
+  const markAll = useMutation({
+    mutationFn: markAllNotificationsRead,
+    onSuccess: invalidate,
+  });
+  const markOne = useMutation({
+    mutationFn: markNotificationRead,
+    onSuccess: invalidate,
+  });
 
   const openNotification = (n: AdminNotification) => {
     if (!n.readAt) markOne.mutate(n.id);
@@ -41,7 +59,11 @@ export function NotificationBell() {
           aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
           className="relative rounded-[10px] p-2 text-[#9a9aa8] transition-colors hover:bg-white/[0.06] hover:text-white focus:outline-none data-[state=open]:bg-white/[0.06] data-[state=open]:text-white"
         >
-          {criticalUnread > 0 ? <BellRing className="h-4 w-4 text-red-400" /> : <Bell className="h-4 w-4" />}
+          {criticalUnread > 0 ? (
+            <BellRing className="h-4 w-4 text-red-400" />
+          ) : (
+            <Bell className="h-4 w-4" />
+          )}
           {unreadCount > 0 && (
             <span className="absolute -right-0.5 -top-0.5 flex">
               {criticalUnread > 0 && (
@@ -63,7 +85,9 @@ export function NotificationBell() {
         <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
           <div>
             <p className="text-sm font-semibold">Notifications</p>
-            <p className="text-[11px] text-[#9a9aa8]">{unreadCount ? `${unreadCount} unread` : "You're all caught up"}</p>
+            <p className="text-[11px] text-[#9a9aa8]">
+              {unreadCount ? `${unreadCount} unread` : "You're all caught up"}
+            </p>
           </div>
           <button
             type="button"
@@ -78,12 +102,16 @@ export function NotificationBell() {
 
         {permission === "default" && (
           <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] bg-[#6b41ff]/10 px-4 py-2.5">
-            <p className="text-[12px] text-white/70">Get real-time alerts with sound on this browser.</p>
+            <p className="text-[12px] text-white/70">
+              Get real-time alerts with sound on this browser.
+            </p>
             <button
               type="button"
               onClick={requestPermission}
               className="flex-shrink-0 rounded-lg px-2.5 py-1 text-[12px] font-semibold text-white"
-              style={{ background: "linear-gradient(135deg, #6b41ff 0%, #ea4bff 100%)" }}
+              style={{
+                background: "linear-gradient(135deg, #6b41ff 0%, #ea4bff 100%)",
+              }}
             >
               Enable
             </button>
@@ -91,7 +119,8 @@ export function NotificationBell() {
         )}
         {permission === "denied" && (
           <p className="border-b border-white/[0.07] bg-red-500/10 px-4 py-2 text-[11px] text-red-200/80">
-            Browser notifications are blocked — allow them in site settings to get real-time alerts.
+            Browser notifications are blocked — allow them in site settings to
+            get real-time alerts.
           </p>
         )}
 
@@ -101,10 +130,17 @@ export function NotificationBell() {
               <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/20 border-t-white" />
             </div>
           ) : notifications.length === 0 ? (
-            <p className="py-10 text-center text-[13px] text-[#9a9aa8]">No notifications yet.</p>
+            <p className="py-10 text-center text-[13px] text-[#9a9aa8]">
+              No notifications yet.
+            </p>
           ) : (
             notifications.map((n) => (
-              <NotificationItem key={n.id} notification={n} compact onClick={() => openNotification(n)} />
+              <NotificationItem
+                key={n.id}
+                notification={n}
+                compact
+                onClick={() => openNotification(n)}
+              />
             ))
           )}
         </div>

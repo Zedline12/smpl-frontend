@@ -76,7 +76,7 @@ function Editor({ slug, onDone }: { slug: string; onDone: () => void }) {
   const placeholders = (b.match(/\[[^\]\n]{3,80}\]/g) ?? []).filter((m) => !m.startsWith("[") || !/\]\(/.test(m)).length;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <button type="button" onClick={onDone} className="self-start text-sm text-white/50 hover:text-white">
         ← All documents
       </button>
@@ -137,10 +137,10 @@ export function LegalAdminPage() {
   const [editing, setEditing] = useState<string | null>(null);
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-6">
       <div>
         <h1 className={adminType.pageTitle}>Legal</h1>
-        <p className="text-sm text-white/50">
+        <p className="mt-1 max-w-3xl text-[13px] leading-[1.5] text-[#9a9aa8]">
           Documents users accept. Until a document is published here, its public page forwards to the old smplcontent.com page.
         </p>
       </div>

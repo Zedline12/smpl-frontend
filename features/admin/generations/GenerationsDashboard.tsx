@@ -148,7 +148,8 @@ export function GenerationsDashboard() {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    // Keeps its own look: the admin kit leaves Generations as it is.
+    <div className="admin-legacy flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className={adminType.sectionTitle}>Generations</h2>

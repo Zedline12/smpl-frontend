@@ -115,10 +115,9 @@ export function DisputesDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className={cn("flex items-center gap-2", adminType.pageTitle)}>
-          <Gavel className="size-6 text-amber-400" /> Disputes
+        <h1 className={adminType.pageTitle}>Disputes
         </h1>
-        <p className="mt-1 max-w-3xl text-sm text-white/50">
+        <p className="mt-1 max-w-3xl text-[13px] leading-[1.5] text-[#9a9aa8]">
           When a customer disputes a payment, their account is suspended, their plan ends, and the evidence (sign-ins, devices, usage,
           downloads, receipts, support messages, policies) is gathered here, ready to download or send to Stripe.
         </p>

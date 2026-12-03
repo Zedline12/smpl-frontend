@@ -6,7 +6,6 @@ import {
   BadgeDollarSign,
   CalendarClock,
   Coins,
-  Gift,
   Pencil,
   Percent,
   Plus,
@@ -142,13 +141,12 @@ export function GiftsDashboard() {
   const active = campaigns.data?.find((c) => c.status === "active");
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className={cn("flex items-center gap-2", adminType.pageTitle)}>
-            <Gift className="size-6 text-pink-400" /> Gifts
+          <h1 className={adminType.pageTitle}>Gifts
           </h1>
-          <p className="mt-1 max-w-2xl text-sm text-white/50">
+          <p className="mt-1 max-w-3xl text-[13px] leading-[1.5] text-[#9a9aa8]">
             Free credits for new accounts: at once with Google, or when an email account verifies its email.{" "}
             {active ? (
               <>

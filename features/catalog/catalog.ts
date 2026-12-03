@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import type { RecreateStep } from "@/features/templates/recreate-steps";
 
 /**
  * What we sell, by kind: third-party models, Smpl generators (our white-label generators)
@@ -29,6 +30,8 @@ export interface Offering {
   enabled: boolean;
   /** Set in App Settings; null: the bundled default below. */
   thumbnail?: Thumbnail | null;
+  /** Recreate steps shared by all its templates (admin-set); null: suggested per template. */
+  recreateSteps?: RecreateStep[] | null;
 }
 
 export interface Studio {
@@ -142,6 +145,12 @@ const current = (id: string) => useCatalogStore.getState().byId.get(id);
 /** The name users see; the fallback (bundled default) until the catalog loads. */
 export function offeringName(id: string, fallback?: string): string {
   return current(id)?.name ?? fallback ?? id;
+}
+
+/** The model's Recreate steps, set once for all its templates (null: none saved). */
+export function offeringRecreateSteps(id: string): RecreateStep[] | null {
+  const steps = current(id)?.recreateSteps;
+  return steps?.length ? steps : null;
 }
 
 export function offeringDescription(id: string, fallback = ""): string {

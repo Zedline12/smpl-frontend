@@ -213,7 +213,7 @@ export function HomeSectionsEditor() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className={adminType.pageTitle}>Homepage</h1>
-        <p className="mt-1 text-sm text-[#9a9aa8]">
+        <p className="mt-1 max-w-3xl text-[13px] leading-[1.5] text-[#9a9aa8]">
           Everything on the home page, top to bottom in this order. Save several presets and make one live. A section shows
           while it&apos;s active, inside its show-from / hide-after window, and only to its audience.
         </p>

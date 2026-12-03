@@ -1,14 +1,11 @@
 "use client";
+import { cn } from "@/lib/utils";
+import { cardClass } from "@/features/admin/components/data-viz/palette";
+import { type as t } from "@/features/admin/components/type";
+import { AdminPage, PageHeader } from "@/features/admin/components/kit";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  ChevronUp,
-  ChevronDown,
-  Plus,
-  Trash2,
-  Save,
-  Film,
-} from "lucide-react";
+import { ChevronUp, ChevronDown, Plus, Trash2, Save, Film } from "lucide-react";
 import { MediaManagerDialog } from "@/features/generation/components/prompt/MediaManagerDialog";
 import {
   AiModelsEnum,
@@ -90,7 +87,9 @@ function SlideCard({
   const set = (patch: Partial<Slide>) => onChange({ ...slide, ...patch });
 
   const setMedia = (i: number, patch: Partial<MediaItem>) => {
-    const updated = slide.media.map((m, idx) => (idx === i ? { ...m, ...patch } : m));
+    const updated = slide.media.map((m, idx) =>
+      idx === i ? { ...m, ...patch } : m,
+    );
     set({ media: updated });
   };
 
@@ -100,12 +99,10 @@ function SlideCard({
     set({ media: slide.media.filter((_, idx) => idx !== i) });
 
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-5 flex flex-col gap-4">
+    <div className={cn(cardClass, "flex flex-col gap-4 p-5")}>
       {/* slide header */}
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold uppercase tracking-wider text-[#9a9aa8]">
-          Slide {index + 1}
-        </span>
+        <span className={t.cardTitle}>Slide {index + 1}</span>
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -134,19 +131,24 @@ function SlideCard({
       </div>
 
       {/* layout selector */}
-      <div className="flex gap-2">
+      <div className="inline-flex w-fit gap-1 rounded-xl border border-white/[0.08] p-1">
         {(["single", "beforeAfter", "grid"] as const).map((l) => (
           <button
             key={l}
             type="button"
             onClick={() => set({ layout: l })}
-            className={`px-3 py-1 rounded-lg text-xs font-semibold border transition-colors ${
+            className={cn(
+              "rounded-lg px-3 py-1.5 text-[14px] font-medium transition-colors",
               slide.layout === l
-                ? "bg-blue-500/20 border-blue-500/40 text-blue-300"
-                : "border-white/10 text-white/50 hover:text-white hover:border-white/25"
-            }`}
+                ? "bg-white/[0.08] text-[#f4f4f6]"
+                : "text-[#c9c9d4] hover:text-[#f4f4f6]",
+            )}
           >
-            {l === "single" ? "Single" : l === "beforeAfter" ? "Before/After" : "Grid (4)"}
+            {l === "single"
+              ? "Single"
+              : l === "beforeAfter"
+                ? "Before/After"
+                : "Grid (4)"}
           </button>
         ))}
       </div>
@@ -154,48 +156,51 @@ function SlideCard({
       {/* text fields */}
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <label className="text-[11px] text-[#9a9aa8] uppercase tracking-wider">Eyebrow</label>
+          <label className={t.label}>Eyebrow</label>
           <input
             value={slide.eyebrow}
             onChange={(e) => set({ eyebrow: e.target.value })}
             placeholder="THE IDEA"
-            className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#9a9aa8] focus:outline-none focus:border-blue-500/50"
+            className="h-10 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-[14px] text-[#f4f4f6] placeholder:text-[#9a9aa8] focus:border-white/25 focus:outline-none"
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-[11px] text-[#9a9aa8] uppercase tracking-wider">Title</label>
+          <label className={t.label}>Title</label>
           <input
             value={slide.title}
             onChange={(e) => set({ title: e.target.value })}
             placeholder="ONE VIDEO, MANY VERSIONS"
-            className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#9a9aa8] focus:outline-none focus:border-blue-500/50"
+            className="h-10 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-[14px] text-[#f4f4f6] placeholder:text-[#9a9aa8] focus:border-white/25 focus:outline-none"
           />
         </div>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-[11px] text-[#9a9aa8] uppercase tracking-wider">Description</label>
+        <label className={t.label}>Description</label>
         <textarea
           value={slide.description}
           onChange={(e) => set({ description: e.target.value })}
           rows={2}
           placeholder="Upload any video and remake it…"
-          className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#9a9aa8] focus:outline-none focus:border-blue-500/50 resize-none"
+          className="resize-none py-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 text-[14px] text-[#f4f4f6] placeholder:text-[#9a9aa8] focus:border-white/25 focus:outline-none"
         />
       </div>
 
       {/* media items */}
       <div className="flex flex-col gap-2">
-        <p className="text-[11px] text-[#9a9aa8] uppercase tracking-wider">Media</p>
+        <p className={t.label}>Media</p>
         {slide.media.map((item, i) => (
-          <div key={i} className="rounded-lg border border-white/8 bg-white/[0.02] p-3 flex flex-col gap-2">
+          <div
+            key={i}
+            className="flex flex-col gap-2 rounded-xl border border-white/[0.08] p-3"
+          >
             <div className="flex items-start gap-2">
               <div className="flex-1 flex flex-col gap-1">
                 <input
                   value={item.src}
                   onChange={(e) => setMedia(i, { src: e.target.value })}
                   placeholder="https://pub-…/video.mp4"
-                  className="bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder:text-[#9a9aa8] focus:outline-none focus:border-blue-500/50 w-full"
+                  className="h-9 w-full text-[13px] rounded-xl border border-white/10 bg-white/[0.03] px-3 text-[14px] text-[#f4f4f6] placeholder:text-[#9a9aa8] focus:border-white/25 focus:outline-none"
                 />
               </div>
               <button
@@ -219,14 +224,14 @@ function SlideCard({
                 value={item.label}
                 onChange={(e) => setMedia(i, { label: e.target.value })}
                 placeholder="Label (optional)"
-                className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-xs text-white placeholder:text-[#9a9aa8] focus:outline-none focus:border-blue-500/50"
+                className="h-9 flex-1 text-[13px] rounded-xl border border-white/10 bg-white/[0.03] px-3 text-[14px] text-[#f4f4f6] placeholder:text-[#9a9aa8] focus:border-white/25 focus:outline-none"
               />
               <label className="flex items-center gap-1.5 text-xs text-white/50 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={item.highlight}
                   onChange={(e) => setMedia(i, { highlight: e.target.checked })}
-                  className="accent-blue-500"
+                  className="accent-[#7c5cff]"
                 />
                 Highlight
               </label>
@@ -266,7 +271,7 @@ export function HowItWorksEditor() {
   useCatalog();
   const [config, setConfig] = useState<HowItWorksConfig>({ models: {} });
   const [selectedModel, setSelectedModel] = useState<string>(
-    AiModelsEnum.SMPL_GENSU
+    AiModelsEnum.SMPL_GENSU,
   );
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -285,7 +290,7 @@ export function HowItWorksEditor() {
       setConfig((c) => ({ models: { ...c.models, [selectedModel]: next } }));
       setDirty(true);
     },
-    [selectedModel]
+    [selectedModel],
   );
 
   const addSlide = () => updateSlides([...slides, blankSlide()]);
@@ -322,94 +327,102 @@ export function HowItWorksEditor() {
     }
   };
 
-  const modelName = offeringName(selectedModel, ALL_MODELS.find((m) => m.id === selectedModel)?.name ?? selectedModel);
+  const modelName = offeringName(
+    selectedModel,
+    ALL_MODELS.find((m) => m.id === selectedModel)?.name ?? selectedModel,
+  );
 
   return (
-    <div className="flex gap-6 h-full">
-      {/* left: model list */}
-      <aside className="w-56 flex-shrink-0 flex flex-col gap-1">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#9a9aa8] mb-2">
-          Models
-        </p>
-        {ALL_MODELS.map((m) => {
-          const count = config.models[m.id]?.length ?? 0;
-          const isActive = selectedModel === m.id;
-          return (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => setSelectedModel(m.id)}
-              className={`flex items-center justify-between px-3 py-2 rounded-lg text-sm text-left transition-colors ${
-                isActive
-                  ? "bg-blue-500/10 text-blue-300 border border-blue-500/20"
-                  : "text-white/60 hover:text-white hover:bg-white/5"
-              }`}
-            >
-              <span className="truncate">{offeringName(m.id, m.name)}</span>
-              <span
-                className={`text-[11px] font-bold ml-2 flex-shrink-0 ${
-                  count > 0 ? "text-blue-400" : "text-[#9a9aa8]"
-                }`}
-              >
-                {count > 0 ? `${count}` : "—"}
-              </span>
-            </button>
-          );
-        })}
-      </aside>
-
-      {/* right: slides editor */}
-      <div className="flex-1 flex flex-col gap-4 min-w-0">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-semibold">{modelName}</h2>
-            <p className="text-sm text-[#9a9aa8]">
-              {slides.length} slide{slides.length !== 1 ? "s" : ""}
-            </p>
-          </div>
+    <AdminPage>
+      <PageHeader
+        title="How It Works"
+        subtitle="The slides shown in each model's “How it works”."
+        actions={
           <div className="flex items-center gap-3">
             {dirty && (
-              <span className="text-xs text-amber-400">Unsaved changes</span>
+              <span className="text-[13px] text-amber-300">
+                Unsaved changes
+              </span>
             )}
             {saveMsg && (
-              <span className="text-xs text-green-400">{saveMsg}</span>
+              <span className="text-[13px] text-emerald-300">{saveMsg}</span>
             )}
             <button
               type="button"
               onClick={save}
               disabled={saving}
-              className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors disabled:opacity-60"
+              className="flex h-10 items-center gap-1.5 rounded-xl bg-[#f4f4f6] px-4 text-[14px] font-semibold text-[#0b0b0e] hover:bg-white disabled:opacity-60"
             >
-              <Save className="w-4 h-4" />
+              <Save className="size-4" />
               {saving ? "Saving…" : "Save"}
             </button>
           </div>
-        </div>
-
-        <div className="flex flex-col gap-4">
-          {slides.map((slide, i) => (
-            <SlideCard
-              key={i}
-              slide={slide}
-              index={i}
-              total={slides.length}
-              onChange={(s) => updateSlide(i, s)}
-              onRemove={() => removeSlide(i)}
-              onMoveUp={() => moveSlide(i, -1)}
-              onMoveDown={() => moveSlide(i, 1)}
-            />
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={addSlide}
-          className="flex items-center gap-2 px-4 py-3 rounded-xl border border-dashed border-white/15 text-[#9a9aa8] hover:text-white hover:border-white/30 transition-colors self-start text-sm"
+        }
+      />
+      <div className="grid items-start gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <nav
+          aria-label="Models"
+          className={cn(cardClass, "flex flex-col gap-0.5 p-3")}
         >
-          <Plus className="w-4 h-4" />
-          Add slide
-        </button>
+          <p className={cn("px-3 pt-1 pb-2", t.label)}>Models</p>
+          {ALL_MODELS.map((m) => {
+            const count = config.models[m.id]?.length ?? 0;
+            const isActive = selectedModel === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setSelectedModel(m.id)}
+                className={cn(
+                  "flex items-center justify-between rounded-xl px-3 py-2 text-left text-[14px] font-medium transition-colors",
+                  isActive
+                    ? "bg-white/[0.08] text-[#f4f4f6]"
+                    : "text-[#c9c9d4] hover:text-[#f4f4f6]",
+                )}
+              >
+                <span className="truncate">{offeringName(m.id, m.name)}</span>
+                <span className="ml-2 flex-shrink-0 text-[12px] tabular-nums text-[#9a9aa8]">
+                  {count > 0 ? count : "—"}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <div>
+            <p className={t.cardTitle}>{modelName}</p>
+            <p className={t.helper}>
+              {slides.length} slide{slides.length !== 1 ? "s" : ""}
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-4">
+            {slides.map((slide, i) => (
+              <SlideCard
+                key={i}
+                slide={slide}
+                index={i}
+                total={slides.length}
+                onChange={(s) => updateSlide(i, s)}
+                onRemove={() => removeSlide(i)}
+                onMoveUp={() => moveSlide(i, -1)}
+                onMoveDown={() => moveSlide(i, 1)}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={addSlide}
+            className="flex h-10 items-center gap-2 self-start rounded-xl border border-dashed border-white/15 px-4 text-[14px] font-semibold text-[#c9c9d4] hover:border-white/30 hover:text-[#f4f4f6]"
+          >
+            <Plus className="w-4 h-4" />
+            Add slide
+          </button>
+        </div>
       </div>
-    </div>
+    </AdminPage>
   );
 }

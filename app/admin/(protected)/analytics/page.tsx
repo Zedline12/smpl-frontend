@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { type as t } from "@/features/admin/components/type";
+import { AdminPage, PageHeader } from "@/features/admin/components/kit";
 import { BillingAnalyticsDashboard } from "@/features/admin/billing-analytics/BillingAnalyticsDashboard";
 import { GenerationsDashboard } from "@/features/admin/generations/GenerationsDashboard";
 import { ProfitTab } from "@/features/admin/analytics/tabs/ProfitTab";
@@ -17,14 +18,11 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const tab = analyticsTab((await searchParams).tab);
 
   return (
-    <div className="space-y-6 p-4 md:p-6">
-      <div>
-        <h1 className={t.pageTitle}>Analytics</h1>
-        <p className={cn("mt-1", t.helper)}>Revenue, profit, generations and subscriptions in one place.</p>
-      </div>
+    <AdminPage>
+      <PageHeader title="Analytics" subtitle="Revenue, profit, generations and subscriptions in one place." />
 
       <nav aria-label="Analytics sections" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
-        <div className="inline-flex items-center gap-1 rounded-lg border border-neutral-700 bg-neutral-800/50 p-1">
+        <div className="inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#131318] p-1">
           {ANALYTICS_TABS.map((tabItem) => (
             <Link
               key={tabItem.id}
@@ -32,8 +30,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               scroll={false}
               aria-current={tabItem.id === tab ? "page" : undefined}
               className={cn(
-                "rounded-md px-3 py-1.5 text-[14px] font-medium whitespace-nowrap transition-colors",
-                tabItem.id === tab ? "bg-neutral-700 text-[#f4f4f6]" : "text-[#c9c9d4] hover:text-[#f4f4f6]",
+                "rounded-lg px-3 py-1.5 text-[14px] font-medium whitespace-nowrap transition-colors",
+                tabItem.id === tab ? "bg-white/[0.08] text-[#f4f4f6]" : "text-[#c9c9d4] hover:text-[#f4f4f6]",
               )}
             >
               {tabItem.label}
@@ -48,7 +46,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         {tab === "generations" && <GenerationsDashboard />}
         {tab === "subscriptions" && <SubscriptionsTab />}
       </Suspense>
-    </div>
+    </AdminPage>
   );
 }
 

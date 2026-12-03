@@ -1,8 +1,8 @@
 import { fetchWithToken } from "@/lib/fetcher";
 import { SubscriptionPlan } from "@/lib/types/subscription-plan.type";
-import { SubscriptionPlansTable } from "@/features/admin/subscriptions/components/SubscriptionPlansTable";
+import { PlansBoard } from "@/features/admin/subscriptions/components/PlansBoard";
 import { AccountDefaultsCard } from "@/features/admin/subscriptions/components/AccountDefaultsCard";
-import { type as adminType } from "@/features/admin/components/type";
+import { AdminPage, PageHeader } from "@/features/admin/components/kit";
 
 export default async function SubscriptionsPage() {
   const json = await fetchWithToken("/subscription-plans?includeHidden=true").then((res) =>
@@ -12,12 +12,11 @@ export default async function SubscriptionsPage() {
   const plans: SubscriptionPlan[] = json.data;
 
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className={adminType.pageTitle}>Subscription Plans</h1>
-      </div>
+    <AdminPage>
+      <PageHeader title="Subscription Plans" subtitle="What each plan costs, its credits, and which ones new customers can pick." />
+      <PlansBoard plans={plans} />
       <AccountDefaultsCard />
-      <SubscriptionPlansTable plans={plans} />
-    </div>
+
+    </AdminPage>
   );
 }

@@ -84,10 +84,10 @@ export function UpdatesAdminPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-4 md:p-6">
+    <div className="space-y-6">
       <div>
         <h1 className={adminType.pageTitle}>Updates</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 max-w-3xl text-[13px] leading-[1.5] text-[#9a9aa8]">
           Every change pushed to the backend and frontend, recorded automatically from GitHub. Updates can&apos;t be
           changed or rolled back here; you can add screenshots and a feature list to describe one.
         </p>

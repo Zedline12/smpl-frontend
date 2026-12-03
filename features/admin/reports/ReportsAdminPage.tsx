@@ -58,7 +58,7 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
   if (!r) return <Loader2 className="size-5 animate-spin text-[#9a9aa8]" />;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <button type="button" onClick={onBack} className="self-start text-sm text-white/50 hover:text-white">
         ← All reports
       </button>
@@ -134,10 +134,10 @@ export function ReportsAdminPage() {
   const { data, isLoading } = useQuery({ queryKey: ["admin-reports", status], queryFn: () => api<Report[]>(`?status=${status}`), refetchInterval: 60_000 });
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-6">
       <div>
         <h1 className={adminType.pageTitle}>Reports</h1>
-        <p className="text-sm text-white/50">Content reports from /report. Intimate-image reports must be decided within 48 hours (TAKE IT DOWN Act).</p>
+        <p className="mt-1 max-w-3xl text-[13px] leading-[1.5] text-[#9a9aa8]">Content reports from /report. Intimate-image reports must be decided within 48 hours (TAKE IT DOWN Act).</p>
       </div>
       {open ? (
         <Detail id={open} onBack={() => setOpen(null)} />

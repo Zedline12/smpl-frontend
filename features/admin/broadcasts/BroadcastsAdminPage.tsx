@@ -92,11 +92,11 @@ export function BroadcastsAdminPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5 p-6">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className={adminType.pageTitle}>Announcements</h1>
-          <p className="text-sm text-white/50">
+          <p className="mt-1 max-w-3xl text-[13px] leading-[1.5] text-[#9a9aa8]">
             Popups for signed-in users. Each person sees one once, whether they close it or click it.
           </p>
         </div>

@@ -1272,3 +1272,40 @@ body[data-media-selecting] #tour-prompt-composer {
 .admin-ui .app-font .font-black {
   font-weight: 900;
 }
+
+/*
+ * Admin design kit (Analytics › Profit is the reference): pages that style their own
+ * cards, tables and text get the same surfaces, borders, labels and colours. Scoped to
+ * `.admin-kit` (the admin content area); anything inside `.admin-legacy` (Generations)
+ * and previews of the user-facing app (`.app-font`) keep their own look.
+ */
+.admin-kit :is(.bg-neutral-900, .bg-neutral-900\/30, .bg-neutral-900\/40, .bg-neutral-900\/50, .bg-neutral-900\/60, .bg-neutral-950, .bg-\[\#161616\], .bg-\[\#141414\], .bg-\[\#151515\], .bg-\[\#181818\], .bg-\[\#1b1b1b\], .bg-card):not(:is(.admin-legacy, .app-font) *) {
+  background-color: #131318;
+}
+.admin-kit :is(.border-neutral-800, .border-neutral-700, .border-border):not(:is(.admin-legacy, .app-font) *) {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.admin-kit :is(.rounded-lg, .rounded-xl).border:is(.bg-neutral-900, .bg-neutral-900\/40, .bg-\[\#161616\], .bg-card):not(:is(.admin-legacy, .app-font) *) {
+  border-radius: 1rem;
+}
+.admin-kit :is(.text-muted-foreground, .text-neutral-400, .text-white\/45, .text-white\/50, .text-gray-400):not(:is(.admin-legacy, .app-font) *) {
+  color: #9a9aa8;
+}
+.admin-kit :is(.text-white\/60, .text-white\/70, .text-white\/75, .text-neutral-300):not(:is(.admin-legacy, .app-font) *) {
+  color: #c9c9d4;
+}
+.admin-kit table:not(:is(.admin-legacy, .app-font) *) thead :is(th, td) {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a8a99;
+  background: transparent;
+}
+.admin-kit table:not(:is(.admin-legacy, .app-font) *) tbody td {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.admin-kit table:not(:is(.admin-legacy, .app-font) *) tbody tr + tr {
+  border-top-color: rgba(255, 255, 255, 0.05);
+}

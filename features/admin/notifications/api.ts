@@ -13,6 +13,7 @@ export type NotificationKind =
   | "dispute_closed"
   | "payment_failed"
   | "support_ticket"
+  | "content_report"
   | "server_error"
   | "error_spike"
   | "stuck_jobs"
@@ -42,6 +43,8 @@ export interface NotificationsPage {
   data: AdminNotification[];
   totalCount: number;
   unreadCount: number;
+  /** Unread notifications in each category (see NOTIFICATION_CATEGORIES). */
+  unreadByCategory?: Record<string, number>;
   hasMore: boolean;
 }
 
@@ -96,13 +99,19 @@ export function fetchNotifications(params: {
   page?: number;
   limit?: number;
   level?: NotificationLevel;
+  category?: string;
   unread?: boolean;
+  from?: string;
+  to?: string;
 }): Promise<NotificationsPage> {
   const qs = new URLSearchParams({
     page: String(params.page ?? 1),
     limit: String(params.limit ?? 20),
   });
   if (params.level) qs.set("level", params.level);
+  if (params.category) qs.set("category", params.category);
+  if (params.from) qs.set("from", params.from);
+  if (params.to) qs.set("to", params.to);
   if (params.unread) qs.set("unread", "true");
   return request(`/api/admin/notifications?${qs.toString()}`);
 }

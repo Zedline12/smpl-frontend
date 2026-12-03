@@ -2,13 +2,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Check, LayoutDashboard, Pencil, Plus, RotateCcw } from "lucide-react";
+import { Check, Pencil, Plus, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AddCardDialog } from "./AddCardDialog";
 import { DashboardCardView } from "./DashboardCardView";
 import { fetchCatalog, fetchLayout, resetLayout, saveLayout } from "./api";
 import type { DashboardCard, DashboardLayout, MetricDef } from "./types";
 import { type as adminType } from "@/features/admin/components/type";
+import { Panel } from "@/features/admin/components/kit";
+import { DashboardOverview } from "./DashboardOverview";
+import type { DashboardRange } from "./types";
 
 const newId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -31,6 +34,7 @@ export function AdminDashboard() {
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [range, setRange] = useState<DashboardRange>("30d");
 
   // The board shown: local edits, else what was loaded.
   const board = cards ?? layout.data?.cards ?? [];
@@ -93,13 +97,12 @@ export function AdminDashboard() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className={cn("flex items-center gap-2", adminType.pageTitle)}>
-            <LayoutDashboard className="size-6 text-blue-400" /> Dashboard
+          <h1 className={adminType.pageTitle}>Dashboard
           </h1>
-          <p className="mt-1 text-sm text-white/50">
+          <p className="mt-1 max-w-3xl text-[13px] leading-[1.5] text-[#9a9aa8]">
             {editing
               ? "Drag cards (or use the arrows) to reorder; pick each card's chart, range and size."
-              : "Your board. Edit it to add, remove or rearrange cards."}
+              : "The numbers you check every day, then your own cards. Edit the board to add, remove or rearrange them."}
             {saving && <span className="ml-2 text-[#9a9aa8]">Saving…</span>}
           </p>
         </div>
@@ -137,10 +140,19 @@ export function AdminDashboard() {
               </>
             ) : (
               <>
-                <Pencil className="size-4" /> Edit dashboard
+                <Pencil className="size-4" /> Edit board
               </>
             )}
           </button>
+        </div>
+      </div>
+
+      {!editing && <DashboardOverview range={range} onRange={setRange} />}
+
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <p className={adminType.cardTitle}>Your cards</p>
+          <p className={adminType.helper}>Your own board, saved for you.</p>
         </div>
       </div>
 
@@ -153,19 +165,32 @@ export function AdminDashboard() {
           ))}
         </div>
       ) : !board.length ? (
-        <div className="rounded-2xl border border-dashed border-white/10 py-16 text-center">
-          <p className="text-sm text-white/50">Your dashboard is empty.</p>
-          <button
-            type="button"
-            onClick={() => {
-              setEditing(true);
-              setAdding(true);
-            }}
-            className="bg-primary hover:bg-primary/90 mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-sm font-semibold text-white"
-          >
-            <Plus className="size-4" /> Add a card
-          </button>
-        </div>
+        <Panel
+          title="Add a card"
+          subtitle="Pick a metric for your board."
+          action={
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              className="flex h-10 items-center gap-1.5 rounded-xl border border-white/10 px-3.5 text-[14px] font-semibold text-[#f4f4f6] hover:bg-white/[0.06]"
+            >
+              Browse all
+            </button>
+          }
+        >
+          <div className="flex flex-wrap gap-2">
+            {(catalog.data?.metrics ?? []).slice(0, 10).map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => add(m)}
+                className="flex h-9 items-center gap-1.5 rounded-full border border-dashed border-white/15 px-3.5 text-[13px] font-medium text-[#c9c9d4] hover:border-white/30 hover:text-[#f4f4f6]"
+              >
+                <Plus className="size-3.5" /> {m.title}
+              </button>
+            ))}
+          </div>
+        </Panel>
       ) : (
         <div className="grid grid-flow-row-dense grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           {board.map((card, i) => (

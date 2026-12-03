@@ -52,7 +52,7 @@ export function RecreateStepsEditor({
         <div>
           <p className="text-sm font-medium">Recreate steps</p>
           <p className="text-[11px] text-[#9a9aa8]">
-            What users swap in, in order. {saved ? "Saved for this template." : "Suggested from the template (not saved yet)."}
+            What users swap in, in order. {saved ? "Saved for this model." : "Suggested from a template (not saved yet)."}
           </p>
         </div>
         <button

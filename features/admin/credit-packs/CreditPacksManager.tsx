@@ -13,6 +13,8 @@ import {
   updateCreditPack,
 } from "@/features/credit-packs/api";
 import { type as adminType } from "@/features/admin/components/type";
+import { AdminPage, PageHeader, Panel, StatGrid, StatTile } from "@/features/admin/components/kit";
+import { cn } from "@/lib/utils";
 
 const EMPTY: CreditPackInput = {
   name: "",
@@ -192,85 +194,101 @@ export function CreditPacksManager() {
     }
   };
 
+  const list = packs ?? [];
+  const onSale = list.filter((p) => p.active);
+  const perCredit = (p: CreditPack) => (p.credits > 0 ? p.priceAmount / p.credits : null);
+  const best = onSale.filter((p) => perCredit(p) !== null).sort((a, b) => perCredit(a)! - perCredit(b)!)[0];
+  const biggest = [...onSale].sort((a, b) => b.credits - a.credits)[0];
+  const newPack = (
+    <button
+      type="button"
+      onClick={() => setEditing("new")}
+      className="flex h-10 items-center gap-1.5 rounded-xl bg-[#f4f4f6] px-4 text-[14px] font-semibold text-[#0b0b0e] hover:bg-white"
+    >
+      <Plus className="size-4" /> New pack
+    </button>
+  );
+
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className={adminType.pageTitle}>Credit Packs</h1>
-          <p className="text-sm text-white/50">
-            One-time top-ups for active subscribers. Pack credits don&apos;t reset at renewal.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setEditing("new")}
-          className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-black"
-        >
-          <Plus className="size-4" /> New pack
-        </button>
-      </div>
+    <AdminPage>
+      <PageHeader
+        title="Credit Packs"
+        subtitle="One-time top-ups for active subscribers. Pack credits don't reset at renewal."
+        actions={newPack}
+      />
+
+      <StatGrid>
+        <StatTile label="On sale" value={isLoading ? "…" : onSale.length} foot={`${list.length - onSale.length} hidden`} />
+        <StatTile label="Packs in total" value={isLoading ? "…" : list.length} foot="buyable and hidden" />
+        <StatTile label="Best value" value={best ? `$${perCredit(best)!.toFixed(4)}` : "—"} foot={best ? `per credit · ${best.name}` : "no pack on sale"} />
+        <StatTile label="Biggest pack" value={biggest ? biggest.credits.toLocaleString("en-US") : "—"} foot={biggest ? `credits · ${formatPackPrice(biggest)}` : "no pack on sale"} />
+      </StatGrid>
 
       {isLoading ? (
-        <div className="h-40 animate-pulse rounded-xl bg-white/5" />
-      ) : !packs?.length ? (
-        <p className="text-sm text-[#9a9aa8]">No credit packs yet.</p>
+        <div className="h-40 animate-pulse rounded-2xl bg-white/[0.04]" />
+      ) : !list.length ? (
+        <Panel>
+          <div className="flex flex-col items-center gap-3 px-5 py-10 text-center">
+            <p className={adminType.sectionTitle}>No credit packs yet</p>
+            <p className={cn("max-w-md", adminType.helper)}>
+              Create a pack and subscribers who run out of credits can top up without changing plan. Each pack needs a Stripe price.
+            </p>
+            <div className="mt-2">{newPack}</div>
+          </div>
+        </Panel>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-white/10">
-          <table className="w-full text-sm">
-            <thead className="bg-white/[0.03] text-left text-xs text-white/50">
-              <tr>
-                <th className="px-4 py-3 font-medium">Pack</th>
-                <th className="px-4 py-3 font-medium">Credits</th>
-                <th className="px-4 py-3 font-medium">Price</th>
-                <th className="px-4 py-3 font-medium">Stripe price</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Order</th>
-                <th className="px-4 py-3" />
-              </tr>
-            </thead>
-            <tbody>
-              {packs.map((pack) => (
-                <tr key={pack.id} className="border-t border-white/5 align-top">
-                  <td className="max-w-xs px-4 py-3">
-                    <div className="flex items-center gap-1.5 font-medium text-white">
-                      {pack.name}
-                      {pack.isMostPopular && <Star className="size-3.5 fill-amber-400 text-amber-400" />}
-                    </div>
-                    <p className="mt-0.5 line-clamp-2 text-xs text-[#9a9aa8]">{pack.description}</p>
-                  </td>
-                  <td className="px-4 py-3 tabular-nums">{pack.credits.toLocaleString("en-US")}</td>
-                  <td className="px-4 py-3 tabular-nums">{formatPackPrice(pack)}</td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-white/50">{pack.stripePriceId}</td>
-                  <td className="px-4 py-3">
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[11px] ${
-                        pack.active ? "bg-green-900/40 text-green-300" : "bg-neutral-800 text-neutral-400"
-                      }`}
-                    >
-                      {pack.active ? "Buyable" : "Hidden"}
+        <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {list.map((pack) => (
+            <Panel
+              key={pack.id}
+              title={pack.name}
+              subtitle={pack.description || undefined}
+              action={
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {pack.isMostPopular && (
+                    <span className={cn(adminType.pill, "bg-amber-500/15 text-amber-300")}>
+                      <Star className="mr-1 size-3 fill-amber-300" /> Popular
                     </span>
-                  </td>
-                  <td className="px-4 py-3 tabular-nums text-white/60">{pack.sortOrder}</td>
-                  <td className="px-4 py-3">
-                    <div className="flex justify-end gap-1">
-                      <button type="button" title="Edit" onClick={() => setEditing(pack)} className="rounded-md p-1.5 text-white/60 hover:bg-white/10">
-                        <Pencil className="size-4" />
-                      </button>
-                      <button type="button" title="Delete" onClick={() => remove(pack)} className="rounded-md p-1.5 text-red-400 hover:bg-white/10">
-                        <Trash2 className="size-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  )}
+                  <span className={cn(adminType.pill, pack.active ? "bg-emerald-500/15 text-emerald-300" : "bg-white/[0.06] text-[#c9c9d4]")}>
+                    {pack.active ? "Buyable" : "Hidden"}
+                  </span>
+                </div>
+              }
+            >
+              <p className={adminType.label}>Credits</p>
+              <p className={cn("mt-2", adminType.stat)}>{pack.credits.toLocaleString("en-US")}</p>
+              <p className={cn("mt-1", adminType.foot)}>
+                {formatPackPrice(pack)}
+                {perCredit(pack) !== null && <> · ${perCredit(pack)!.toFixed(4)} per credit</>} · order {pack.sortOrder}
+              </p>
+              <p className="mt-3 truncate font-mono text-[11px] text-[#9a9aa8]" title={pack.stripePriceId}>
+                {pack.stripePriceId}
+              </p>
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditing(pack)}
+                  className="flex h-9 items-center gap-1.5 rounded-xl border border-white/10 px-3 text-[13px] font-semibold text-[#f4f4f6] hover:bg-white/[0.06]"
+                >
+                  <Pencil className="size-3.5" /> Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => remove(pack)}
+                  className="flex h-9 items-center gap-1.5 rounded-xl border border-white/10 px-3 text-[13px] font-semibold text-red-300 hover:bg-red-500/10"
+                >
+                  <Trash2 className="size-3.5" /> Delete
+                </button>
+              </div>
+            </Panel>
+          ))}
         </div>
       )}
 
       {editing && (
         <PackDialog pack={editing === "new" ? null : editing} onClose={() => setEditing(null)} onSaved={refresh} />
       )}
-    </div>
+    </AdminPage>
   );
 }

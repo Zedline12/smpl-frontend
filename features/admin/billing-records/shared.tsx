@@ -74,7 +74,12 @@ export function StripeId({ id }: { id: string | null | undefined }) {
   );
 }
 
-export function UserLink({ userId, email }: { userId: string | null | undefined; email: string | null | undefined }) {
+/** userId may arrive as an id or as the populated user ({ id | _id, email }). */
+type UserRef = string | { id?: string; _id?: string; email?: string | null } | null | undefined;
+
+export function UserLink({ userId: ref, email: emailIn }: { userId: UserRef; email: string | null | undefined }) {
+  const userId = typeof ref === "object" && ref ? (ref.id ?? ref._id ?? null) : ref;
+  const email = emailIn ?? (typeof ref === "object" && ref ? ref.email : null);
   if (!userId) return <span className="text-white/60">{email ?? "Unknown"}</span>;
   return (
     <Link href={`/admin/users/${userId}`} className="text-white hover:underline" onClick={(e) => e.stopPropagation()}>
