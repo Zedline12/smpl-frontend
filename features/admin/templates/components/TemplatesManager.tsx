@@ -220,6 +220,11 @@ export function TemplatesManager() {
                     Hidden
                   </span>
                 )}
+                {!t.recreateSteps?.length && (
+                  <span title="Recreate steps are suggested automatically. Edit the template to check them." className="absolute top-2 left-2 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-semibold text-white/85">
+                    Auto steps
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-1">
                 <button type="button" title="Move earlier" disabled={i === 0} onClick={() => moveTemplate(i, -1)} className="rounded-md p-1.5 text-white/60 hover:bg-white/10 disabled:opacity-30">

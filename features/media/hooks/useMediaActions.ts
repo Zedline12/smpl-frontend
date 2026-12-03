@@ -121,6 +121,9 @@ const COMPOSER_ROUTES: Partial<Record<AiModelsEnum, string>> = {
   [AiModelsEnum.SMPL_VOICE_CHANGER]: "/create/audio?model=smpl-voice-changer",
 };
 
+/** The page where a model's generations are made and show up. */
+export const composerRoute = (model: string) => COMPOSER_ROUTES[model as AiModelsEnum] ?? "/create";
+
 /** Loads a media's model and settings into the composer and takes the user there. */
 export function useRecreateMedia() {
   const router = useRouter();

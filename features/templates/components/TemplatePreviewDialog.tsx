@@ -3,10 +3,11 @@
 import { Sparkles } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { MediaParams } from "@/features/media/components/MediaParams";
-import { useRecreateMedia } from "@/features/media/hooks/useMediaActions";
 import { Template } from "../types";
 import { templateAsMedia } from "../recreate";
 import { TemplateMedia } from "./TemplateMedia";
+import { RecreateTemplateDialog } from "./RecreateTemplateDialog";
+import { useState } from "react";
 
 /** Big view of a template with its settings and Recreate. */
 export function TemplatePreviewDialog({
@@ -16,7 +17,8 @@ export function TemplatePreviewDialog({
   template: Template | null;
   onClose: () => void;
 }) {
-  const recreate = useRecreateMedia();
+  const [recreating, setRecreating] = useState<Template | null>(null);
+  if (recreating) return <RecreateTemplateDialog template={recreating} onClose={onClose} />;
   if (!template) return null;
   const media = templateAsMedia(template);
 
@@ -34,8 +36,7 @@ export function TemplatePreviewDialog({
             <button
               type="button"
               onClick={() => {
-                recreate(media);
-                onClose();
+                setRecreating(template);
               }}
               className="mt-auto flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white"
               style={{ background: "var(--gradient-create)" }}

@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
-import { useRecreateMedia } from "@/features/media/hooks/useMediaActions";
 import { Template, isPortraitRatio } from "../types";
 import { cn } from "@/lib/utils";
-import { templateAsMedia } from "../recreate";
 import { TemplateMedia } from "./TemplateMedia";
 import { TemplatePreviewDialog } from "./TemplatePreviewDialog";
+import { RecreateTemplateDialog } from "./RecreateTemplateDialog";
 
 /**
  * One template: its media, with Recreate on hover. Click opens the preview.
@@ -15,7 +14,7 @@ import { TemplatePreviewDialog } from "./TemplatePreviewDialog";
  * aspect ratio decides; without one, the media's real size once it loads.
  */
 export function TemplateCard({ template, onOpen }: { template: Template; onOpen: () => void }) {
-  const recreate = useRecreateMedia();
+  const [recreating, setRecreating] = useState(false);
   const [measured, setMeasured] = useState<boolean | null>(null);
   const portrait = isPortraitRatio(template.aspectRatio) ?? measured ?? false;
   return (
@@ -37,12 +36,18 @@ export function TemplateCard({ template, onOpen }: { template: Template; onOpen:
           type="button"
           onClick={(e) => {
             e.stopPropagation();
-            recreate(templateAsMedia(template));
+            setRecreating(true);
           }}
           className="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-black opacity-0 shadow transition-opacity group-hover:opacity-100 focus:opacity-100"
         >
           <Sparkles className="size-3.5" /> Recreate
         </button>
+      )}
+      {recreating && (
+        // Clicks inside the modal must not open the preview behind it.
+        <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+          <RecreateTemplateDialog template={template} onClose={() => setRecreating(false)} />
+        </div>
       )}
     </div>
   );

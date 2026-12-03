@@ -1,3 +1,5 @@
+import type { RecreateStep } from "./recreate-steps";
+
 /** An Explore template (GET /templates). */
 export interface Template {
   id: string;
@@ -13,6 +15,8 @@ export interface Template {
   generation: { id: string; model: string | null; type: string | null; input: Record<string, unknown> | null } | null;
   /** The generation's settings, copied into the sidebar by Recreate. */
   input: Record<string, unknown> | null;
+  /** The admin's Recreate steps; null/missing: the app suggests them. */
+  recreateSteps?: RecreateStep[] | null;
   isPublished: boolean;
   sortOrder: number;
   createdAt: string;

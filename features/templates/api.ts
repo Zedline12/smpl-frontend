@@ -1,4 +1,5 @@
 import { Template, TemplatePage } from "./types";
+import type { RecreateStep } from "./recreate-steps";
 
 async function readJson<T>(res: Response, fallback: string): Promise<T> {
   const json = await res.json().catch(() => null);
@@ -49,7 +50,7 @@ export async function fetchAdminTemplates({
 
 export async function updateTemplate(
   id: string,
-  data: { images?: string[]; videos?: string[]; isPublished?: boolean },
+  data: { images?: string[]; videos?: string[]; isPublished?: boolean; recreateSteps?: RecreateStep[] | null },
 ): Promise<Template> {
   const res = await fetch(`/api/admin/templates/${encodeURIComponent(id)}`, {
     method: "PATCH",

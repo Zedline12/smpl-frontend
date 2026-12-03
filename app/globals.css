@@ -1244,6 +1244,7 @@ body[data-media-selecting] #tour-prompt-composer {
  * user-facing app go in `.app-font` to keep the app's own fonts.
  */
 .admin-ui {
+  --font-inter: "Inter";
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   font-family: var(--font-sans);
