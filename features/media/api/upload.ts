@@ -1,6 +1,7 @@
 /** Uploads straight to storage with progress, and the upload editor's crop / trim step. */
 
 import { rememberUpload } from "@/features/generation/media-check";
+import { normalizeImage } from "@/features/media/utils/normalize-image";
 
 /** Backend responses come wrapped in { data }. */
 function unwrap<T>(json: unknown): T {
@@ -26,11 +27,20 @@ export interface UploadOptions {
   purpose?: "media-edit-source";
   onProgress?: (fraction: number) => void;
   signal?: AbortSignal;
+  /** Images are made to fit every model first; this hears what changed ("converted to JPG…"). */
+  onImageChange?: (change: string) => void;
 }
 
 /** Uploads a file to storage through a signed URL; resolves with its public URL. */
-export async function uploadWithProgress(file: File, options: UploadOptions = {}): Promise<string> {
-  const { purpose, onProgress, signal } = options;
+export async function uploadWithProgress(original: File, options: UploadOptions = {}): Promise<string> {
+  const { purpose, onProgress, signal, onImageChange } = options;
+  // A backend edit source stays the original; everything else is made to fit every model.
+  let file = original;
+  if (purpose !== "media-edit-source" && original.type.startsWith("image/")) {
+    const normalized = await normalizeImage(original);
+    file = normalized.file;
+    if (normalized.change) onImageChange?.(normalized.change);
+  }
   const contentType = file.type || "application/octet-stream";
   const sigRes = await fetch("/api/media/upload-signature", {
     method: "POST",

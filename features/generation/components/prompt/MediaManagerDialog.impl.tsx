@@ -209,9 +209,11 @@ export function MediaManagerDialog({
         if (controller.signal.aborted) return;
       }
       setUpload({ phase: "uploading", progress: 0, edited: !!requested });
+      let imageChange: string | null = null;
       let url = await uploadWithProgress(toUpload, {
         purpose: edit ? "media-edit-source" : undefined,
         signal: controller.signal,
+        onImageChange: (change) => (imageChange = change),
         onProgress: (fraction) =>
           setUpload((u) => (u ? { ...u, progress: fraction } : u)),
       });
@@ -221,7 +223,9 @@ export function MediaManagerDialog({
       }
       if (controller.signal.aborted) return;
       toast.success(
-        !requested
+        imageChange
+          ? `Uploaded: ${imageChange} so every model can use it`
+          : !requested
           ? "Uploaded successfully"
           : requested.type === "image"
             ? "Image cropped and uploaded"
