@@ -1,4 +1,3 @@
-import { AiModelsEnum } from "@/features/generation/enums/models.enum";
 import type { HowItWorksSlide } from "@/components/HowItWorks";
 
 const gensuSlides: HowItWorksSlide[] = [
@@ -82,8 +81,10 @@ const gensuSlides: HowItWorksSlide[] = [
   },
 ];
 
-export const HOW_IT_WORKS_MAP: Partial<
-  Record<AiModelsEnum, HowItWorksSlide[]>
-> = {
-  [AiModelsEnum.SMPL_GENSU]: gensuSlides,
+/**
+ * Built-in slides, shown until an admin saves a model's own in the Catalog
+ * (offeringHowItWorks). Keyed by model id; no models.enum import (the catalog imports this).
+ */
+export const HOW_IT_WORKS_MAP: Partial<Record<string, HowItWorksSlide[]>> = {
+  "smpl-gensu": gensuSlides,
 };

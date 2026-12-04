@@ -1,11 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  BookOpen,
   Boxes,
   Brain,
-  CircleUserRound,
   CreditCard,
-  Film,
   FileSpreadsheet,
   Flag,
   Gavel,
@@ -85,9 +82,6 @@ export const SETTINGS_SECTIONS: AdminNavSection[] = [
       { icon: Home, label: "Homepage Sections", href: "/admin/appearance/homepage" },
       { icon: LayoutTemplate, label: "Templates", href: "/admin/appearance/templates" },
       { icon: WandSparkles, label: "Styles", href: "/admin/appearance/styles" },
-      { icon: CircleUserRound, label: "Avatars", href: "/admin/appearance/avatars" },
-      { icon: Film, label: "Model Thumbnails", href: "/admin/appearance/thumbnails" },
-      { icon: BookOpen, label: "How It Works", href: "/admin/appearance/how-it-works" },
     ],
   },
   {

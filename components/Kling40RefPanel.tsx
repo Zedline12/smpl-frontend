@@ -7,13 +7,7 @@ import { AiModelsEnum } from "@/features/generation/enums/models.enum";
 import { KlingOmniLimits } from "@/features/generation/types/models/kling-4-0.type";
 import { MediaThumb } from "@/components/MediaThumb";
 import { MediaManagerDialog } from "@/features/generation/components/prompt/MediaManagerDialog";
-import {
-  KlingUpscaleWatcher,
-  KlingVideoSizeDialog,
-  findKlingVideoIssue,
-  useKlingVideoFix,
-  useUpscalingUrls,
-} from "@/features/generation/components/KlingVideoSizeDialog";
+import { useUpscalingUrls } from "@/features/generation/media-fix-store";
 
 type KlingModel = AiModelsEnum.KLING_4_0 | AiModelsEnum.KLING_4_0_FLASH;
 type KlingState = { prompt?: string; images?: string[]; videos?: string[]; audio?: string };
@@ -36,7 +30,6 @@ export function Kling40RefPanel({ model }: { model: KlingModel }) {
   const s = states[model] as KlingState | undefined;
   const set = (k: keyof KlingState, v: unknown) => raw(model, k, v);
   const [dlg, setDlg] = useState<Kind | null>(null);
-  const setIssue = useKlingVideoFix((st) => st.setIssue);
   const upscaling = useUpscalingUrls(model);
 
   if (!s) return null;
@@ -153,6 +146,7 @@ export function Kling40RefPanel({ model }: { model: KlingModel }) {
           set("images", urls.slice(0, KlingOmniLimits.maxImages));
           setDlg(null);
         }}
+        checkFor={{ model, field: "images" }}
         maxSelections={KlingOmniLimits.maxImages}
       />
       <MediaManagerDialog
@@ -164,14 +158,10 @@ export function Kling40RefPanel({ model }: { model: KlingModel }) {
           const next = urls.slice(0, KlingOmniLimits.maxVideos);
           set("videos", next);
           setDlg(null);
-          // Kling refuses videos outside 700–4553 px wide: offer another or an upscale now.
-          const added = next.filter((u) => !refs.videos.includes(u));
-          void findKlingVideoIssue(model, added).then((issue) => issue && setIssue(issue));
         }}
+        checkFor={{ model, field: "videos" }}
         maxSelections={KlingOmniLimits.maxVideos}
       />
-      <KlingVideoSizeDialog />
-      <KlingUpscaleWatcher />
     </>
   );
 }

@@ -64,11 +64,20 @@ export async function generate(data: GenerateRequest) {
     body: JSON.stringify({ ...data, origin: clientOrigin(data.model) }),
   });
   const json = await res.json();
-  if (!json.success) {
-    throw new Error(json.message);
-  }
+  if (!json.success) throw generationError(json);
   clearRecreatedFrom();
   return json.data;
+}
+
+/**
+ * The error for a refused request. A file the model can't take (the backend's pre-check)
+ * carries its code and `details` ({ field, url, fix }) for the fix popup.
+ */
+function generationError(json: { message?: string; error?: { code?: string; details?: { details?: unknown } } }) {
+  return Object.assign(new Error(json.message || "Request failed"), {
+    code: json.error?.code,
+    details: json.error?.details?.details,
+  });
 }
 export async function editGeneration(data: EditGenerateRequest) {
   const res = await fetch("/api/generation/edit", {
@@ -77,7 +86,7 @@ export async function editGeneration(data: EditGenerateRequest) {
     body: JSON.stringify({ ...data, origin: clientOrigin(data.model) }),
   });
   const json = await res.json();
-  if (!json.success) throw new Error(json.message);
+  if (!json.success) throw generationError(json);
   clearRecreatedFrom();
   return json.data;
 }

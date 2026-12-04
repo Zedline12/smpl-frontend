@@ -5,7 +5,7 @@ import MediaExplorer from "@/features/media/components/MediaExplorer";
 import { useAiGenerationControlStore } from "@/stores/useAiGenerationControlStore";
 import { GenerationTypeEnum } from "@/features/generation/types/generation";
 import { HowItWorks } from "@/components/HowItWorks";
-import { HOW_IT_WORKS_MAP } from "@/features/generation/data/how-it-works";
+import { offeringHowItWorks, useCatalog } from "@/features/catalog/catalog";
 import {
   AiModelsEnum,
   VIDEO_MODELS,
@@ -29,7 +29,9 @@ export default function CreateVideoPage() {
   // Model intros shown above the Explore templates.
   const hero = model === AiModelsEnum.SMPL_GENSU ? <GensuHero /> : null;
 
-  const howItWorksSlides = HOW_IT_WORKS_MAP[model];
+  // Admin-set in the Catalog (re-reads when the catalog loads).
+  useCatalog();
+  const howItWorksSlides = offeringHowItWorks(model);
   if (sidebarView === "howItWorks" && howItWorksSlides) {
     return <HowItWorks slides={howItWorksSlides} />;
   }

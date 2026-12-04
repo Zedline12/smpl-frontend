@@ -1,5 +1,6 @@
-import { AvatarsEditor } from "@/features/admin/appearance/components/AvatarsEditor";
+import { redirect } from "next/navigation";
 
+/** Avatars now live on Ads Studio's Catalog page. */
 export default function AvatarsAppearancePage() {
-  return <AvatarsEditor />;
+  redirect("/admin/catalog/studio/ads?tab=avatars");
 }

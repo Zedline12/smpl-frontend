@@ -16,9 +16,8 @@ import { useGenerateMutation } from "@/features/generation/hooks/generation";
 import { fetchGenerationCost } from "@/features/generation/api/generation";
 import { ModelsValidatorSchemaMap, type AllModelsInput } from "@/features/generation/types/generation";
 import { AiModelsEnum, AUDIO_MODELS, IMAGE_MODELS, normalizeModelId } from "@/features/generation/enums/models.enum";
-import { isKlingOmni } from "@/features/generation/components/KlingVideoSizeDialog";
-import { KlingOmniLimits, klingVideoWidthOk } from "@/features/generation/types/models/kling-4-0.type";
-import { readMediaInfo } from "@/features/generation/utils/media-info";
+import { findFieldIssue, findMediaIssue } from "@/features/generation/media-check";
+import { openFixFromError, useMediaFix, type ReplaceMedia } from "@/features/generation/media-fix-store";
 import { offeringName } from "@/features/catalog/catalog";
 import { useRecreateMedia, composerRoute } from "@/features/media/hooks/useMediaActions";
 import type { MediaType } from "@/features/media/types/media";
@@ -140,20 +139,22 @@ function Wizard({ template, onClose }: { template: Template; onClose: () => void
     retry: false,
   });
 
-  /** Kling's reference videos must be 700–4553 px wide. */
+  /** Swaps a picked file for its fix (another file, or its upscale). */
+  const replacePick: ReplaceMedia = (prev, next) => {
+    setPicks((p) => {
+      const key = Object.keys(p).find((k) => p[k] === prev);
+      return key ? { ...p, [key]: next } : p;
+    });
+    return true;
+  };
+
+  /** A file the model can't take (media-limits.ts) opens the fix popup: upscale it or choose another. */
   const pick = async (s: RecreateStep, url: string) => {
-    if (FIELD_MEDIA[s.field] === "video" && isKlingOmni(model)) {
-      setChecking(true);
-      const info = await readMediaInfo(url, "video").catch(() => null);
-      setChecking(false);
-      if (info && !klingVideoWidthOk(info.width)) {
-        toast.error(
-          `This video is ${info.width}px wide. This model needs ${KlingOmniLimits.minVideoWidth}–${KlingOmniLimits.maxVideoWidth}px: choose another video.`,
-        );
-        return;
-      }
-    }
     setPicks((p) => ({ ...p, [stepKey(s)]: url }));
+    setChecking(true);
+    const issue = await findFieldIssue(model, s.field, [url]).catch(() => null);
+    setChecking(false);
+    if (issue) useMediaFix.getState().setIssue({ ...issue, replace: replacePick });
   };
 
   const submit = async () => {
@@ -171,12 +172,20 @@ function Wizard({ template, onClose }: { template: Template; onClose: () => void
       toast.error("Your workspace is still loading. Try again in a moment.");
       return;
     }
+    const issue = await findMediaIssue(model, input).catch(() => null);
+    if (issue) {
+      useMediaFix.getState().setIssue({ ...issue, replace: replacePick });
+      return;
+    }
     // Counted as a recreate of this template.
     setRecreatedFrom({ kind: "template", id: template.id, model });
     try {
       await generation.mutateAsync({ model, projectId, mediaType: mediaTypeOf(template), input: input as unknown as AllModelsInput });
-    } catch {
-      return; // the toast (or the out-of-credits popup) already says why
+    } catch (e) {
+      // The toast (or the out-of-credits popup) already says why; a file the backend
+      // refused also opens the fix popup.
+      void openFixFromError(model, e, replacePick);
+      return;
     }
     toast.success("Generating. Your result will appear here.");
     onClose();
@@ -260,7 +269,7 @@ function Wizard({ template, onClose }: { template: Template; onClose: () => void
               {!page.step.required && templateMediaAt(template, page.step) && !picks[page.id] && (
                 <p className="rounded-lg bg-white/[0.04] px-3 py-2 text-[12px] text-white/55">Optional: skip it to keep the template&apos;s.</p>
               )}
-              {checking && <p className="text-[12px] text-white/50">Checking the video…</p>}
+              {checking && <p className="text-[12px] text-white/50">Checking the file…</p>}
               <RecreateMediaPicker
                 media={FIELD_MEDIA[page.step.field]}
                 value={picks[page.id] ?? null}

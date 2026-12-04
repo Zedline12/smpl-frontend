@@ -2,6 +2,8 @@
 
 import { create } from "zustand";
 import type { RecreateStep } from "@/features/templates/recreate-steps";
+import type { HowItWorksSlide } from "@/components/HowItWorks";
+import { HOW_IT_WORKS_MAP } from "@/features/generation/data/how-it-works";
 
 /**
  * What we sell, by kind: third-party models, Smpl generators (our white-label generators)
@@ -32,6 +34,8 @@ export interface Offering {
   thumbnail?: Thumbnail | null;
   /** Recreate steps shared by all its templates (admin-set); null: suggested per template. */
   recreateSteps?: RecreateStep[] | null;
+  /** The How It Works carousel (admin-set); null: the built-in slides, if any. */
+  howItWorks?: HowItWorksSlide[] | null;
 }
 
 export interface Studio {
@@ -171,6 +175,12 @@ export function offeringThumbnail(id: string): Thumbnail | null {
   return current(id)?.thumbnail ?? DEFAULT_THUMBNAILS[id] ?? null;
 }
 
+/** The How It Works slides in Create: the admin's, else the built-in ones; null if none. */
+export function offeringHowItWorks(id: string): HowItWorksSlide[] | null {
+  const slides = current(id)?.howItWorks ?? HOW_IT_WORKS_MAP[id];
+  return slides?.length ? slides : null;
+}
+
 /** False when an admin turned it off (hide it; the backend refuses it). */
 export function isOfferingEnabled(id: string): boolean {
   return current(id)?.enabled !== false;
@@ -210,6 +220,7 @@ export function useCatalog() {
     offeringProvider,
     isOfferingEnabled,
     offeringThumbnail,
+    offeringHowItWorks,
     withCatalog,
     groupByKind,
     studios: useCatalogStore.getState().studios,

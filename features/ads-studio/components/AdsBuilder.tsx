@@ -283,6 +283,7 @@ export default function AdsBuilder() {
         selectedImages={images}
         onSelect={(urls) => setField("images", urls.slice(0, c.maxImages))}
         maxSelections={c.maxImages}
+        checkFor={{ model: MODEL, field: "images" }}
       />
     </div>
   );

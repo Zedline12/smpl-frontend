@@ -1,509 +1,260 @@
 "use client";
-import { cardClass } from "@/features/admin/components/data-viz/palette";
-import {
-  AdminPage,
-  PageHeader,
-  SegmentedTabs,
-} from "@/features/admin/components/kit";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { ArrowUpRight, Check, EyeOff, Loader2, RotateCcw } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowUpRight, Loader2, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { type as adminType } from "@/features/admin/components/type";
+import { AdminPage, PageHeader, SegmentedTabs } from "@/features/admin/components/kit";
+import { cardClass } from "@/features/admin/components/data-viz/palette";
+import { type as t } from "@/features/admin/components/type";
+import { modelSpec, specSummary } from "@/features/catalog/model-specs";
+import {
+  KIND_LABEL,
+  useAdminCatalog,
+  useCatalogContent,
+  useSaveEntry,
+  type AdminOffering,
+  type AdminStudio,
+  type CatalogContent,
+} from "./api";
+import { field, KIND_ICON, overlayChip, Thumb, VisibilityPill } from "./parts";
 
-// ─── types (GET /admin/catalog) ────────────────────────────────────────────────
-
-type Kind = "model" | "generator" | "compute";
-
-interface Edit {
-  at: string;
-  by: string | null;
-  changes: Record<string, unknown>;
-}
-
-interface Base {
-  id: string;
-  name: string;
-  description: string;
-  enabled: boolean;
-  defaults: { name: string; description: string };
-  updatedAt: string | null;
-  updatedBy: string | null;
-  history: Edit[];
-}
-
-interface AdminOffering extends Base {
-  kind: Kind;
-  mediaType: string;
-  provider: string | null;
-  internal: boolean;
-  renamable: boolean;
-  engines: { offering?: string; label: string; name: string }[];
-  costFromEngine: boolean;
-}
-
-interface AdminStudio extends Base {
-  route: string;
-  offerings: string[];
-}
-
-type Tab = Kind | "studio";
+type Tab = "model" | "generator" | "compute" | "studio";
 
 const TABS: { id: Tab; label: string; description: string }[] = [
-  {
-    id: "generator",
-    label: "Smpl generators",
-    description:
-      "Our white-label generators. Users never see what they run on.",
-  },
-  {
-    id: "model",
-    label: "Models",
-    description:
-      "Third-party models we resell. They keep their official names.",
-  },
-  {
-    id: "compute",
-    label: "Smpl compute",
-    description: "Tools that run on our own servers.",
-  },
-  {
-    id: "studio",
-    label: "Studios",
-    description: "Pages built from the offerings above.",
-  },
+  { id: "model", label: "Models", description: "Third-party models we resell. They keep their official names." },
+  { id: "generator", label: "Smpl generators", description: "Our white-label generators. Users never see what they run on." },
+  { id: "compute", label: "Smpl compute", description: "Tools that run on our own servers." },
+  { id: "studio", label: "Studios", description: "Pages built from the offerings, with their own content." },
 ];
 
-
-async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api/admin/catalog${path}`, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
-  });
-  const json = await res.json().catch(() => null);
-  if (!res.ok)
-    throw new Error(json?.error || json?.message || "Request failed");
-  return (json?.data ?? json) as T;
-}
-
-const when = (iso: string | null) =>
-  iso
-    ? new Date(iso).toLocaleDateString("en-US", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
-    : null;
-
-// ─── page ──────────────────────────────────────────────────────────────────────
-
 /**
- * What we sell, by kind: Smpl generators, third-party models, Smpl compute, and studio
- * pages. Rename what we brand, rewrite descriptions, hide things (hidden offerings can't
- * be used). Engines are shown here only.
+ * App Settings › Catalog: everything we sell (models, Smpl generators, Smpl compute) and
+ * our studios, as cards. A card opens its page: name, visibility, the files it takes,
+ * its thumbnail and How It Works (studios: their content, e.g. Ads Studio's avatars).
  */
 export function CatalogManager() {
-  const [tab, setTab] = useState<Tab>("generator");
+  const router = useRouter();
+  const params = useSearchParams();
+  const tab = (TABS.some((x) => x.id === params.get("tab")) ? params.get("tab") : "model") as Tab;
+  const setTab = (next: Tab) => router.replace(`/admin/catalog?tab=${next}`, { scroll: false });
+  const [query, setQuery] = useState("");
   const [showInternal, setShowInternal] = useState(false);
-  const catalog = useQuery({
-    queryKey: ["admin", "catalog"],
-    queryFn: () =>
-      api<{ offerings: AdminOffering[]; studios: AdminStudio[] }>(""),
-  });
+  const catalog = useAdminCatalog();
+  const content = useCatalogContent();
 
-  // Templates per model and the media studios run on, counted.
-  const content = useQuery({
-    queryKey: ["admin", "catalog", "content"],
-    queryFn: () => api<CatalogContent>("/content"),
-    staleTime: 60_000,
-  });
-
-  const rows = useMemo(() => {
-    if (!catalog.data) return [];
-    if (tab === "studio") return catalog.data.studios;
-    return catalog.data.offerings.filter(
-      (o) => o.kind === tab && (showInternal || !o.internal),
-    );
-  }, [catalog.data, tab, showInternal]);
+  const offerings = useMemo(() => catalog.data?.offerings ?? [], [catalog.data]);
+  const studios = useMemo(() => catalog.data?.studios ?? [], [catalog.data]);
 
   const counts = useMemo(() => {
-    const out: Record<Tab, number> = {
-      generator: 0,
-      model: 0,
-      compute: 0,
-      studio: catalog.data?.studios.length ?? 0,
-    };
-    for (const o of catalog.data?.offerings ?? [])
-      if (!o.internal) out[o.kind] += 1;
+    const out: Record<Tab, number> = { model: 0, generator: 0, compute: 0, studio: studios.length };
+    for (const o of offerings) if (!o.internal) out[o.kind] += 1;
     return out;
-  }, [catalog.data]);
+  }, [offerings, studios]);
 
-  const active = TABS.find((t) => t.id === tab)!;
+  const q = query.trim().toLowerCase();
+  const match = (r: { id: string; name: string }) => !q || r.name.toLowerCase().includes(q) || r.id.includes(q);
+  const rows: (AdminOffering | AdminStudio)[] =
+    tab === "studio"
+      ? studios.filter(match)
+      : offerings.filter((o) => o.kind === tab && (showInternal || !o.internal) && match(o));
+
+  const listed = tab === "studio" ? studios : offerings.filter((o) => o.kind === tab && !o.internal);
+  const visible = listed.filter((r) => r.enabled).length;
+  const templates =
+    tab === "studio"
+      ? null
+      : listed.reduce((n, o) => n + (content.data?.templates[o.id]?.published ?? 0), 0);
+  const customized = listed.filter(
+    (r) => r.updatedAt || r.name !== r.defaults.name || r.description !== r.defaults.description,
+  ).length;
+  const active = TABS.find((x) => x.id === tab)!;
+  const stats: { label: string; value: ReactNode; title?: string }[] = [
+    {
+      label: "Visible",
+      value: (
+        <>
+          {visible}
+          <span className="text-[13px] font-medium text-[#9a9aa8]"> / {listed.length}</span>
+        </>
+      ),
+      title: `${listed.length - visible} hidden`,
+    },
+    tab === "studio"
+      ? { label: "Offerings inside", value: new Set(studios.flatMap((s) => s.offerings)).size }
+      : { label: "Templates", value: content.data ? templates : "…", title: "Published templates across this tab" },
+    { label: "Edited", value: customized, title: "Edited by admins; the rest use the defaults" },
+  ];
 
   return (
     <AdminPage>
       <PageHeader
         title="Catalog"
-        subtitle="Everything we sell, and the content each needs. Names and descriptions change everywhere users see them; ids never change."
+        subtitle={<>Everything we sell and our studios. Open one to rename it, hide it, set its thumbnail and How It Works, and see the files it takes. <span className="text-[#c9c9d4]">{active.label}:</span> {active.description}</>}
+        actions={
+          catalog.data ? (
+            <div className={cn(cardClass, "flex gap-7 px-5 py-3")}>
+              {stats.map((x) => (
+                <div key={x.label} title={x.title}>
+                  <p className={t.label}>{x.label}</p>
+                  <p className="mt-1 text-[20px] leading-tight font-semibold text-[#f4f4f6] tabular-nums">{x.value}</p>
+                </div>
+              ))}
+            </div>
+          ) : null
+        }
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedTabs
-          tabs={TABS.map((t) => ({
-            id: t.id,
+          tabs={TABS.map((x) => ({
+            id: x.id,
             label: (
               <>
-                {t.label}
-                <span className="ml-1.5 tabular-nums text-[#9a9aa8]">
-                  {counts[t.id]}
-                </span>
+                {x.label}
+                <span className="ml-1.5 tabular-nums text-[#9a9aa8]">{counts[x.id]}</span>
               </>
             ),
           }))}
           value={tab}
           onChange={setTab}
         />
-        {tab === "model" && (
-          <button
-            type="button"
-            aria-pressed={showInternal}
-            onClick={() => setShowInternal((v) => !v)}
-            className={cn(
-              "h-10 rounded-xl border px-3.5 text-[14px] font-medium transition-colors",
-              showInternal
-                ? "border-white/25 bg-white/[0.08] text-[#f4f4f6]"
-                : "border-white/10 text-[#c9c9d4] hover:text-[#f4f4f6]",
-            )}
-          >
-            Show internal models
-          </button>
-        )}
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <label className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#9a9aa8]" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search by name or id"
+              aria-label="Search the catalog"
+              className={cn(field, "pl-9")}
+            />
+          </label>
+          {tab === "model" && (
+            <button
+              type="button"
+              aria-pressed={showInternal}
+              onClick={() => setShowInternal((v) => !v)}
+              className={cn(
+                "h-10 shrink-0 rounded-xl border px-3.5 text-[13px] font-medium transition-colors",
+                showInternal ? "border-white/25 bg-white/[0.08] text-[#f4f4f6]" : "border-white/10 text-[#c9c9d4] hover:text-[#f4f4f6]",
+              )}
+            >
+              Show internal
+            </button>
+          )}
+        </div>
       </div>
 
-      <section className={cn(cardClass, "min-w-0 overflow-hidden")}>
-        <div className="border-b border-white/[0.08] px-5 py-4">
-          <p className={adminType.cardTitle}>{active.label}</p>
-          <p className={cn("mt-0.5", adminType.helper)}>{active.description}</p>
+
+      {catalog.isError ? (
+        <p className="text-[14px] text-red-300">{(catalog.error as Error).message}</p>
+      ) : !catalog.data ? (
+        <div className="flex h-40 items-center justify-center gap-2 text-[14px] text-[#9a9aa8]">
+          <Loader2 className="size-4 animate-spin" /> Loading…
         </div>
-        {catalog.isError ? (
-          <p className="px-5 py-6 text-[14px] text-red-300">
-            {(catalog.error as Error).message}
-          </p>
-        ) : !catalog.data ? (
-          <div className="flex h-40 items-center justify-center gap-2 text-[14px] text-[#9a9aa8]">
-            <Loader2 className="size-4 animate-spin" /> Loading…
-          </div>
-        ) : (
-          <div className="divide-y divide-white/[0.05]">
-            {rows.map((row) => (
-              <EntryCard
-                key={`${tab}:${row.id}:${row.updatedAt ?? ""}`}
-                row={row}
-                studio={tab === "studio"}
-                content={content.data}
-              />
-            ))}
-          </div>
-        )}
-      </section>
+      ) : !rows.length ? (
+        <div className={cn(cardClass, "px-5 py-12 text-center", t.helper)}>Nothing matches “{query}”.</div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {rows.map((row) =>
+            tab === "studio" ? (
+              <StudioCard key={row.id} studio={row as AdminStudio} content={content.data} offerings={offerings} />
+            ) : (
+              <OfferingCard key={row.id} offering={row as AdminOffering} content={content.data} />
+            ),
+          )}
+        </div>
+      )}
     </AdminPage>
   );
 }
 
-// ─── one entry ─────────────────────────────────────────────────────────────────
+function OfferingCard({ offering, content }: { offering: AdminOffering; content?: CatalogContent }) {
+  const save = useSaveEntry("offering", offering.id);
+  const href = `/admin/catalog/${encodeURIComponent(offering.id)}`;
+  const Icon = KIND_ICON[offering.mediaType];
+  const tpl = content?.templates[offering.id];
+  const summary = specSummary(modelSpec(offering.id));
 
-/** Offerings with their own content editor (opened from the card). */
-const CONTENT_PAGES: Record<string, string> = {
-  "smpl-artist-video-clip": "/admin/catalog/artist-video-clip",
-};
-
-interface CatalogContent {
-  templates: Record<string, { total: number; published: number }>;
-  studios: Record<
-    string,
-    { items: { label: string; count: number; href: string }[] }
-  >;
-}
-
-/** What this entry runs on: a studio's media, or a model's templates (with where to edit them). */
-function ContentLine({
-  row,
-  studio,
-  content,
-}: {
-  row: AdminOffering | AdminStudio;
-  studio: boolean;
-  content?: CatalogContent;
-}) {
-  if (!content) return null;
-  if (studio) {
-    const items = content.studios[row.id]?.items ?? [];
-    if (!items.length) return null;
-    return (
-      <div className="flex flex-wrap gap-2">
-        {items.map((i) => (
-          <Link
-            key={i.label}
-            href={i.href}
-            className="flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1 text-[12px] text-[#c9c9d4] hover:border-white/25 hover:text-[#f4f4f6]"
-          >
-            <span className="font-semibold text-white tabular-nums">
-              {i.count}
-            </span>{" "}
-            {i.label}
-            <ArrowUpRight className="size-3" />
-          </Link>
-        ))}
-      </div>
-    );
-  }
-  const t = content.templates[row.id];
   return (
-    <Link
-      href={`/admin/appearance/templates?model=${encodeURIComponent(row.id)}`}
-      className={cn(
-        "flex w-fit items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] hover:text-white",
-        t?.published
-          ? "border-white/10 text-white/70 hover:border-white/25"
-          : "border-amber-400/30 text-amber-200",
-      )}
-    >
-      {t ? (
-        <>
-          <span className="font-semibold text-white tabular-nums">
-            {t.published}
-          </span>{" "}
-          published template{t.published === 1 ? "" : "s"}
-          {t.total > t.published && (
-            <span className="text-[#9a9aa8]">
-              · {t.total - t.published} hidden
-            </span>
+    <div className={cn(cardClass, "group relative flex min-w-0 flex-col overflow-hidden transition-colors hover:border-white/20", !offering.enabled && "opacity-70")}>
+      <Link href={href} className="absolute inset-0 z-[1]" aria-label={`Open ${offering.name}`} />
+      <Thumb id={offering.id} name={offering.name} thumbnail={offering.thumbnail} className="aspect-[16/9] w-full">
+        <div className="absolute top-3 left-3 flex items-center gap-1.5">
+          <span className={overlayChip}>
+            <Icon className="size-3" /> <span className="capitalize">{offering.mediaType}</span>
+          </span>
+          {offering.internal && <span className={overlayChip}>Internal</span>}
+        </div>
+        <div className="absolute top-3 right-3 z-[2]">
+          <VisibilityPill overlay enabled={offering.enabled} busy={save.isPending} onToggle={() => save.mutate({ enabled: !offering.enabled })} />
+        </div>
+      </Thumb>
+      <div className="flex flex-1 flex-col gap-2.5 px-4 pt-3.5 pb-4">
+        <div className="flex min-w-0 items-baseline justify-between gap-2">
+          <p className={cn("truncate", t.cardTitle)}>{offering.name}</p>
+          <p className={cn("shrink-0 truncate", t.foot)}>{offering.provider ? `by ${offering.provider}` : KIND_LABEL[offering.kind]}</p>
+        </div>
+        <p className={cn("line-clamp-2", t.body, "text-[#9a9aa8]")}>
+          {offering.description}
+          {offering.kind === "generator" && offering.engines.length > 0 && (
+            <span className="text-[#8a8a99]"> Runs on {offering.engines.map((e) => e.name).join(" → ")}.</span>
           )}
-        </>
-      ) : (
-        "No templates yet"
-      )}
-      <ArrowUpRight className="size-3" />
-    </Link>
+        </p>
+        {summary && (
+          <div className="flex flex-wrap gap-1.5">
+            {summary.split(" · ").map((chip) => (
+              <span key={chip} className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[12px] font-medium text-[#c9c9d4]">
+                {chip}
+              </span>
+            ))}
+          </div>
+        )}
+        <div className="mt-auto flex items-center justify-between border-t border-white/[0.06] pt-2.5 text-[12px]">
+          <span className="text-[#9a9aa8]">
+            {tpl?.published ? `${tpl.published} template${tpl.published === 1 ? "" : "s"}` : content ? "No templates" : " "}
+          </span>
+          <span className="font-medium text-[#c9c9d4] group-hover:text-[#f4f4f6]">Open →</span>
+        </div>
+      </div>
+    </div>
   );
 }
 
-function EntryCard({
-  row,
-  studio,
-  content,
-}: {
-  row: AdminOffering | AdminStudio;
-  studio: boolean;
-  content?: CatalogContent;
-}) {
-  const queryClient = useQueryClient();
-  const offering = studio ? null : (row as AdminOffering);
-  const renamable = studio || !!offering?.renamable;
-  const [name, setName] = useState(row.name);
-  const [description, setDescription] = useState(row.description);
-
-  const save = useMutation({
-    mutationFn: (patch: Record<string, unknown>) =>
-      api(
-        `/${studio ? "studios" : "offerings"}/${encodeURIComponent(row.id)}`,
-        {
-          method: "PATCH",
-          body: JSON.stringify(patch),
-        },
-      ),
-    onSuccess: () => {
-      toast.success(`${name || row.defaults.name} saved`);
-      void queryClient.invalidateQueries({ queryKey: ["admin", "catalog"] });
-      // The admin's own app shows the new names too.
-      void queryClient.invalidateQueries({ queryKey: ["catalog"] });
-      void queryClient.invalidateQueries({ queryKey: ["admin", "pricing"] });
-    },
-    onError: (e) => toast.error((e as Error).message),
-  });
-
-  const patch: Record<string, unknown> = {};
-  if (renamable && name.trim() !== row.name)
-    patch.name = name.trim() === row.defaults.name ? null : name.trim();
-  if (description.trim() !== row.description)
-    patch.description =
-      description.trim() === row.defaults.description
-        ? null
-        : description.trim();
-  const dirty = Object.keys(patch).length > 0;
-  const customized =
-    row.name !== row.defaults.name ||
-    row.description !== row.defaults.description;
-  const last = row.history[row.history.length - 1];
-
-  const [editing, setEditing] = useState(false);
-  const kitInput =
-    "h-10 w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 text-[14px] text-[#f4f4f6] placeholder:text-[#9a9aa8] focus:border-white/25 focus:outline-none";
-
+function StudioCard({ studio, content, offerings }: { studio: AdminStudio; content?: CatalogContent; offerings: AdminOffering[] }) {
+  const save = useSaveEntry("studio", studio.id);
+  const items = content?.studios[studio.id]?.items ?? [];
+  const names = studio.offerings.map((id) => offerings.find((o) => o.id === id)?.name ?? id);
   return (
-    <div className={cn("px-5 py-4", !row.enabled && "opacity-70")}>
-      <div className="grid items-center gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,1.4fr)_auto]">
+    <div className={cn(cardClass, "group relative flex min-w-0 flex-col gap-3 p-4 transition-colors hover:border-white/20", !studio.enabled && "opacity-70")}>
+      <Link href={`/admin/catalog/studio/${encodeURIComponent(studio.id)}`} className="absolute inset-0 z-[1]" aria-label={`Open ${studio.name}`} />
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-[14px] font-semibold text-[#f4f4f6]">
-            {row.name}
-          </p>
-          <p className={cn("truncate", adminType.foot)}>
-            {row.id}
-            {offering?.provider && <> · by {offering.provider}</>}
-            {offering?.internal && <> · internal</>}
-            {offering?.kind === "generator" && (
-              <>
-                {" "}
-                · runs on{" "}
-                {offering.engines.map((e) => e.name).join(" → ") || "—"}
-              </>
-            )}
-            {studio && <> · {(row as AdminStudio).route}</>}
-          </p>
+          <p className={cn("truncate", t.cardTitle)}>{studio.name}</p>
+          <p className={cn("truncate", t.foot)}>{studio.route}</p>
         </div>
-        <p className="line-clamp-2 text-[13px] text-[#c9c9d4]">
-          {row.description}
-        </p>
-        <div className="min-w-0">
-          <ContentLine row={row} studio={studio} content={content} />
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled={save.isPending}
-            onClick={() => save.mutate({ enabled: !row.enabled })}
-            title={
-              row.enabled
-                ? "Shown to users: click to hide"
-                : "Hidden: click to show"
-            }
-            className={cn(
-              adminType.pill,
-              "transition-opacity hover:opacity-80",
-              row.enabled
-                ? "bg-emerald-500/15 text-emerald-300"
-                : "bg-white/[0.06] text-[#c9c9d4]",
-            )}
-          >
-            {row.enabled ? (
-              "Visible"
-            ) : (
-              <>
-                <EyeOff className="mr-1 size-3" /> Hidden
-              </>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => setEditing((v) => !v)}
-            aria-expanded={editing}
-            className="flex h-9 items-center rounded-xl border border-white/10 px-3 text-[13px] font-semibold text-[#f4f4f6] hover:bg-white/[0.06]"
-          >
-            {editing ? "Close" : "Edit"}
-          </button>
+        <div className="relative z-[2]">
+          <VisibilityPill enabled={studio.enabled} busy={save.isPending} onToggle={() => save.mutate({ enabled: !studio.enabled })} />
         </div>
       </div>
-
-      {editing && (
-        <div className="mt-4 flex flex-col gap-3 rounded-xl border border-white/[0.08] p-4">
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
-            <div>
-              <label className={cn("mb-1.5 block", adminType.label)}>
-                Name
-              </label>
-              {renamable ? (
-                <input
-                  className={kitInput}
-                  value={name}
-                  maxLength={40}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              ) : (
-                <p
-                  className="py-2 text-[14px] font-medium text-[#f4f4f6]"
-                  title="Third-party models keep their official names"
-                >
-                  {row.name}
-                </p>
-              )}
-            </div>
-            <div>
-              <label className={cn("mb-1.5 block", adminType.label)}>
-                Description
-              </label>
-              <input
-                className={kitInput}
-                value={description}
-                maxLength={200}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-            </div>
-          </div>
-          {offering?.kind === "generator" && (
-            <p className={adminType.foot}>
-              Runs on {offering.engines.map((e) => e.name).join(" → ") || "—"}
-              {offering.costFromEngine
-                ? " · costs come from it"
-                : " · own cost rate"}{" "}
-              (never shown to users)
-            </p>
-          )}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={adminType.foot}>
-              {last
-                ? `Last edited ${when(last.at)}${last.by ? ` by ${last.by}` : ""}`
-                : "Using the defaults"}
+      <p className={cn("line-clamp-2", t.body, "text-[#9a9aa8]")}>{studio.description}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {names.map((n) => (
+          <span key={n} className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[12px] font-medium text-[#c9c9d4]">
+            {n}
+          </span>
+        ))}
+      </div>
+      {items.length > 0 && (
+        <div className="mt-auto flex flex-wrap gap-x-3 gap-y-1 border-t border-white/[0.06] pt-3">
+          {items.map((i) => (
+            <span key={i.label} className={t.foot}>
+              <span className="font-semibold text-[#f4f4f6] tabular-nums">{i.count}</span> {i.label}
             </span>
-            {CONTENT_PAGES[row.id] && (
-              <Link
-                href={CONTENT_PAGES[row.id]}
-                className="flex items-center gap-1 text-[13px] font-medium text-[#c9c9d4] hover:text-[#f4f4f6]"
-              >
-                Edit content <ArrowUpRight className="size-3.5" />
-              </Link>
-            )}
-            {offering && !offering.internal && (
-              <Link
-                href={`/admin/credit-pricing?model=${encodeURIComponent(row.id)}`}
-                className="flex items-center gap-1 text-[13px] font-medium text-[#c9c9d4] hover:text-[#f4f4f6]"
-              >
-                Pricing <ArrowUpRight className="size-3.5" />
-              </Link>
-            )}
-            <div className="ml-auto flex items-center gap-2">
-              {customized && (
-                <button
-                  type="button"
-                  disabled={save.isPending}
-                  onClick={() =>
-                    save.mutate({
-                      ...(renamable ? { name: null } : {}),
-                      description: null,
-                    })
-                  }
-                  className="flex h-9 items-center gap-1 rounded-xl px-3 text-[13px] font-medium text-[#c9c9d4] hover:bg-white/[0.06] hover:text-[#f4f4f6]"
-                >
-                  <RotateCcw className="size-3.5" /> Reset to default
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={!dirty || save.isPending}
-                onClick={() => save.mutate(patch)}
-                className="flex h-9 items-center gap-1.5 rounded-xl bg-[#f4f4f6] px-3 text-[13px] font-semibold text-[#0b0b0e] hover:bg-white disabled:opacity-40"
-              >
-                {save.isPending ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : (
-                  <Check className="size-3.5" />
-                )}
-                Save
-              </button>
-            </div>
-          </div>
+          ))}
+          <ArrowUpRight className="ml-auto size-3.5 text-[#9a9aa8]" />
         </div>
       )}
     </div>

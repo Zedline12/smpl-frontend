@@ -11,7 +11,6 @@ import {
   withStyle,
 } from "@/features/styles/styles";
 import { useStylesQuery } from "@/features/styles/api";
-import { HOW_IT_WORKS_MAP } from "@/features/generation/data/how-it-works";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MediaManagerDialog } from "@/features/generation/components/prompt/MediaManagerDialog";
 import { PromptTools } from "@/features/generation/components/prompt/PromptTools";
@@ -28,7 +27,7 @@ import {
   type Model,
   isEditTool,
  normalizeModelId } from "@/features/generation/enums/models.enum";
-import { offeringDescription, offeringName, offeringThumbnail, useCatalog } from "@/features/catalog/catalog";
+import { offeringDescription, offeringHowItWorks, offeringName, offeringThumbnail, useCatalog } from "@/features/catalog/catalog";
 import { ModelsValidatorSchemaMap } from "@/features/generation/types/generation";
 import {
   useGenerateMutation,
@@ -79,7 +78,8 @@ import {
 } from "@/features/generation/types/models/seedance-2.5-ref-to-video.type";
 import { Seedance25RefPanel } from "@/components/Seedance25RefPanel";
 import { Kling40RefPanel } from "@/components/Kling40RefPanel";
-import { findKlingVideoIssue, isKlingOmni, useKlingVideoFix } from "@/features/generation/components/KlingVideoSizeDialog";
+import { checkPicked, openFixFromError, upscalingFor, useMediaFix } from "@/features/generation/media-fix-store";
+import { findMediaIssue } from "@/features/generation/media-check";
 import { MediaThumb } from "@/components/MediaThumb";
 import { Kling40FlashInputConst, Kling40InputConst } from "@/features/generation/types/models/kling-4-0.type";
 import { readVideoDuration } from "@/features/artist/utils/audio-clip";
@@ -685,8 +685,7 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
           onOpenChange={(o) => !o && setDlg(null)}
           selectedImages={images}
           onSelect={(urls) => { set("images", urls); setDlg(null); }}
-          maxSelections={4}
-        />
+          maxSelections={4} checkFor={{ model, field: "images" }} />
       </>
     );
   }
@@ -708,9 +707,9 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
           onClear={() => set("endImageUrl", "")}
         />
         <MediaManagerDialog open={dlg === "start"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImage={s.imageUrl} onSelect={(u) => { set("imageUrl", u[0]); setDlg(null); }} maxSelections={1} />
+          selectedImage={s.imageUrl} onSelect={(u) => { set("imageUrl", u[0]); setDlg(null); }} maxSelections={1} checkFor={{ model, field: "imageUrl" }} />
         <MediaManagerDialog open={dlg === "end"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImage={s.endImageUrl} onSelect={(u) => { set("endImageUrl", u[0]); setDlg(null); }} maxSelections={1} />
+          selectedImage={s.endImageUrl} onSelect={(u) => { set("endImageUrl", u[0]); setDlg(null); }} maxSelections={1} checkFor={{ model, field: "endImageUrl" }} />
       </>
     );
   }
@@ -735,7 +734,7 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
           onClear={() => set("images", [])}
         />
         <MediaManagerDialog open={dlg === "img"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImage={url} onSelect={(u) => { set("images", u.slice(0, 1)); setDlg(null); }} maxSelections={1} />
+          selectedImage={url} onSelect={(u) => { set("images", u.slice(0, 1)); setDlg(null); }} maxSelections={1} checkFor={{ model, field: "images" }} />
       </>
     );
   }
@@ -760,9 +759,9 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
           onClear={() => set("endImageUrl", "")}
         />
         <MediaManagerDialog open={dlg === "start"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImage={s.startImageUrl} onSelect={(u) => { set("startImageUrl", u[0]); setDlg(null); }} maxSelections={1} />
+          selectedImage={s.startImageUrl} onSelect={(u) => { set("startImageUrl", u[0]); setDlg(null); }} maxSelections={1} checkFor={{ model, field: "startImageUrl" }} />
         <MediaManagerDialog open={dlg === "end"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImage={s.endImageUrl} onSelect={(u) => { set("endImageUrl", u[0]); setDlg(null); }} maxSelections={1} />
+          selectedImage={s.endImageUrl} onSelect={(u) => { set("endImageUrl", u[0]); setDlg(null); }} maxSelections={1} checkFor={{ model, field: "endImageUrl" }} />
       </>
     );
   }
@@ -785,9 +784,9 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
           onClear={() => set("imageUrl", "")}
         />
         <MediaManagerDialog open={dlg === "video"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImage={s.videoUrl} onSelect={(u) => { set("videoUrl", u[0]); setDlg(null); }} maxSelections={1} mediaType="video" />
+          selectedImage={s.videoUrl} onSelect={(u) => { set("videoUrl", u[0]); setDlg(null); }} maxSelections={1} mediaType="video" checkFor={{ model, field: "videoUrl" }} />
         <MediaManagerDialog open={dlg === "img"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImage={s.imageUrl} onSelect={(u) => { set("imageUrl", u[0]); setDlg(null); }} maxSelections={1} />
+          selectedImage={s.imageUrl} onSelect={(u) => { set("imageUrl", u[0]); setDlg(null); }} maxSelections={1} checkFor={{ model, field: "imageUrl" }} />
       </>
     );
   }
@@ -812,9 +811,9 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
           onRemove={(url) => set("images", images.filter((u) => u !== url))}
         />
         <MediaManagerDialog open={dlg === "video"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImage={s.videoUrl} onSelect={(u) => { set("videoUrl", u[0]); setDlg(null); }} maxSelections={1} mediaType="video" />
+          selectedImage={s.videoUrl} onSelect={(u) => { set("videoUrl", u[0]); setDlg(null); }} maxSelections={1} mediaType="video" checkFor={{ model, field: "videoUrl" }} />
         <MediaManagerDialog open={dlg === "images"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={GENSU_MAX_IMAGES} />
+          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={GENSU_MAX_IMAGES} checkFor={{ model, field: "images" }} />
       </>
     );
   }
@@ -833,6 +832,8 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
         return;
       }
       set("videoUrl", url);
+      // Under 700 px wide (Kling, under Remix): offer an upscale or another video.
+      void checkPicked({ model, field: "videoUrl" }, [url]);
     };
     return (
       <>
@@ -877,7 +878,7 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
           onClear={() => set("image", "")}
         />
         <MediaManagerDialog open={dlg === "video"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImage={s.videoUrl} onSelect={(u) => { set("videoUrl", u[0]); setDlg(null); }} maxSelections={1} mediaType="video" />
+          selectedImage={s.videoUrl} onSelect={(u) => { set("videoUrl", u[0]); setDlg(null); }} maxSelections={1} mediaType="video" checkFor={{ model, field: "videoUrl" }} />
         <MediaManagerDialog open={dlg === "img"} onOpenChange={(o) => !o && setDlg(null)}
           selectedImage={s.image} onSelect={(u) => { set("image", u[0]); setDlg(null); }} maxSelections={1} />
       </>
@@ -897,7 +898,7 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
           onRemove={(url) => set("images", images.filter((u) => u !== url))}
         />
         <MediaManagerDialog open={dlg === "images"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={4} />
+          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={4} checkFor={{ model, field: "images" }} />
       </>
     );
   }
@@ -915,7 +916,7 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
           onRemove={(url) => set("images", images.filter((u) => u !== url))}
         />
         <MediaManagerDialog open={dlg === "images"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={4} />
+          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={4} checkFor={{ model, field: "images" }} />
       </>
     );
   }
@@ -933,7 +934,7 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
           onRemove={(url) => set("images", images.filter((u) => u !== url))}
         />
         <MediaManagerDialog open={dlg === "images"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={4} />
+          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={4} checkFor={{ model, field: "images" }} />
       </>
     );
   }
@@ -951,7 +952,7 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
           onRemove={(url) => set("images", images.filter((u) => u !== url))}
         />
         <MediaManagerDialog open={dlg === "images"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={GPT_IMAGE_2_MAX_IMAGES} />
+          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={GPT_IMAGE_2_MAX_IMAGES} checkFor={{ model, field: "images" }} />
       </>
     );
   }
@@ -1090,6 +1091,7 @@ function AdsMultiplierPanel() {
     }
     set("videoUrl", url);
     set("duration", Math.min(Math.max(Math.floor(seconds ?? 10), minReferenceSec), maxReferenceSec));
+    void checkPicked({ model: AiModelsEnum.SMPL_AD_MULTIPLIER, field: "videoUrl" }, [url]);
   };
 
   return (
@@ -1163,6 +1165,7 @@ function AdsMultiplierPanel() {
           set("images", u.slice(0, AdsMultiplierLimits.maxImages));
           setDlg(null);
         }}
+        checkFor={{ model: AiModelsEnum.SMPL_AD_MULTIPLIER, field: "images" }}
         maxSelections={AdsMultiplierLimits.maxImages}
       />
     </>
@@ -1328,6 +1331,7 @@ function OmniHumanV2Panel() {
           set("imageUrl", u[0]);
           setDlg(false);
         }}
+        checkFor={{ model: AiModelsEnum.OMNIHUMAN_V2, field: "imageUrl" }}
         maxSelections={1}
       />
     </>
@@ -1704,20 +1708,16 @@ function GenerateButton() {
 
   const [checkingVideos, setCheckingVideos] = useState(false);
 
-  /** Kling 4.0 reference videos outside 700–4553 px wide: show the fix popup instead of submitting. */
-  const klingVideosBlocked = async () => {
-    if (!isKlingOmni(model)) return false;
-    const fix = useKlingVideoFix.getState();
-    if (Object.values(fix.upscales).some((u) => u.model === model)) {
-      toast.info("Waiting for the upscale to finish", { description: "The upscaled video replaces the reference by itself." });
+  /** A file the model can't take (media-limits.ts): show the fix popup instead of submitting. */
+  const mediaBlocked = async () => {
+    if (upscalingFor(model)) {
+      toast.info("Waiting for the upscale to finish", { description: "The upscaled file replaces the original by itself." });
       return true;
     }
-    const videos = ((states[model] as { videos?: string[] } | undefined)?.videos ?? []);
-    if (!videos.length) return false;
     setCheckingVideos(true);
     try {
-      const issue = await findKlingVideoIssue(model, videos);
-      if (issue) fix.setIssue(issue);
+      const issue = await findMediaIssue(model, styled.input);
+      if (issue) useMediaFix.getState().setIssue(issue);
       return !!issue;
     } finally {
       setCheckingVideos(false);
@@ -1726,7 +1726,7 @@ function GenerateButton() {
 
   const handleGenerate = async () => {
     try {
-      if (await klingVideosBlocked()) return;
+      if (await mediaBlocked()) return;
       queryClient.invalidateQueries({ queryKey: ["current-user"] });
       await generation.mutateAsync({
         model,
@@ -1739,6 +1739,8 @@ function GenerateButton() {
         router.push("/create");
       }
     } catch (e) {
+      // The backend's file check refused it: open the fix popup for that file.
+      void openFixFromError(model, e);
       console.error(e);
     }
   };
@@ -1760,7 +1762,7 @@ function GenerateButton() {
           {generation.isPending || checkingVideos ? (
             <>
               <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              {checkingVideos ? "Checking videos…" : "Generating…"}
+              {checkingVideos ? "Checking files…" : "Generating…"}
             </>
           ) : (
             <>
@@ -1870,7 +1872,7 @@ export function CreateSidebar() {
           </div>
 
           {/* How it works tab — video models that have data (only the video page shows it) */}
-          {isVideo && HOW_IT_WORKS_MAP[model] && (
+          {isVideo && offeringHowItWorks(model) && (
             <button
               type="button"
               onClick={() =>

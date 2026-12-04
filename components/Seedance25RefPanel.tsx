@@ -7,6 +7,7 @@ import { useAiModelStore } from "@/stores/useAiGenerationControlStore";
 import { AiModelsEnum } from "@/features/generation/enums/models.enum";
 import { Seedance25Limits as Seedance25RefLimits } from "@/features/generation/types/models/seedance-2.5.type";
 import { uploadReferenceAudio } from "@/features/artist/api/reference-audio";
+import { checkFile } from "@/features/generation/media-check";
 import { MediaThumb } from "@/components/MediaThumb";
 import { MediaManagerDialog } from "@/features/generation/components/prompt/MediaManagerDialog";
 
@@ -87,6 +88,11 @@ export function Seedance25RefPanel({ model = AiModelsEnum.SEEDANCE_2_5 }: { mode
       for (const file of picked) {
         if (!file.type.startsWith("audio/")) {
           toast.error(`${file.name} isn't an audio file`);
+          continue;
+        }
+        const problem = checkFile(model, "audios", file);
+        if (problem) {
+          toast.error(problem.title, { description: `${file.name}: ${problem.message}` });
           continue;
         }
         const seconds = await audioDuration(file);
@@ -222,6 +228,7 @@ export function Seedance25RefPanel({ model = AiModelsEnum.SEEDANCE_2_5 }: { mode
           set("images", urls.slice(0, Seedance25RefLimits.maxImages));
           setDlg(null);
         }}
+        checkFor={{ model, field: "images" }}
         maxSelections={Seedance25RefLimits.maxImages}
       />
       <MediaManagerDialog
@@ -233,6 +240,7 @@ export function Seedance25RefPanel({ model = AiModelsEnum.SEEDANCE_2_5 }: { mode
           set("videos", urls.slice(0, Seedance25RefLimits.maxVideos));
           setDlg(null);
         }}
+        checkFor={{ model, field: "videos" }}
         maxSelections={Seedance25RefLimits.maxVideos}
       />
     </>

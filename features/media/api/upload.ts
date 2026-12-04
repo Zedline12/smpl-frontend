@@ -1,5 +1,7 @@
 /** Uploads straight to storage with progress, and the upload editor's crop / trim step. */
 
+import { rememberUpload } from "@/features/generation/media-check";
+
 /** Backend responses come wrapped in { data }. */
 function unwrap<T>(json: unknown): T {
   const wrapped = json as { data?: T } | null;
@@ -64,6 +66,7 @@ export async function uploadWithProgress(file: File, options: UploadOptions = {}
     xhr.send(file);
   });
   onProgress?.(1);
+  rememberUpload(sig.publicUrl, file);
   return sig.publicUrl;
 }
 

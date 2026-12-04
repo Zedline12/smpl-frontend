@@ -3,6 +3,7 @@ import { Geist, DM_Mono, Archivo_Black } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { Providers } from "@/providers/providers";
+import { MediaFixHost } from "@/features/generation/components/MediaFixDialog";
 import { GlobalLoginModal } from "@/features/auth/components/GlobalLoginModal";
 import { ApiRedirectWatcher } from "@/components/ApiRedirectWatcher";
 import { BillingResultWatcher } from "@/features/billing-result/BillingResultWatcher";
@@ -45,6 +46,8 @@ export default function RootLayout({
           <GlobalLoginModal />
           <ApiRedirectWatcher />
           <BillingResultWatcher />
+          {/* The popup for a picked file a model can't take (upscale or choose another). */}
+          <MediaFixHost />
           {/* Cookie choices (essential only today; non-essential waits for consent). */}
           <CookieNotice />
         </Providers>

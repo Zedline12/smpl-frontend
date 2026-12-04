@@ -1,5 +1,6 @@
-import { ModelThumbnailsEditor } from "@/features/admin/appearance/components/ModelThumbnailsEditor";
+import { redirect } from "next/navigation";
 
+/** Thumbnails now live on each model's Catalog page. */
 export default function ModelThumbnailsPage() {
-  return <ModelThumbnailsEditor />;
+  redirect("/admin/catalog");
 }

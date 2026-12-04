@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+/** Moved into the Catalog. */
 export default function AppearancePage() {
-  redirect("/admin/appearance/how-it-works");
+  redirect("/admin/catalog");
 }

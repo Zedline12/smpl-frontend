@@ -229,6 +229,7 @@ export function AdsComposer() {
         selectedImages={extraImages}
         onSelect={(urls) => set("images", urls.slice(0, c.maxImages))}
         maxSelections={c.maxImages}
+        checkFor={{ model: ADS_MODEL, field: "images" }}
       />
     </div>
   );

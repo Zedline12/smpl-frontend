@@ -1,10 +1,11 @@
+import { Suspense } from "react";
 import { CatalogManager } from "@/features/admin/catalog/CatalogManager";
 
-/** Catalog: what we sell by kind (Smpl generators, models, Smpl compute) and studios. */
+/** Catalog: models, Smpl generators, Smpl compute and studios, as cards. */
 export default function CatalogPage() {
   return (
-    <>
+    <Suspense>
       <CatalogManager />
-    </>
+    </Suspense>
   );
 }

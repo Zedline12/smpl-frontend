@@ -1,4 +1,5 @@
 "use client";
+import { AiModelsEnum } from "@/features/generation/enums/models.enum";
 import { useRef, useState } from "react";
 import { Shuffle, Upload, User, X } from "lucide-react";
 import { MediaManagerDialog } from "@/features/generation/components/prompt/MediaManagerDialog";
@@ -270,6 +271,7 @@ export default function InfluencerBuilder() {
         selectedImage={imageUrl}
         onSelect={(urls) => setField("imageUrl", urls[0] ?? "")}
         maxSelections={1}
+        checkFor={{ model: AiModelsEnum.SMPL_AI_INFLUENCER, field: "imageUrl" }}
       />
       <MediaManagerDialog
         open={itemsOpen}
@@ -282,6 +284,7 @@ export default function InfluencerBuilder() {
           )
         }
         maxSelections={AiInfluencerInputConst.maxItemImages}
+        checkFor={{ model: AiModelsEnum.SMPL_AI_INFLUENCER, field: "itemImageUrls" }}
       />
     </div>
   );

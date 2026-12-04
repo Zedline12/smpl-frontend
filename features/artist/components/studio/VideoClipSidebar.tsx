@@ -1,4 +1,5 @@
 "use client";
+import { AiModelsEnum } from "@/features/generation/enums/models.enum";
 import { useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { SingleMediaSlot } from "@/components/CreateSidebar";
@@ -100,6 +101,7 @@ function CharacterPicker({
         }}
         maxSelections={1}
         mediaType="image"
+        checkFor={{ model: AiModelsEnum.SMPL_ARTIST_VIDEO_CLIP, field: "images" }}
       />
     </>
   );

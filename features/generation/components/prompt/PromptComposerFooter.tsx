@@ -25,6 +25,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/providers/AuthProvider";
 import { useDefaultProject } from "@/features/projects/hooks/use-default-project";
 import { useGenerateTemplateMutation } from "@/features/media/hooks/useTemplates";
+import { findMediaIssue } from "@/features/generation/media-check";
+import { openFixFromError, useMediaFix } from "@/features/generation/media-fix-store";
 
 /**
  * "template": the admin Templates composer: settings only, no model picker, and a plain
@@ -70,6 +72,12 @@ export default function PromptComposerFooter({
       if (!state) {
         throw new Error("No state for selected model");
       }
+      // A file the model can't take: explain and offer a fix instead of submitting.
+      const issue = await findMediaIssue(model, state);
+      if (issue) {
+        useMediaFix.getState().setIssue(issue);
+        return;
+      }
       queryClient.invalidateQueries({ queryKey: ["current-user"] });
       // Admin template page: no project, no redirect.
       if (templateMode) {
@@ -95,6 +103,7 @@ export default function PromptComposerFooter({
         return;
       }
     } catch (e) {
+      void openFixFromError(model, e);
       console.error(e);
     }
   };
