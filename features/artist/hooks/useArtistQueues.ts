@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useGenerationQueuesQuery } from "@/features/generation/hooks/generation";
 import { GenerationQueue } from "@/features/generation/types/generation";
 import { MediaType } from "@/features/media/types/media";
+import { isUnseenFailure, markFailureSeen } from "@/lib/seen-failures";
 
 /**
  * The page's running jobs of one media type (songs or clips), the same rules MediaExplorer
@@ -13,6 +14,7 @@ export function useArtistQueues(type: MediaType) {
   const queryClient = useQueryClient();
   const { data: queues } = useGenerationQueuesQuery();
   const refreshed = useRef(new Set<string>());
+  // Closed in this visit, before the backend's "seen" comes back.
   const [dismissed, setDismissed] = useState<Set<string>>(() => new Set());
 
   const ofType = useMemo(() => (queues ?? []).filter((q) => q.type === type), [queues, type]);
@@ -29,8 +31,13 @@ export function useArtistQueues(type: MediaType) {
   );
 
   const failed: GenerationQueue | undefined = ofType.find(
-    (q) => q.status === "failure" && !dismissed.has(q.id),
+    (q) =>
+      isUnseenFailure(q) && !dismissed.has(q.id),
   );
+  // Seen as soon as it shows: leaving the page doesn't bring it back.
+  useEffect(() => {
+    if (failed?.id) markFailureSeen(failed.id);
+  }, [failed?.id]);
   const dismiss = (id: string) => setDismissed((prev) => new Set(prev).add(id));
 
   // Finished jobs: the media (and credits) changed.

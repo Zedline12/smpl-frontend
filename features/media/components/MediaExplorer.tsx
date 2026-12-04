@@ -1,4 +1,5 @@
 "use client";
+import { isUnseenFailure, markFailureSeen } from "@/lib/seen-failures";
 import { failureCodeLabel, failureMessage, failureTitle, type FailureMeta } from "@/lib/failure";
 import { useGenerationQueuesQuery } from "@/features/generation/hooks/generation";
 import { AiModelsEnum,  normalizeModelId } from "@/features/generation/enums/models.enum";
@@ -94,9 +95,8 @@ export default function MediaExplorer({
     setFiltersModel(defaultModel);
     setFilters(createMediaFilters(defaultModel));
   }
-  const [dismissedFailedQueues, setDismissedFailedQueues] = useState<
-    Set<string>
-  >(new Set());
+  // Closed in this visit, before the backend's "seen" comes back.
+  const [dismissedFailedQueues, setDismissedFailedQueues] = useState<Set<string>>(() => new Set());
   // Tracks jobs where we've already shown the toast
   // Tracks jobs where we've already invalidated the media query (CDN URL ready)
   const [mediaInvalidatedQueues, setMediaInvalidatedQueues] = useState<Set<string>>(new Set());
@@ -187,9 +187,15 @@ export default function MediaExplorer({
 
   const failedQueue = useMemo(() => {
     return queues?.find(
-      (q: any) => q.status === "failure" && !dismissedFailedQueues.has(q.id),
+      (q: any) =>
+        isUnseenFailure(q) && !dismissedFailedQueues.has(q.id),
     );
   }, [queues, dismissedFailedQueues]);
+
+  // Seen as soon as it shows: leaving the page doesn't bring it back.
+  useEffect(() => {
+    if (failedQueue?.id) markFailureSeen(failedQueue.id);
+  }, [failedQueue?.id]);
 
   useEffect(() => {
     queues?.forEach((queue) => {
