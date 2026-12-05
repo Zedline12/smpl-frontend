@@ -8,6 +8,7 @@ import {
   Geography,
   Marker,
 } from "react-simple-maps";
+import { isoNumeric } from "./iso-numeric";
 
 const GEO_URL =
   "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
@@ -65,9 +66,18 @@ export default function LocationHeatMap({
       .finally(() => setLoading(false));
   }, [isSubscribed, isSingleUser]);
 
-  const countByCode = Object.fromEntries(
-    locations.map((l) => [l.countryCode, { count: l.count, country: l.country }]),
-  );
+  // The map names countries by ISO numeric id ("840"); users carry alpha-2 ("US").
+  const countByCode: Record<string, { count: number; country: string }> = {};
+  for (const l of locations) {
+    const id = isoNumeric(l.countryCode);
+    if (!id) continue;
+    const prev = countByCode[id];
+    countByCode[id] = {
+      count: (prev?.count ?? 0) + l.count,
+      country: l.country || prev?.country || l.countryCode,
+    };
+  }
+  const singleId = isoNumeric(singleCountryCode);
   const max = Math.max(...locations.map((l) => l.count), 1);
 
   const locationAvailable = !isSingleUser || !!singleCountryCode;
@@ -115,12 +125,12 @@ export default function LocationHeatMap({
                   <Geographies geography={GEO_URL}>
                     {({ geographies }) =>
                       geographies.map((geo) => {
-                        const code = (geo.properties?.iso_a2 ?? "") as string;
+                        const code = String(geo.id ?? "");
                         const entry = countByCode[code];
                         let fill: string;
                         if (isSingleUser) {
                           fill =
-                            code === singleCountryCode
+                            singleId && code === singleId
                               ? "#7c3aed"
                               : "#1e1e2e";
                         } else {

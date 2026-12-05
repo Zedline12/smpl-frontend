@@ -88,6 +88,8 @@ function applyToCaches(
 }
 
 const MAX_BACKOFF_MS = 30_000;
+/** Matches the backend's snapshot lookback (10 minutes). */
+const SNAPSHOT_NOTIFY_MS = 10 * 60 * 1000;
 
 /**
  * One live connection per signed-in tab: job changes come in as they happen,
@@ -118,7 +120,6 @@ export function LiveEventsProvider() {
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     let backoff = 1000;
     let stopped = false;
-    let firstSnapshot = true;
 
     const handle = (items: LiveItem[], fromSnapshot: boolean) => {
       const previous = store().upsert(items);
@@ -130,15 +131,16 @@ export function LiveEventsProvider() {
         // New job started in this session: offer system notifications once.
         if (!fromSnapshot && item.status === "pending" && !before)
           maybeAskForPermission();
-        // Notify on the change to done. On the very first snapshot, only for things
-        // that finished in the last few minutes (claims stop repeats across tabs/reloads).
+        // Notify on the change to done. From a snapshot (page load or reconnect), only
+        // for things that finished in the last few minutes; the claims (this browser
+        // and the backend) make sure each one shows once.
         if (finishedNow) {
           const recent =
             !fromSnapshot ||
-            !firstSnapshot ||
             Date.now() - Date.parse(item.finishedAt ?? item.updatedAt) <
-              5 * 60 * 1000;
-          if (recent) notifyFinished(item, (href) => navigate.current(href));
+              SNAPSHOT_NOTIFY_MS;
+          if (recent)
+            void notifyFinished(item, (href) => navigate.current(href));
         }
       }
     };
@@ -157,7 +159,6 @@ export function LiveEventsProvider() {
           ) as { items: LiveItem[]; serverTime: number };
           if (serverTime) store().setClockOffset(serverTime - Date.now());
           handle(items ?? [], true);
-          firstSnapshot = false;
         } catch {
           // ignore a malformed snapshot
         }

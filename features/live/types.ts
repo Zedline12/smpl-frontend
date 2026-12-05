@@ -27,6 +27,8 @@ export interface LiveItem {
   failedCode?: string | null;
   failedTitle?: string | null;
   refunded?: boolean;
+  /** Snapshot only: the user was already shown its "ready / failed" toast (any device). */
+  notified?: boolean;
   /** The kind's own object (job, clipping project, brand, analysis). */
   data?: unknown;
 }

@@ -1,4 +1,6 @@
+import { createElement } from "react";
 import { toast } from "sonner";
+import { FinishedToast } from "./FinishedToast";
 import {
   installAudioUnlock,
   playNotificationSound,
@@ -23,6 +25,26 @@ function claim(item: LiveItem): boolean {
     if (localStorage.getItem(key)) return false;
     localStorage.setItem(key, String(Date.now()));
     return true;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Asks the backend whether this is the first time the user is told about it, on any
+ * device. If it can't answer (offline, older backend), say yes: better twice than never.
+ */
+async function claimEverywhere(item: LiveItem): Promise<boolean> {
+  try {
+    const res = await fetch("/api/live/notified", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: item.kind, id: item.id, status: item.status }),
+    });
+    if (!res.ok) return true;
+    const json = await res.json().catch(() => null);
+    const first = (json?.data ?? json)?.first;
+    return first !== false;
   } catch {
     return true;
   }
@@ -54,14 +76,17 @@ function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-/** Toast + sound, and a system notification when the tab is in the background. */
-export function notifyFinished(
+/** Toast + sound, and a system notification when the tab is in the background. Once per item. */
+export async function notifyFinished(
   item: LiveItem,
   navigate: (href: string) => void,
 ) {
   // Clipping is tracked by its project, not its internal job row.
   if (item.kind === "job" && item.domain === "clipping-studio") return;
+  // Already shown on some device (the backend remembers), or in this browser.
+  if (item.notified) return;
   if (!claim(item)) return;
+  if (!(await claimEverywhere(item))) return;
 
   const prefs = readPrefs();
   const what = liveItemLabel(item);
@@ -76,19 +101,24 @@ export function notifyFinished(
       : `${capitalize(what)} failed`;
   const body = ok
     ? (item.title ?? undefined)
-    : [
-        item.failedMessage,
-        item.refunded && !/refund/i.test(item.failedMessage ?? "")
-          ? "Credits refunded."
-          : null,
-        item.failedCode ? `(${item.failedCode})` : null,
-      ]
-        .filter(Boolean)
-        .join(" ") || undefined;
+    : item.failedMessage || undefined;
 
-  const action = { label: "View", onClick: () => navigate(href) };
-  if (ok) toast.success(title, { description: body, action, duration: 8000 });
-  else toast.error(title, { description: body, action, duration: 12000 });
+  const duration = ok ? 8000 : 12000;
+  toast.custom(
+    (id) =>
+      createElement(FinishedToast, {
+        item,
+        title,
+        body,
+        durationMs: duration,
+        onView: () => {
+          toast.dismiss(id);
+          navigate(href);
+        },
+        onClose: () => toast.dismiss(id),
+      }),
+    { duration },
+  );
 
   if (prefs.sound) playNotificationSound(ok ? "important" : "ordinary");
 

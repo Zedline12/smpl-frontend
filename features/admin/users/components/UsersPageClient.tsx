@@ -272,7 +272,9 @@ export default function UsersPageClient() {
 
       {mapOpen && (
         <LocationHeatMap
-          isSubscribed={subscriptionFilter !== "unpaid"}
+          isSubscribed={
+            search ? undefined : subscriptionFilter === "paid" ? true : subscriptionFilter === "unpaid" ? false : undefined
+          }
           onClose={() => setMapOpen(false)}
         />
       )}

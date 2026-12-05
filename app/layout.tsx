@@ -51,7 +51,27 @@ export default function RootLayout({
           {/* Cookie choices (essential only today; non-essential waits for consent). */}
           <CookieNotice />
         </Providers>
-        <Toaster />
+        {/* Dark cards like the jobs menu and the bell (the ready/failed toast is its own card). */}
+        <Toaster
+          theme="dark"
+          position="bottom-right"
+          style={
+            {
+              "--normal-bg": "#141518",
+              "--normal-border": "rgba(255,255,255,0.1)",
+              "--normal-text": "#ffffff",
+              "--border-radius": "16px",
+            } as React.CSSProperties
+          }
+          toastOptions={{
+            classNames: {
+              toast: "!shadow-[0_12px_40px_rgba(0,0,0,0.55)] !text-[13px]",
+              description: "!text-white/55 !text-[12px]",
+              actionButton: "!bg-primary !text-white !rounded-full !font-semibold",
+              cancelButton: "!bg-white/[0.06] !text-white/80 !rounded-full",
+            },
+          }}
+        />
       </body>
     </html>
   );
