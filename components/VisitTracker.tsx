@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { track } from "@vercel/analytics";
 import { useAuth } from "@/providers/AuthProvider";
 import { nextVisit } from "@/lib/analytics/visit-labels";
+import { SIGNED_IN_AS_COOKIE } from "@/lib/auth-tokens";
 
 type VaWindow = Window & {
   va?: (...params: unknown[]) => void;
@@ -38,7 +39,12 @@ export function VisitTracker() {
   const user = useAuth()?.user ?? null;
   const pathname = usePathname();
   const signedIn = Boolean(user);
-  const skip = !pathname || pathname.startsWith("/admin");
+  // An admin using the site as someone (Sign in as user) isn't that person visiting.
+  const skip =
+    !pathname ||
+    pathname.startsWith("/admin") ||
+    (typeof document !== "undefined" &&
+      document.cookie.includes(`${SIGNED_IN_AS_COOKIE}=`));
 
   useEffect(() => {
     if (skip) return;

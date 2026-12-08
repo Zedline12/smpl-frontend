@@ -4,6 +4,15 @@
 export const TOKEN_COOKIE = "token";
 export const REFRESH_COOKIE = "refresh_token";
 
+/**
+ * Admin › Users › Sign in as user: the admin's own session is kept here (httpOnly) while
+ * they use the site as the user, and put back by "Back to admin".
+ */
+export const ADMIN_TOKEN_COOKIE = "admin_token";
+export const ADMIN_REFRESH_COOKIE = "admin_refresh_token";
+/** Readable by the page (no secrets): "<userId>|<email>" of who the admin is signed in as. */
+export const SIGNED_IN_AS_COOKIE = "smpl_signed_in_as";
+
 /** Matches the backend's refresh-token lifetime (AUTH_REFRESH_TOKEN_EXPIRES_IN=7d). */
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
 

@@ -9,6 +9,7 @@ import { ApiRedirectWatcher } from "@/components/ApiRedirectWatcher";
 import { BillingResultWatcher } from "@/features/billing-result/BillingResultWatcher";
 import { CookieNotice } from "@/features/legal/CookieNotice";
 import { VercelAnalytics } from "@/components/VercelAnalytics";
+import { SignedInAsBar } from "@/components/SignedInAsBar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -74,6 +75,7 @@ export default function RootLayout({
           }}
         />
         <VercelAnalytics />
+        <SignedInAsBar />
       </body>
     </html>
   );

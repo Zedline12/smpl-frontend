@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import dynamic from "next/dynamic";
-import { Shield, MapPin, Ban, RotateCcw, XCircle } from "lucide-react";
+import { Shield, MapPin, Ban, RotateCcw, XCircle, LogIn } from "lucide-react";
 
 const LocationHeatMap = dynamic(() => import("./LocationHeatMap"), { ssr: false });
 
@@ -48,7 +48,7 @@ export default function UserActionsBar({
   const [suspended, setSuspended] = useState(isSuspended);
   const [loading, setLoading] = useState<string | null>(null);
   const [showMap, setShowMap] = useState(false);
-  const [confirmDialog, setConfirmDialog] = useState<null | "refund" | "cancel" | "suspend" | "unsuspend">(null);
+  const [confirmDialog, setConfirmDialog] = useState<null | "refund" | "cancel" | "suspend" | "unsuspend" | "signin">(null);
 
   const flags = [
     isVpn && "VPN",
@@ -121,6 +121,22 @@ export default function UserActionsBar({
     }
   }
 
+  /** Swaps this browser's session for the user's (same tokens as a normal sign-in). */
+  async function doSignInAs() {
+    setLoading("signin");
+    setConfirmDialog(null);
+    try {
+      const res = await fetch(`/api/admin/users/${userId}/sign-in-as`, { method: "POST" });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(json?.error || "Couldn't sign in as this user");
+      // A full load, so every part of the app picks up the new session.
+      window.location.assign("/");
+    } catch (error) {
+      toast.error((error as Error).message);
+      setLoading(null);
+    }
+  }
+
   return (
     <>
       {/* Security section */}
@@ -184,6 +200,14 @@ export default function UserActionsBar({
       {/* Action buttons */}
       <section className="flex flex-wrap gap-3">
         <button
+          onClick={() => setConfirmDialog("signin")}
+          disabled={!!loading}
+          className="flex items-center gap-1.5 rounded-lg border border-violet-500/40 bg-violet-500/15 px-4 py-2 text-sm font-medium text-violet-200 transition-colors hover:bg-violet-500/25 disabled:opacity-50"
+        >
+          <LogIn className="h-3.5 w-3.5" />
+          {loading === "signin" ? "Signing in…" : "Sign in as user"}
+        </button>
+        <button
           onClick={() => setConfirmDialog(suspended ? "unsuspend" : "suspend")}
           disabled={!!loading}
           className={`flex items-center gap-1.5 rounded-lg border px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 ${
@@ -229,6 +253,7 @@ export default function UserActionsBar({
               {confirmDialog === "unsuspend" && "Unsuspend this account?"}
               {confirmDialog === "refund" && "Refund latest payment?"}
               {confirmDialog === "cancel" && "Cancel subscription?"}
+              {confirmDialog === "signin" && "Sign in as this user?"}
             </h3>
             <p className="text-sm text-muted-foreground">
               {confirmDialog === "suspend" && "The user will be blocked from logging in immediately."}
@@ -237,6 +262,8 @@ export default function UserActionsBar({
                 `This will issue a full refund for the most recent payment${subscriptionPlanName ? ` (${subscriptionPlanName}${formatPrice(subscriptionPlanPriceAmount)})` : ""}.`}
               {confirmDialog === "cancel" &&
                 "The subscription stops renewing. The user keeps the plan until the end of the period they paid for, then has no plan (plan credits cleared, pack credits kept)."}
+              {confirmDialog === "signin" &&
+                "You'll use smpl as this user, with their credits and plan: anything you do is real. It's logged on their activity as an admin sign-in. A bar at the bottom takes you back to admin."}
             </p>
             <div className="flex justify-end gap-2">
               <button
@@ -251,6 +278,7 @@ export default function UserActionsBar({
                   else if (confirmDialog === "unsuspend") doSuspend(false);
                   else if (confirmDialog === "refund") doRefund();
                   else if (confirmDialog === "cancel") doCancelSubscription();
+                  else if (confirmDialog === "signin") doSignInAs();
                 }}
                 className={`rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors ${
                   confirmDialog === "suspend"

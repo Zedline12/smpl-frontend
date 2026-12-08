@@ -34,6 +34,7 @@ interface Page {
 const ACTIONS: Record<string, { label: string; tone: string }> = {
   signup: { label: "Signed up", tone: "text-emerald-300" },
   login: { label: "Signed in", tone: "text-sky-300" },
+  admin_login: { label: "Signed in by an admin", tone: "text-violet-300" },
   login_blocked: { label: "Sign-in blocked (suspended)", tone: "text-red-300" },
   logout: { label: "Signed out", tone: "text-white/60" },
   session_refresh: { label: "Session active", tone: "text-white/45" },
@@ -67,6 +68,7 @@ function detail(r: ActivityRow): string | null {
   if (r.action === "checkout_started") return [m.planName, m.credits ? `${m.credits} credits` : null].filter(Boolean).join(" · ") || r.method;
   if (r.action === "credit_pack_bought") return [m.packName, m.credits ? `${m.credits} credits` : null].filter(Boolean).join(" · ") || null;
   if (r.action === "support_ticket_opened") return (refs.ticketCode as string) ?? null;
+  if (r.action === "admin_login") return refs.adminEmail ? `By ${refs.adminEmail}` : null;
   if (r.action === "plan_changed" && m.promotionCode) return `Code ${m.promotionCode}`;
   return null;
 }
