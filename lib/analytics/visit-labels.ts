@@ -21,7 +21,7 @@ export function audienceOf(user: MinimalUser | null | undefined, now = Date.now(
 
 export const utcDay = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
 
-export const STORAGE = { day: "smpl_visit_day", seen: "smpl_seen" } as const;
+export const STORAGE = { day: "smpl_visit_d", seen: "smpl_seen" } as const;
 
 /**
  * What to send today, or null when this browser already sent its visit today.

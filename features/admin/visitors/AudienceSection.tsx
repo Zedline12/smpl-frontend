@@ -74,8 +74,8 @@ function SplitPanel({
               <li key={p.label} className="flex items-center gap-2.5 text-[13px]">
                 <span className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />
                 <span className="min-w-0 flex-1 truncate text-[#c9c9d4]">{p.label}</span>
-                <span className="font-semibold text-[#f4f4f6] tabular-nums">{int(p.value)}</span>
-                <span className="w-12 text-right text-[#9a9aa8] tabular-nums">{pct(p.value, total)}%</span>
+                <span className="w-14 text-right text-[14px] font-bold text-white tabular-nums">{pct(p.value, total)}%</span>
+                <span className="w-14 text-right text-[11px] text-[#8a8a99] tabular-nums">{int(p.value)}</span>
               </li>
             ))}
           </ul>

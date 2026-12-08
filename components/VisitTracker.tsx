@@ -6,6 +6,26 @@ import { track } from "@vercel/analytics";
 import { useAuth } from "@/providers/AuthProvider";
 import { nextVisit } from "@/lib/analytics/visit-labels";
 
+type VaWindow = Window & {
+  va?: (...params: unknown[]) => void;
+  vaq?: unknown[][];
+};
+
+/**
+ * `track()` only calls `window.va` if it already exists, and <Analytics/> (last in the root
+ * layout) creates it in its own effect, which runs after ours. Without this the event was
+ * dropped silently while the day was already marked as sent. Same queue the package makes:
+ * the Vercel script sends what's queued once it loads.
+ */
+function ensureAnalyticsQueue() {
+  const w = window as VaWindow;
+  if (w.va) return;
+  w.va = (...params: unknown[]) => {
+    if (!w.vaq) w.vaq = [];
+    w.vaq.push(params);
+  };
+}
+
 /**
  * Who visits, for Admin › Visitors:
  * - once per browser per day, a Vercel "visit" event labelled first-time / returning and
@@ -23,6 +43,7 @@ export function VisitTracker() {
   useEffect(() => {
     if (skip) return;
     try {
+      ensureAnalyticsQueue();
       const visit = nextVisit(window.localStorage, user);
       if (visit) track("visit", visit);
     } catch {

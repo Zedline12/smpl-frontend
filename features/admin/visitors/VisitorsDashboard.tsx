@@ -13,13 +13,12 @@ import { Legend, TooltipBox } from "@/features/admin/components/data-viz/parts";
 import { compactInt, int } from "@/features/admin/components/data-viz/format";
 import {
   VISITOR_RANGES,
-  type BreakdownKey,
-  type BreakdownRow,
   type VisitorRange,
   type VisitorsReport,
   type VisitorsResult,
 } from "./types";
 import { AudienceSection } from "./AudienceSection";
+import { CountriesPanel, DonutPanel, PagesPanel } from "./BreakdownCharts";
 
 /** The two series, as in the approved design: visitors purple (filled), page views sky (dashed). */
 const VISITORS = "#8b6cff";
@@ -32,29 +31,6 @@ const RANGE_TEXT: Record<VisitorRange, { chart: string; prev: string }> = {
   "90d": { chart: "Last 90 days, by day", prev: "vs previous 90 days" },
   "12m": { chart: "Last 12 months, by week", prev: "vs previous 12 months" },
 };
-
-const PANELS: { key: BreakdownKey; title: string; tint: string }[] = [
-  { key: "pages", title: "Top pages", tint: "rgba(139,108,255,0.18)" },
-  { key: "referrers", title: "Referrers", tint: "rgba(125,211,252,0.14)" },
-  { key: "countries", title: "Countries", tint: "rgba(139,108,255,0.18)" },
-  { key: "devices", title: "Devices", tint: "rgba(125,211,252,0.14)" },
-  { key: "browsers", title: "Browsers", tint: "rgba(139,108,255,0.18)" },
-  { key: "os", title: "Operating systems", tint: "rgba(125,211,252,0.14)" },
-];
-
-const regionNames = (() => {
-  try {
-    return new Intl.DisplayNames(["en"], { type: "region" });
-  } catch {
-    return null;
-  }
-})();
-
-function rowLabel(panel: BreakdownKey, key: string) {
-  if (panel === "countries" && /^[A-Z]{2}$/i.test(key)) return regionNames?.of(key.toUpperCase()) ?? key;
-  if (panel === "devices") return key.charAt(0).toUpperCase() + key.slice(1);
-  return key;
-}
 
 function xLabel(iso: string, granularity: VisitorsReport["granularity"]) {
   const d = new Date(iso);
@@ -191,40 +167,6 @@ function PanelError({ message }: { message: string }) {
   );
 }
 
-function BreakdownPanel({ panel, rows, total, error }: { panel: (typeof PANELS)[number]; rows?: BreakdownRow[]; total: number; error?: string }) {
-  const top = rows?.[0]?.visitors || 1;
-  return (
-    <Panel title={panel.title} action={<span className={t.label}>Visitors</span>}>
-      {error ? (
-        <PanelError message={error} />
-      ) : !rows?.length ? (
-        <p className={t.helper}>No visits in this range yet.</p>
-      ) : (
-        <ul className="flex flex-col gap-1.5">
-          {rows.map((r) => (
-            <li key={r.key} className="relative flex min-h-8 items-center overflow-hidden rounded-lg">
-              <span
-                aria-hidden="true"
-                className="absolute inset-y-0 left-0 rounded-lg"
-                style={{ width: `${(r.visitors / top) * 100}%`, background: panel.tint }}
-              />
-              <span className="relative flex min-w-0 flex-1 items-center gap-2 px-2.5 text-[13px]">
-                <span className="min-w-0 flex-1 truncate text-[#f4f4f6]" title={r.key}>
-                  {rowLabel(panel.key, r.key)}
-                </span>
-                <span className="font-semibold text-[#f4f4f6] tabular-nums">{compactInt(r.visitors)}</span>
-                <span className="w-[38px] text-right text-[#9a9aa8] tabular-nums">
-                  {total ? `${Math.round((r.visitors / total) * 100)}%` : "–"}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
-  );
-}
-
 function StateCard({ icon: Icon, tone, eyebrow, title, children }: { icon: typeof Unplug; tone: string; eyebrow: string; title: string; children: React.ReactNode }) {
   return (
     <section className={cn(cardClass, "flex max-w-2xl flex-col items-start gap-3 p-8")}>
@@ -296,6 +238,7 @@ export function VisitorsDashboard({ range, result, updated }: { range: VisitorRa
     );
 
   const prev = RANGE_TEXT[r.range].prev;
+  const retry = <RetryButton className="py-1.5 text-[13px]">Retry</RetryButton>;
   const perVisitor = totals.visitors ? totals.pageviews / totals.visitors : 0;
   const prevPerVisitor = r.previous?.visitors ? r.previous.pageviews / r.previous.visitors : null;
   const today = r.today?.visitors ?? 0;
@@ -322,10 +265,17 @@ export function VisitorsDashboard({ range, result, updated }: { range: VisitorRa
 
       <AudienceSection report={r} />
 
-      <section aria-label="Breakdowns" className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
-        {PANELS.map((p) => (
-          <BreakdownPanel key={p.key} panel={p} rows={r.breakdowns[p.key]} total={totals.visitors} error={r.errors[p.key]} />
-        ))}
+      <section aria-label="Breakdowns" className="flex flex-col gap-3">
+        <CountriesPanel rows={r.breakdowns.countries} total={totals.visitors} error={r.errors.countries} retry={retry} />
+        <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+          <PagesPanel rows={r.breakdowns.pages} total={totals.visitors} error={r.errors.pages} retry={retry} />
+          <DonutPanel panel="referrers" title="Referrers" subtitle="Where visitors came from" rows={r.breakdowns.referrers} total={totals.visitors} error={r.errors.referrers} retry={retry} />
+        </div>
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+          <DonutPanel panel="devices" title="Devices" subtitle="Phone, computer or tablet" rows={r.breakdowns.devices} total={totals.visitors} error={r.errors.devices} retry={retry} />
+          <DonutPanel panel="browsers" title="Browsers" subtitle="Which browser they used" rows={r.breakdowns.browsers} total={totals.visitors} error={r.errors.browsers} retry={retry} />
+          <DonutPanel panel="os" title="Operating systems" subtitle="iPhone, Android, Windows, Mac…" rows={r.breakdowns.os} total={totals.visitors} error={r.errors.os} retry={retry} />
+        </div>
       </section>
 
       <p className={t.foot}>
