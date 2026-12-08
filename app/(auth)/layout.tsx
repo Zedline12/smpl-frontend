@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { X } from "lucide-react";
 import { AuthShowcase } from "./_components/AuthShowcase";
+import { VisitTracker } from "@/components/VisitTracker";
 
 export default function AuthLayout({
   children,
@@ -9,6 +10,8 @@ export default function AuthLayout({
 }) {
   return (
     <div className="flex h-dvh overflow-hidden bg-[#141416]">
+      {/* No AuthProvider here: visits on sign-in / sign-up pages count as guests. */}
+      <VisitTracker />
       {/* Videos: desktop only. */}
       <div className="hidden min-w-0 flex-1 p-3 md:block">
         <AuthShowcase />

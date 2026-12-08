@@ -6,6 +6,7 @@ import { FailedStatCard } from "@/features/admin/users/components/FailedStatCard
 import { CreditsCard } from "@/features/admin/users/components/CreditsCard";
 import { CreditLedgerCard } from "@/features/admin/users/components/CreditLedgerCard";
 import { UserActivityCard } from "@/features/admin/users/components/UserActivityCard";
+import { UserVisitsCard } from "@/features/admin/users/components/UserVisitsCard";
 import { GenerationEconomicsCard } from "@/features/admin/users/components/GenerationEconomicsCard";
 import UserActionsBar from "@/features/admin/users/components/UserActionsBar";
 import {
@@ -419,6 +420,8 @@ export default async function UserDetailPage({
       </section>
 
       <CreditLedgerCard userId={user.id} />
+
+      <UserVisitsCard userId={user.id} />
 
       <UserActivityCard userId={user.id} />
 

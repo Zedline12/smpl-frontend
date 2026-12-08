@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import AuthProvider from "@/providers/AuthProvider";
+import { VisitTracker } from "@/components/VisitTracker";
 import { Navbar } from "@/components/navbar";
 import { fetchWithToken } from "@/lib/fetcher";
 import Footer from "@/components/footer";
@@ -22,6 +23,7 @@ export default async function StandaloneLayout({
 
   return (
     <AuthProvider user={user}>
+      <VisitTracker />
       <div className="bg-background h-screen grid grid-rows-[auto_1fr] grid-cols-1">
         <header className="col-span-full z-[60]">
           <Navbar />

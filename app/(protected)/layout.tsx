@@ -4,6 +4,7 @@ import { BroadcastModal } from "@/features/broadcasts/components/BroadcastModal"
 import { ReacceptModal } from "@/features/legal/ReacceptModal";
 import { fetchWithToken } from "@/lib/fetcher";
 import AuthProvider from "@/providers/AuthProvider";
+import { VisitTracker } from "@/components/VisitTracker";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -29,6 +30,7 @@ export default async function ProtectedLayout({
   }
   return (
     <AuthProvider user={user}>
+      <VisitTracker />
       {children}
       <AiAssistantWidget />
       <BroadcastModal />

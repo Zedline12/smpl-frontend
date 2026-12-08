@@ -27,6 +27,8 @@ export interface VisitorsReport {
   yesterday: Totals | null;
   series: { t: string; visitors: number; pageviews: number }[];
   breakdowns: Partial<Record<BreakdownKey, BreakdownRow[]>>;
+  /** Who the visitors are (the site's daily "visit" event); null before any came. Older backends omit it. */
+  audience?: AudienceReport | null;
   errors: Record<string, string>;
   generatedAt: string;
 }
@@ -36,3 +38,17 @@ export type VisitorsResult =
   | { kind: "ok"; report: VisitorsReport }
   | { kind: "not-connected"; message: string }
   | { kind: "error"; message: string };
+
+export type AudienceStatus = "guest" | "free" | "subscriber";
+
+/** From the daily "visit" event: one per browser per day, labelled by the site. */
+export interface AudienceReport {
+  total: number;
+  visitor: { new: number; returning: number };
+  status: Record<AudienceStatus, number>;
+  /** Signed-in visits only: account under 30 days old, or older. */
+  accountAge: { new: number; old: number };
+  series: ({ t: string } & Record<AudienceStatus, number>)[];
+  /** Exact, from smpl's own records: distinct signed-in people active in the range. */
+  signedIn: { people: number; subscribers: number } | null;
+}

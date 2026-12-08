@@ -19,6 +19,7 @@ import {
   type VisitorsReport,
   type VisitorsResult,
 } from "./types";
+import { AudienceSection } from "./AudienceSection";
 
 /** The two series, as in the approved design: visitors purple (filled), page views sky (dashed). */
 const VISITORS = "#8b6cff";
@@ -319,6 +320,8 @@ export function VisitorsDashboard({ range, result, updated }: { range: VisitorRa
 
       <TrafficChart report={r} />
 
+      <AudienceSection report={r} />
+
       <section aria-label="Breakdowns" className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
         {PANELS.map((p) => (
           <BreakdownPanel key={p.key} panel={p} rows={r.breakdowns[p.key]} total={totals.visitors} error={r.errors[p.key]} />
@@ -327,7 +330,8 @@ export function VisitorsDashboard({ range, result, updated }: { range: VisitorRa
 
       <p className={t.foot}>
         Visitors are counted once per day per device, without cookies. Admin pages are not tracked. Bounce rate isn&apos;t
-        available from Vercel&apos;s API. Times are UTC.
+        available from Vercel&apos;s API. Times are UTC. Who visits: each browser is labelled once a day on its first page
+        (a guest who signs up later that day stays a guest); &ldquo;first visit&rdquo; means this browser hasn&apos;t been here before.
       </p>
     </AdminPage>
   );
