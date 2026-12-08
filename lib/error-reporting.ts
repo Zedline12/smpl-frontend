@@ -27,6 +27,19 @@ const IGNORED = [
 /** Stack frames that belong to the browser's own UI, not to our code. */
 const IGNORED_STACKS = [/^(played|buffered|syncControl|handleEvent|endTimeForBufferedRangeContainingCurrentTime)@/m];
 
+/**
+ * Whether every frame of the stack is code the browser injected into the page, not ours.
+ * Our code always runs from script files (/_next/static/chunks/….js). Chrome on iOS
+ * runs its own autofill/translate scripts inside the page and WebKit names their
+ * frames after the page URL itself (e.g. "Ck@https://smplsocial.io/:235:70"), which
+ * reported "Maximum call stack size exceeded" from Chrome's code as ours.
+ */
+export function isInjectedStack(stack: string): boolean {
+  const urls = [...stack.matchAll(/(https?:\/\/[^\s()]+?):\d+(?::\d+)?/g)].map((m) => m[1]);
+  if (!urls.length) return false;
+  return !urls.some((u) => /\/_next\/|\.m?js(?:[?#]|$)/.test(u));
+}
+
 /** Local development reports only when asked to (they used to land in production). */
 function isLocal(): boolean {
   if (process.env.NEXT_PUBLIC_REPORT_LOCAL_ERRORS === "1") return false;
@@ -125,6 +138,7 @@ export function shouldIgnore(message: string, stack?: string, name?: string): bo
     // Browser extensions throw into the page too.
     if (/chrome-extension:|moz-extension:|safari-extension:|safari-web-extension:/.test(stack)) return true;
     if (IGNORED_STACKS.some((rx) => rx.test(stack))) return true;
+    if (isInjectedStack(stack)) return true;
   }
   return false;
 }
