@@ -16,6 +16,7 @@ import {
   LineChart,
   Megaphone,
   Package,
+  Sparkles,
   // Rocket, // for the hidden Updates link below
   RotateCcw,
   Scale,
@@ -92,6 +93,7 @@ export const SETTINGS_SECTIONS: AdminNavSection[] = [
       { icon: Zap, label: "Pricing", href: "/admin/credit-pricing" },
       { icon: CreditCard, label: "Subscription Plans", href: "/admin/subscription-plans" },
       { icon: Package, label: "Credit Packs", href: "/admin/credit-packs" },
+      { icon: Sparkles, label: "Upgrades", href: "/admin/upgrades" },
     ],
   },
   {
