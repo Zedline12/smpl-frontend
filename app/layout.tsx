@@ -8,6 +8,7 @@ import { GlobalLoginModal } from "@/features/auth/components/GlobalLoginModal";
 import { ApiRedirectWatcher } from "@/components/ApiRedirectWatcher";
 import { BillingResultWatcher } from "@/features/billing-result/BillingResultWatcher";
 import { CookieNotice } from "@/features/legal/CookieNotice";
+import { Analytics } from "@vercel/analytics/next";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -72,6 +73,7 @@ export default function RootLayout({
             },
           }}
         />
+        <Analytics />
       </body>
     </html>
   );
