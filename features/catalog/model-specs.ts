@@ -229,7 +229,7 @@ export const MODEL_SPECS: Record<string, ModelSpec> = {
     },
   },
   "gemini-flash-image": {
-    inputs: [img("images", "Reference images", 4)],
+    inputs: [img("images", "Reference images", 14)],
     outputs: {
       media: "image",
       resolutions: GEMINI_FLASH_IMAGE_RESOLUTIONS,

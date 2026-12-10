@@ -13,7 +13,7 @@ export const AiInfluencerInputConst = {
     "birds",
   ] as const,
   humanTiers: ["normal", "freak", "total"] as const,
-  /** Nano Banana Pro output size; also sets the price. */
+  /** Nano Banana 3 output size; also sets the price. */
   resolution: ["1K", "2K", "4K"] as const,
   maxItemImages: 3,
   maxSelectionCategories: 18,

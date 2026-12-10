@@ -59,6 +59,7 @@ import { KlingV3ProMotionControlInputConst } from "@/features/generation/types/m
 import {
   GEMINI_FLASH_IMAGE_ASPECT_RATIOS,
   GEMINI_FLASH_IMAGE_RESOLUTIONS,
+  GEMINI_FLASH_IMAGE_MAX_IMAGES,
 } from "@/features/generation/types/models/gemini-flash-image.type";
 import { KlingO3ImageOptionsConst } from "@/features/generation/types/models/kling-o3-image.type";
 import { SeedreamV45OptionsConst } from "@/features/generation/types/models/seedream-v4-5.type";
@@ -893,12 +894,12 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
         <MultiImageSlots
           label="Reference Images (optional)"
           images={images}
-          maxImages={4}
+          maxImages={GEMINI_FLASH_IMAGE_MAX_IMAGES}
           onOpenPicker={() => setDlg("images")}
           onRemove={(url) => set("images", images.filter((u) => u !== url))}
         />
         <MediaManagerDialog open={dlg === "images"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={4} checkFor={{ model, field: "images" }} />
+          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={GEMINI_FLASH_IMAGE_MAX_IMAGES} checkFor={{ model, field: "images" }} />
       </>
     );
   }
@@ -911,12 +912,12 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
         <MultiImageSlots
           label="Reference Images (optional)"
           images={images}
-          maxImages={4}
+          maxImages={GEMINI_FLASH_IMAGE_MAX_IMAGES}
           onOpenPicker={() => setDlg("images")}
           onRemove={(url) => set("images", images.filter((u) => u !== url))}
         />
         <MediaManagerDialog open={dlg === "images"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={4} checkFor={{ model, field: "images" }} />
+          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={GEMINI_FLASH_IMAGE_MAX_IMAGES} checkFor={{ model, field: "images" }} />
       </>
     );
   }
@@ -929,12 +930,12 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
         <MultiImageSlots
           label="Reference Images (optional)"
           images={images}
-          maxImages={4}
+          maxImages={GEMINI_FLASH_IMAGE_MAX_IMAGES}
           onOpenPicker={() => setDlg("images")}
           onRemove={(url) => set("images", images.filter((u) => u !== url))}
         />
         <MediaManagerDialog open={dlg === "images"} onOpenChange={(o) => !o && setDlg(null)}
-          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={4} checkFor={{ model, field: "images" }} />
+          selectedImages={images} onSelect={(u) => { set("images", u); setDlg(null); }} maxSelections={GEMINI_FLASH_IMAGE_MAX_IMAGES} checkFor={{ model, field: "images" }} />
       </>
     );
   }

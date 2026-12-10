@@ -184,7 +184,7 @@ export const MEDIA_LIMITS: Record<string, ModelMediaLimits> = {
     fields: { images: { kind: "image", maxMB: 30, aspect: [1 / 16, 16] } },
   },
   "gemini-flash-image": {
-    name: "Nano Banana",
+    name: "Nano Banana 3",
     fields: { images: GEMINI_IMAGE },
   },
   "smpl-ai-influencer": {

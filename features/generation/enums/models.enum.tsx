@@ -84,7 +84,7 @@ export interface Model {
 export const IMAGE_MODELS: Model[] = [
   {
     id: AiModelsEnum.GEMINI_FLASH_IMAGE,
-    name: "Nano Banana Pro",
+    name: "Nano Banana 3",
     description:
       "Studio quality control, legible text, incredible consistency.",
     svg: (

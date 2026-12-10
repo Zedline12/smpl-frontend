@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Ads Studio runs on Nano Banana Pro, so ratios and sizes follow that model. */
+/** Ads Studio runs on Nano Banana 3, so ratios and sizes follow that model. */
 export const AdsStudioInputConst = {
   aspectRatio: [
     "1:1",

@@ -10,6 +10,7 @@ import PromptComposerFooter from "../PromptComposerFooter";
 import { ResolutionSelector } from "../selectors/ResolutionSelector";
 import {
   GEMINI_FLASH_IMAGE_RESOLUTIONS,
+  GEMINI_FLASH_IMAGE_MAX_IMAGES,
   GEMINI_FLASH_IMAGE_ASPECT_RATIOS,
   GeminiFlashImageInput,
 } from "@/features/generation/types/models/gemini-flash-image.type";
@@ -59,7 +60,7 @@ export default function GeminiFlashImageComposer({
               </button>
             </div>
           ))}
-          {images.length < 4 && (
+          {images.length < GEMINI_FLASH_IMAGE_MAX_IMAGES && (
             <button
               onClick={() => setIsMediaManagerOpen(true)}
               className="w-20 h-20 rounded-xl border-2 border-dashed border-white/10 hover:border-primary/50 hover:bg-white/5 flex items-center justify-center transition-all group"
@@ -85,6 +86,7 @@ export default function GeminiFlashImageComposer({
         onOpenChange={setIsMediaManagerOpen}
         selectedImages={images}
         onSelect={(images) => setField("images", images)}
+        maxSelections={GEMINI_FLASH_IMAGE_MAX_IMAGES}
       />
 
       <PromptComposerFooter isFocused={isFocused} editMode={editMode}>

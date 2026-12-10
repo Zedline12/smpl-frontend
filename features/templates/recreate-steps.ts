@@ -62,7 +62,8 @@ export const MODEL_SLOTS: Partial<Record<AiModelsEnum, Slots>> = {
   [AiModelsEnum.SEEDANCE_2_0]: { imageUrl: 1 },
   [AiModelsEnum.VEO_3]: { images: 3 },
   [AiModelsEnum.GROK_IMAGINE_VIDEO_1_5]: { images: 1 },
-  [AiModelsEnum.GEMINI_FLASH_IMAGE]: IMAGE_MODEL,
+  // Nano Banana 3 takes up to 14 reference images.
+  [AiModelsEnum.GEMINI_FLASH_IMAGE]: { images: 14 },
   [AiModelsEnum.KLING_O3_IMAGE]: IMAGE_MODEL,
   [AiModelsEnum.GPT_IMAGE_2]: IMAGE_MODEL,
   [AiModelsEnum.SEEDREAM_V4_5]: IMAGE_MODEL,
@@ -101,7 +102,7 @@ function aboutImage(prompt: string, n: number): string {
 
 /** The highest "@Image N" the prompt mentions. */
 function imagesInPrompt(prompt: string): number {
-  return Math.max(0, ...[...prompt.matchAll(/@\s?Image\s?(\d+)/gi)].map((m) => Number(m[1])).filter((n) => n > 0 && n <= 10));
+  return Math.max(0, ...[...prompt.matchAll(/@\s?Image\s?(\d+)/gi)].map((m) => Number(m[1])).filter((n) => n > 0 && n <= 14));
 }
 
 const ORDER: RecreateStepKind[] = ["song", "character", "product", "image", "video"];

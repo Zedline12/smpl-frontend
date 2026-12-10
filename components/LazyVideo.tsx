@@ -1,16 +1,7 @@
 "use client";
-import { AspectRatio } from "@/features/media/types/media";
+import { AspectRatio, cssAspectRatio } from "@/features/media/types/media";
 import { useState } from "react";
 import { useInViewPlay } from "@/hooks/useInViewPlay";
-
-const aspectMap: Record<AspectRatio, string> = {
-  "16:9": "aspect-video",
-  "4:3": "aspect-[4/3]",
-  "1:1": "aspect-square",
-  "3:4": "aspect-[3/4]",
-  "9:16": "aspect-[9/16]",
-  "5:4": "aspect-[5/4]",
-};
 
 /**
  * A grid video. Autoplaying previews only load and play while on screen (pausing when
@@ -45,7 +36,7 @@ export default function LazyVideo({
   const { ref, seen } = useInViewPlay<HTMLVideoElement>(autoplay);
 
   return (
-    <div style={{ height }} className={`relative w-full ${aspectMap[aspectRatio]} overflow-hidden rounded-xl bg-white/[0.04]`}>
+    <div style={{ height, aspectRatio: cssAspectRatio(aspectRatio) }} className="relative w-full overflow-hidden rounded-xl bg-white/[0.04]">
       {!loaded && !poster && <div className="absolute inset-0 animate-pulse bg-white/[0.06]" />}
       <video
         ref={ref}

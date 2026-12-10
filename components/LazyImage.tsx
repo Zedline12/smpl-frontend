@@ -1,15 +1,6 @@
 "use client";
-import { AspectRatio } from "@/features/media/types/media";
+import { AspectRatio, cssAspectRatio } from "@/features/media/types/media";
 import { useState } from "react";
-
-const aspectMap: Record<AspectRatio, string> = {
-  "16:9": "aspect-video",
-  "4:3": "aspect-[4/3]",
-  "1:1": "aspect-square",
-  "3:4": "aspect-[3/4]",
-  "9:16": "aspect-[9/16]",
-  "5:4": "aspect-[5/4]",
-};
 
 /**
  * A grid image: loads only near the viewport, decodes off the main thread, and fades
@@ -34,7 +25,7 @@ export default function LazyImage({
   if (current !== src && current !== fallback) setCurrent(src);
 
   return (
-    <div style={{ height }} className={`relative w-full ${aspectMap[aspectRatio]} overflow-hidden rounded-xl bg-white/[0.04]`}>
+    <div style={{ height, aspectRatio: cssAspectRatio(aspectRatio) }} className="relative w-full overflow-hidden rounded-xl bg-white/[0.04]">
       {!loaded && <div className="absolute inset-0 animate-pulse bg-white/[0.06]" />}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

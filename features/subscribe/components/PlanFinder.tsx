@@ -37,7 +37,7 @@ const CONTENT: Record<ContentId, ContentType> = {
   gensu: { id: "gensu", noun: "Gensu videos (10s)", kind: "video", icon: Wand2, max: 100, step: 5, initial: 20, model: "smpl-gensu", input: { duration: 10, resolution: "720p" }, fallback: 30 },
   kling: { id: "kling", noun: "Kling 3.0 videos (5s)", kind: "video", icon: Film, max: 100, step: 5, initial: 20, model: "kling-v3-image-to-video", input: { duration: 5, generateAudio: true }, fallback: 14 },
   seedance: { id: "seedance", noun: "Seedance 2.5 videos (10s)", kind: "video", icon: Clapperboard, max: 100, step: 5, initial: 25, model: "seedance-2.5", input: { duration: 10, resolution: "720p" }, fallback: 20 },
-  image: { id: "image", noun: "Nano Banana Pro images", kind: "image", icon: ImageIcon, max: 300, step: 10, initial: 60, model: "gemini-flash-image", input: { resolution: "1K", prompt: "" }, fallback: 2 },
+  image: { id: "image", noun: "Nano Banana 3 images", kind: "image", icon: ImageIcon, max: 300, step: 10, initial: 60, model: "gemini-flash-image", input: { resolution: "1K", prompt: "" }, fallback: 2 },
 };
 
 /** Live credit cost per item, falling back to built-in numbers (e.g. logged out). */
