@@ -23,6 +23,7 @@ import { IAdsStudioInput } from "@/features/generation/types/models/ads-studio.t
 import { IMusicV25Input } from "@/features/generation/types/models/elevenlabs-music-v2-5.type";
 import { createMusicInput } from "@/features/artist/utils/composition-plan";
 import { ISeedance25RefToVideoInput } from "@/features/generation/types/models/seedance-2.5-ref-to-video.type";
+import { IHappyWanInput } from "@/features/generation/types/models/happy-wan.type";
 import { IKling40Input } from "@/features/generation/types/models/kling-4-0.type";
 import { IAdsMultiplierInput } from "@/features/generation/types/models/ads-multiplier.type";
 import { IVoiceChangerInput } from "@/features/generation/types/models/voice-changer.type";
@@ -57,6 +58,7 @@ export type ModelStateMap = {
   [AiModelsEnum.SMPL_ADS_STUDIO]: IAdsStudioInput;
   [AiModelsEnum.ELEVENLABS_MUSIC_V2_5]: IMusicV25Input;
   [AiModelsEnum.FAL_SEEDANCE_2_5]: ISeedance25RefToVideoInput;
+  [AiModelsEnum.FAL_HAPPY_WAN]: IHappyWanInput;
   [AiModelsEnum.SMPL_AD_MULTIPLIER]: IAdsMultiplierInput;
   [AiModelsEnum.KLING_4_0]: IKling40Input;
   [AiModelsEnum.KLING_4_0_FLASH]: IKling40Input;
@@ -245,6 +247,16 @@ export const ModelDefaults: { [M in AiModelsEnum]: ModelStateMap[M] } = {
     resolution: "720p",
     duration: 10,
     aspectRatio: "auto",
+    generateAudio: true,
+  },
+  [AiModelsEnum.FAL_HAPPY_WAN]: {
+    prompt: "",
+    images: [],
+    videos: [],
+    audios: [],
+    aspectRatio: "adaptive",
+    resolution: "720p",
+    duration: 5,
     generateAudio: true,
   },
   [AiModelsEnum.KLING_4_0]: {

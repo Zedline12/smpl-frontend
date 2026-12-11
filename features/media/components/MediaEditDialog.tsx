@@ -113,6 +113,9 @@ export function MediaEditDialog({ media, open, onClose }: MediaEditDialogProps) 
             {model === AiModelsEnum.ELEVEN_LABS_V3_TTS && <ElevenLabsV3Composer isFocused={true} editMode={true} />}
             {model === AiModelsEnum.SEEDREAM_V4_5 && <SeedreamV45Composer isFocused={true} editMode={true} />}
             {model === AiModelsEnum.SEEDANCE_2_0 && <Seedance20Composer isFocused={true} editMode={true} />}
+            {model === AiModelsEnum.FAL_HAPPY_WAN && (
+              <Seedance25RefComposer isFocused={true} editMode={true} model={model} />
+            )}
             {(model === AiModelsEnum.SEEDANCE_2_5 || model === AiModelsEnum.FAL_SEEDANCE_2_5) && (
               <Seedance25RefComposer isFocused={true} editMode={true} model={model} />
             )}

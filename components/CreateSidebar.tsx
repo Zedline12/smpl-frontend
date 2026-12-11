@@ -78,6 +78,7 @@ import {
   Seedance25RefLimits,
 } from "@/features/generation/types/models/seedance-2.5-ref-to-video.type";
 import { Seedance25RefPanel } from "@/components/Seedance25RefPanel";
+import { HappyWanInputConst } from "@/features/generation/types/models/happy-wan.type";
 import { Kling40RefPanel } from "@/components/Kling40RefPanel";
 import { checkPicked, openFixFromError, upscalingFor, useMediaFix } from "@/features/generation/media-fix-store";
 import { findMediaIssue } from "@/features/generation/media-check";
@@ -120,6 +121,7 @@ const CREATE_VIDEO_MODEL_IDS = new Set([
   AiModelsEnum.SEEDANCE_2_5,
   AiModelsEnum.GROK_IMAGINE_VIDEO_1_5,
   AiModelsEnum.OMNIHUMAN_V2,
+  AiModelsEnum.FAL_HAPPY_WAN,
   AiModelsEnum.SMPL_AD_MULTIPLIER,
 ]);
 
@@ -367,6 +369,16 @@ function ModelSettingsPanel({ model }: { model: AiModelsEnum }) {
         <SelectRow label="Resolution" options={Seedance25InputConst.resolution} value={s.resolution} onChange={(v) => set("resolution", v)} />
         <SelectRow label="Aspect Ratio" options={Seedance25InputConst.aspectRatio} value={s.aspectRatio} onChange={(v) => set("aspectRatio", v)} />
         <SettingsDuration options={Seedance25InputConst.duration} value={s.duration} onChange={(v) => set("duration", v)} />
+        <SelectRow label="Audio" options={[true, false]} value={s.generateAudio} onChange={(v) => set("generateAudio", v)} />
+      </>
+    );
+
+  if (model === AiModelsEnum.FAL_HAPPY_WAN)
+    return (
+      <>
+        <SelectRow label="Resolution" options={HappyWanInputConst.resolution} value={s.resolution} onChange={(v) => set("resolution", v)} />
+        <SelectRow label="Aspect Ratio" options={HappyWanInputConst.aspectRatio} labels={{ adaptive: "Auto" }} value={s.aspectRatio} onChange={(v) => set("aspectRatio", v)} />
+        <SettingsDuration options={HappyWanInputConst.duration} value={s.duration} onChange={(v) => set("duration", v)} />
         <SelectRow label="Audio" options={[true, false]} value={s.generateAudio} onChange={(v) => set("generateAudio", v)} />
       </>
     );
@@ -718,6 +730,7 @@ function ModelMediaPanel({ model }: { model: AiModelsEnum }) {
   // ── SEEDANCE 2.5 (references: images, videos, audio) ──────────────────────
   if (model === AiModelsEnum.SEEDANCE_2_5) return <Seedance25RefPanel model={model} />;
   if (model === AiModelsEnum.FAL_SEEDANCE_2_5) return <Seedance25RefPanel model={model} />;
+  if (model === AiModelsEnum.FAL_HAPPY_WAN) return <Seedance25RefPanel model={model} />;
 
   // ── KLING 4.0 / 4.0 FLASH (reference images and videos) ───────────────────
   if (model === AiModelsEnum.KLING_4_0 || model === AiModelsEnum.KLING_4_0_FLASH) return <Kling40RefPanel model={model} />;

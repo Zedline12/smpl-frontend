@@ -68,6 +68,7 @@ export const useAiModelStore = create<AiModelStore>((set, get) => ({
       ModelDefaults[AiModelsEnum.ELEVENLABS_MUSIC_V2_5],
     [AiModelsEnum.FAL_SEEDANCE_2_5]:
       ModelDefaults[AiModelsEnum.FAL_SEEDANCE_2_5],
+    [AiModelsEnum.FAL_HAPPY_WAN]: ModelDefaults[AiModelsEnum.FAL_HAPPY_WAN],
     [AiModelsEnum.SMPL_AD_MULTIPLIER]:
       ModelDefaults[AiModelsEnum.SMPL_AD_MULTIPLIER],
     [AiModelsEnum.SMPL_VOICE_CHANGER]:

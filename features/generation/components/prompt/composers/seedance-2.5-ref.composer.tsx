@@ -12,17 +12,14 @@ import ResolutionSelector from "@/features/generation/components/selectors/Resol
 import { AiModelsEnum } from "@/features/generation/enums/models.enum";
 import type { AllModelsAspectRatio } from "@/features/generation/types/generation";
 import { Seedance25RefInputConst } from "@/features/generation/types/models/seedance-2.5-ref-to-video.type";
-import {
-  Seedance25InputConst,
-  Seedance25Limits as Seedance25RefLimits,
-} from "@/features/generation/types/models/seedance-2.5.type";
-import { refTag } from "@/components/Seedance25RefPanel";
+import { Seedance25InputConst } from "@/features/generation/types/models/seedance-2.5.type";
+import { HappyWanInputConst } from "@/features/generation/types/models/happy-wan.type";
+import { refLimits, refTag, type RefModel } from "@/components/Seedance25RefPanel";
 import { uploadReferenceAudio } from "@/features/artist/api/reference-audio";
 import { MediaManagerDialog } from "../MediaManagerDialog";
 import PromptComposerFooter from "../PromptComposerFooter";
 
-type RefModel = AiModelsEnum.SEEDANCE_2_5 | AiModelsEnum.FAL_SEEDANCE_2_5;
-/** What both Seedance versions keep in the store. */
+/** What the reference models keep in the store. */
 type RefState = {
   prompt?: string;
   images?: string[];
@@ -36,11 +33,6 @@ type RefState = {
 type RefKind = "images" | "videos" | "audios";
 
 const TAG: Record<RefKind, string> = { images: "Image", videos: "Video", audios: "Audio" };
-const MAX: Record<RefKind, number> = {
-  images: Seedance25RefLimits.maxImages,
-  videos: Seedance25RefLimits.maxVideos,
-  audios: Seedance25RefLimits.maxAudios,
-};
 
 // The shared selectors type their options as the union of every model's values.
 type Ratio = AllModelsAspectRatio;
@@ -143,8 +135,8 @@ function AddTile({
 }
 
 /**
- * Seedance 2.5 from references: up to 9 images, 3 videos and 3 audio clips, mentioned
- * in the prompt by tag ([Image 1] on llmapi, @Image1 on fal).
+ * Video from references (Seedance 2.5 on llmapi or fal, Happy Wan): images, videos and
+ * audio clips, mentioned in the prompt by tag ([Image 1] on llmapi, @Image1 on fal).
  */
 export default function Seedance25RefComposer({
   isFocused,
@@ -156,7 +148,18 @@ export default function Seedance25RefComposer({
   model?: RefModel;
 }) {
   // llmapi has fixed sizes (no "auto"/21:9); fal accepts more ratios.
-  const consts = model === AiModelsEnum.SEEDANCE_2_5 ? Seedance25InputConst : Seedance25RefInputConst;
+  const isHappyWan = model === AiModelsEnum.FAL_HAPPY_WAN;
+  const consts = isHappyWan
+    ? HappyWanInputConst
+    : model === AiModelsEnum.SEEDANCE_2_5
+      ? Seedance25InputConst
+      : Seedance25RefInputConst;
+  const limits = refLimits(model);
+  const MAX: Record<RefKind, number> = {
+    images: limits.maxImages,
+    videos: limits.maxVideos,
+    audios: limits.maxAudios,
+  };
   const [picker, setPicker] = useState<"images" | "videos" | null>(null);
   const [uploadingAudio, setUploadingAudio] = useState(false);
   const audioInput = useRef<HTMLInputElement>(null);
@@ -166,7 +169,9 @@ export default function Seedance25RefComposer({
   const state = (states[model] ?? {}) as RefState;
   const setField = (key: keyof RefState, value: unknown) => setModelField(model, key, value);
 
-  const { prompt, duration = 5, aspectRatio = "16:9", resolution = "720p", generateAudio = true } = state;
+  const { prompt, aspectRatio = "16:9", resolution = "720p", generateAudio = true } = state;
+  const duration = state.duration ?? 5;
+  const ratioLabel = aspectRatio === "auto" || aspectRatio === "adaptive" ? "Auto ratio" : aspectRatio;
   const refs: Record<RefKind, string[]> = {
     images: state.images ?? [],
     videos: state.videos ?? [],
@@ -211,10 +216,10 @@ export default function Seedance25RefComposer({
         const seconds = await audioDuration(file);
         if (
           Number.isFinite(seconds) &&
-          (seconds < Seedance25RefLimits.minReferenceSec || seconds > Seedance25RefLimits.maxReferenceSec + 0.2)
+          (seconds < limits.minReferenceSec || seconds > limits.maxReferenceSec + 0.2)
         ) {
           toast.error(
-            `${file.name} is ${seconds.toFixed(1)}s. Reference audio must be ${Seedance25RefLimits.minReferenceSec}–${Seedance25RefLimits.maxReferenceSec}s.`,
+            `${file.name} is ${seconds.toFixed(1)}s. Reference audio must be ${limits.minReferenceSec}–${limits.maxReferenceSec}s.`,
           );
           continue;
         }
@@ -258,10 +263,12 @@ export default function Seedance25RefComposer({
 
         <p className="text-xs text-white/45">
           {total === 0
-            ? "Optional: add references (image, video or audio) and mention them in your prompt."
+            ? model === AiModelsEnum.SEEDANCE_2_5
+              ? "Optional: add references (image, video or audio) and mention them in your prompt."
+              : "Add at least one reference (image, video or audio) and mention it in your prompt."
             : `Click a tag to mention it in your prompt, e.g. “${refTag(model, "Image", 1)} dances to ${refTag(model, "Audio", 1)}”.`}{" "}
-          Up to {MAX.images} images, {MAX.videos} videos and {MAX.audios} audio clips ({Seedance25RefLimits.minReferenceSec}–
-          {Seedance25RefLimits.maxReferenceSec}s each).
+          Up to {MAX.images} images, {MAX.videos} videos and {MAX.audios} audio clips ({limits.minReferenceSec}–
+          {limits.maxReferenceSec}s each).
         </p>
 
         <div className="relative flex min-w-0 flex-1 self-stretch">
@@ -269,7 +276,7 @@ export default function Seedance25RefComposer({
             ref={promptRef}
             value={prompt || ""}
             onChange={(e) => setField("prompt", e.target.value)}
-            maxLength={Seedance25RefLimits.maxPromptLength}
+            maxLength={limits.maxPromptLength}
             placeholder={`Describe the video, mentioning references like ${refTag(model, "Image", 1)} or ${refTag(model, "Video", 1)}...`}
             className="placeholder:text-foreground/70 text-foreground min-h-[100px] resize-none border-none bg-transparent pt-2 text-lg outline-none focus:ring-0 w-full pb-12"
           />
@@ -306,7 +313,7 @@ export default function Seedance25RefComposer({
         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:flex-row sm:gap-0">
           <Menu
             direction="up"
-            trigger={<div className={pill}>{aspectRatio === "auto" ? "Auto ratio" : aspectRatio}</div>}
+            trigger={<div className={pill}>{ratioLabel}</div>}
             align="left"
             menuClassName="max-sm:!left-1 max-sm:!-translate-x-1/2"
           >

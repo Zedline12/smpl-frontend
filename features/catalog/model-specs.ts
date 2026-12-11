@@ -3,6 +3,7 @@ import { Kling40FlashInputConst, Kling40InputConst, KlingOmniLimits } from "@/fe
 import { VEO3_ASPECT_RATIOS, VEO3_DURATION_SECONDS, VEO3_RESOLUTIONS } from "@/features/generation/types/models/veo-3.type";
 import { Seedance25InputConst, Seedance25Limits } from "@/features/generation/types/models/seedance-2.5.type";
 import { Seedance25RefInputConst, Seedance25RefLimits } from "@/features/generation/types/models/seedance-2.5-ref-to-video.type";
+import { HappyWanInputConst, HappyWanLimits } from "@/features/generation/types/models/happy-wan.type";
 import { Seedance20InputConst } from "@/features/generation/types/models/seedance-2.0.type";
 import { GrokImagineVideo15InputConst } from "@/features/generation/types/models/grok-imagine-video-1.5.type";
 import { KlingV3ImageToVideoInputConst } from "@/features/generation/types/models/kling-v3-image-to-video.type";
@@ -165,6 +166,22 @@ export const MODEL_SPECS: Record<string, ModelSpec> = {
       audio: "Generated sound (optional)",
       maxPromptLength: Seedance25RefLimits.maxPromptLength,
       extras: ["At least one reference"],
+    },
+  },
+  "fal-happy-wan": {
+    inputs: [
+      img("images", "Reference images", HappyWanLimits.maxImages),
+      vid("videos", "Reference videos", HappyWanLimits.maxVideos),
+      aud("audios", "Reference audio", HappyWanLimits.maxAudios),
+    ],
+    outputs: {
+      media: "video",
+      resolutions: HappyWanInputConst.resolution,
+      aspectRatios: HappyWanInputConst.aspectRatio,
+      durations: HappyWanInputConst.duration,
+      audio: "Generated sound (optional)",
+      maxPromptLength: HappyWanLimits.maxPromptLength,
+      extras: ["At least one reference", "Reference video seconds are billed"],
     },
   },
   "seedance-2-0": {

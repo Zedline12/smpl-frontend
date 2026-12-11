@@ -99,6 +99,7 @@ import {
   ISeedance25RefToVideoInput,
   seedance25RefValidationSchema,
 } from "./models/seedance-2.5-ref-to-video.type";
+import { IHappyWanInput, happyWanValidationSchema } from "./models/happy-wan.type";
 import {
   IKling40Input,
   kling40FlashValidationSchema,
@@ -113,7 +114,8 @@ export type AllModelsAspectRatio =
   | Veo3AspectRatio
   | GeminiFlashImageAspectRatio
   | GptImage2AspectRatio
-  | GrokImagineVideo15AspectRatio;
+  | GrokImagineVideo15AspectRatio
+  | IHappyWanInput["aspectRatio"];
 export type AllModelsResolution =
   | KlingO3ImageOptions["resolution"]
   | Veo3Resolution
@@ -141,6 +143,7 @@ export type AllModelsInput =
   | IAdsStudioInput
   | IMusicV25Input
   | ISeedance25RefToVideoInput
+  | IHappyWanInput
   | IAdsMultiplierInput
   | IVoiceChangerInput
   | IImageReframeInput
@@ -174,6 +177,7 @@ export const ModelsValidatorSchemaMap = {
   [AiModelsEnum.SMPL_ADS_STUDIO]: adsStudioValidationSchema,
   [AiModelsEnum.ELEVENLABS_MUSIC_V2_5]: musicV25ValidationSchema,
   [AiModelsEnum.FAL_SEEDANCE_2_5]: seedance25RefValidationSchema,
+  [AiModelsEnum.FAL_HAPPY_WAN]: happyWanValidationSchema,
   [AiModelsEnum.SMPL_AD_MULTIPLIER]: adsMultiplierValidationSchema,
   [AiModelsEnum.SMPL_VOICE_CHANGER]: voiceChangerValidationSchema,
   [AiModelsEnum.SMPL_IMAGE_REFRAME]: imageReframeValidationSchema,

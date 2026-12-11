@@ -26,6 +26,8 @@ export enum AiModelsEnum {
   ELEVENLABS_MUSIC_V2_5 = "elevenlabs-music-v2.5",
   /** The fal version (Artist). Was "seedance-2.5-ref-to-video". */
   FAL_SEEDANCE_2_5 = "fal-seedance-2.5",
+  /** fal: Alibaba's reference-to-video (images, videos and audio). */
+  FAL_HAPPY_WAN = "fal-happy-wan",
   SMPL_AD_MULTIPLIER = "smpl-ad-multiplier",
   SMPL_VOICE_CHANGER = "smpl-voice-changer",
   // ffmpeg edit tools (Edit Image / Edit Video), run on our backend.
@@ -349,6 +351,18 @@ export const VIDEO_MODELS: Model[] = [
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none">
         <path stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
           d="M15 10l4.553-2.277A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14M3 8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Z" />
+      </svg>
+    ),
+  },
+  {
+    id: AiModelsEnum.FAL_HAPPY_WAN,
+    name: "Happy Wan",
+    description: "Video from your prompt and many references: images, videos and audio, up to 1080p.",
+    svg: (
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="1em" height="1em" fill="none">
+        <path stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+          d="M15 10l4.553-2.277A1 1 0 0 1 21 8.618v6.764a1 1 0 0 1-1.447.894L15 14M3 8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Z" />
+        <path stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" d="M7.5 13.5c.8.8 1.6 1.2 2.5 1.2s1.7-.4 2.5-1.2M8 10h.01M12 10h.01" />
       </svg>
     ),
   },

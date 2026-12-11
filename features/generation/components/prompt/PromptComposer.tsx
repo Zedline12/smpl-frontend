@@ -40,6 +40,7 @@ const HAS_COMPOSER: ReadonlySet<AiModelsEnum> = new Set([
   AiModelsEnum.SEEDREAM_V4_5,
   AiModelsEnum.SEEDANCE_2_0,
   AiModelsEnum.SEEDANCE_2_5,
+  AiModelsEnum.FAL_HAPPY_WAN,
   AiModelsEnum.FAL_SEEDANCE_2_5,
   AiModelsEnum.GPT_IMAGE_2,
   AiModelsEnum.GROK_IMAGINE_VIDEO_1_5,
@@ -162,6 +163,9 @@ export default function PromptComposer({
           )}
           {model === AiModelsEnum.SEEDANCE_2_0 && (
             <Seedance20Composer isFocused={isFocused} />
+          )}
+          {model === AiModelsEnum.FAL_HAPPY_WAN && (
+            <Seedance25RefComposer isFocused={isFocused} model={model} />
           )}
           {(model === AiModelsEnum.SEEDANCE_2_5 ||
             model === AiModelsEnum.FAL_SEEDANCE_2_5) && (

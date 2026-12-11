@@ -48,6 +48,7 @@ export const MODEL_SLOTS: Partial<Record<AiModelsEnum, Slots>> = {
   [AiModelsEnum.KLING_4_0_FLASH]: { images: 10, videos: 3 },
   [AiModelsEnum.SEEDANCE_2_5]: { images: 9, videos: 3, audios: 3 },
   [AiModelsEnum.FAL_SEEDANCE_2_5]: { images: 9, videos: 3, audios: 3 },
+  [AiModelsEnum.FAL_HAPPY_WAN]: { images: 50, videos: 10, audios: 10 },
   [AiModelsEnum.SMPL_GENSU]: { videoUrl: 1, images: 3 },
   [AiModelsEnum.SMPL_REMIX]: { videoUrl: 1 },
   [AiModelsEnum.SMPL_RIPPER]: { videoUrl: 1 },

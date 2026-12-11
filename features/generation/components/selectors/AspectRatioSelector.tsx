@@ -27,7 +27,7 @@ export default function AspectRatioSelector({
                 : "text-muted-foreground hover:bg-background-lightest hover:text-foreground"
             }`}
           >
-            {option}
+            {option === "adaptive" ? "Auto" : option}
           </button>
         ))}
       </div>

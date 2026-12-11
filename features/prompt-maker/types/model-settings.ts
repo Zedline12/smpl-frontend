@@ -18,6 +18,7 @@ import { Seedance25InputConst } from "@/features/generation/types/models/seedanc
 import { GrokImagineVideo15InputConst } from "@/features/generation/types/models/grok-imagine-video-1.5.type";
 import { GensuInputConst } from "@/features/generation/types/models/gensu.type";
 import { Kling40FlashInputConst, Kling40InputConst } from "@/features/generation/types/models/kling-4-0.type";
+import { HappyWanInputConst } from "@/features/generation/types/models/happy-wan.type";
 import { ModelDefaults } from "@/stores/aiGenerationStore.type";
 import { PromptMakerSettings } from "./prompt-maker";
 
@@ -76,6 +77,12 @@ export const MODEL_SETTINGS: Partial<Record<AiModelsEnum, ModelSettingsSpec>> = 
     aspectRatio: Seedance25InputConst.aspectRatio,
     resolution: Seedance25InputConst.resolution,
     duration: { key: "duration", options: Seedance25InputConst.duration },
+    generateAudio: true,
+  },
+  [AiModelsEnum.FAL_HAPPY_WAN]: {
+    aspectRatio: HappyWanInputConst.aspectRatio,
+    resolution: HappyWanInputConst.resolution,
+    duration: { key: "duration", options: HappyWanInputConst.duration },
     generateAudio: true,
   },
   [AiModelsEnum.GROK_IMAGINE_VIDEO_1_5]: {

@@ -32,6 +32,8 @@ export interface ModelMediaLimits {
   name: string;
   /** Rules by input field; a field holding a list is checked file by file. */
   fields: Record<string, MediaRule>;
+  /** Longest combined length, in seconds, of the files in a list field (checked by the backend). */
+  totalSeconds?: Record<string, number>;
 }
 
 // ── Shared rules ────────────────────────────────────────────────────────────────
@@ -165,6 +167,15 @@ export const MEDIA_LIMITS: Record<string, ModelMediaLimits> = {
       videos: SEEDANCE_VIDEO,
       audios: SEEDANCE_AUDIO,
     },
+  },
+  "fal-happy-wan": {
+    name: "Happy Wan",
+    fields: {
+      images: { kind: "image" },
+      videos: { kind: "video", maxMB: 100, seconds: [2, 45] },
+      audios: { kind: "audio", formats: ["wav", "mp3"], maxMB: 15, seconds: [2, 45] },
+    },
+    totalSeconds: { videos: 45, audios: 45 },
   },
   "seedance-2-0": {
     name: "Seedance 2.0",

@@ -96,6 +96,7 @@ export const DEFAULT_THUMBNAILS: Record<string, Thumbnail> = {
   "kling-v3-pro-motion-control": video("Kling Motion Control.mp4"),
   "seedance-2.5": video("SEEDANCE 2.5.mp4"),
   "fal-seedance-2.5": video("SEEDANCE 2.5.mp4"),
+  "fal-happy-wan": video("HAPPY WAN.mp4"),
   "seedance-2-0": video("SEEDDANCE 2.0.mp4"),
   "veo-3": video("VEO 3.mp4"),
   "gpt-image-2": image("CHAT GPT IMAGE.png"),

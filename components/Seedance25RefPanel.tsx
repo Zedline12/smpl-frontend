@@ -5,13 +5,17 @@ import { toast } from "sonner";
 import { Image as ImageIcon, Loader2, Music, Plus, Upload, Video as VideoIcon, X } from "lucide-react";
 import { useAiModelStore } from "@/stores/useAiGenerationControlStore";
 import { AiModelsEnum } from "@/features/generation/enums/models.enum";
-import { Seedance25Limits as Seedance25RefLimits } from "@/features/generation/types/models/seedance-2.5.type";
+import { Seedance25Limits } from "@/features/generation/types/models/seedance-2.5.type";
+import { HappyWanLimits } from "@/features/generation/types/models/happy-wan.type";
 import { uploadReferenceAudio } from "@/features/artist/api/reference-audio";
 import { checkFile } from "@/features/generation/media-check";
 import { MediaThumb } from "@/components/MediaThumb";
 import { MediaManagerDialog } from "@/features/generation/components/prompt/MediaManagerDialog";
 
-type RefModel = AiModelsEnum.SEEDANCE_2_5 | AiModelsEnum.FAL_SEEDANCE_2_5;
+export type RefModel = AiModelsEnum.SEEDANCE_2_5 | AiModelsEnum.FAL_SEEDANCE_2_5 | AiModelsEnum.FAL_HAPPY_WAN;
+
+/** Reference counts and clip lengths per model. */
+export const refLimits = (model: RefModel) => (model === AiModelsEnum.FAL_HAPPY_WAN ? HappyWanLimits : Seedance25Limits);
 /** What both Seedance versions keep in the store. */
 type RefState = { prompt?: string; images?: string[]; videos?: string[]; audios?: string[] };
 
@@ -21,11 +25,14 @@ export const refTag = (model: RefModel, tag: string, n: number) =>
 
 type Kind = "images" | "videos" | "audios";
 
-const KINDS: { kind: Kind; title: string; tag: string; max: number; icon: typeof ImageIcon; hint: string }[] = [
-  { kind: "images", title: "Reference images", tag: "Image", max: Seedance25RefLimits.maxImages, icon: ImageIcon, hint: "Characters, products, places, styles" },
-  { kind: "videos", title: "Reference videos", tag: "Video", max: Seedance25RefLimits.maxVideos, icon: VideoIcon, hint: "Motion, camera moves, choreography" },
-  { kind: "audios", title: "Reference audio", tag: "Audio", max: Seedance25RefLimits.maxAudios, icon: Music, hint: "A song, a voice, sound effects" },
-];
+const kindsFor = (model: RefModel): { kind: Kind; title: string; tag: string; max: number; icon: typeof ImageIcon; hint: string }[] => {
+  const l = refLimits(model);
+  return [
+    { kind: "images", title: "Reference images", tag: "Image", max: l.maxImages, icon: ImageIcon, hint: "Characters, products, places, styles" },
+    { kind: "videos", title: "Reference videos", tag: "Video", max: l.maxVideos, icon: VideoIcon, hint: "Motion, camera moves, choreography" },
+    { kind: "audios", title: "Reference audio", tag: "Audio", max: l.maxAudios, icon: Music, hint: "A song, a voice, sound effects" },
+  ];
+};
 
 const slotCard =
   "group relative w-full overflow-hidden rounded-2xl border border-dashed border-white/[0.12] bg-white/[0.035] transition-colors hover:border-white/25 hover:bg-white/[0.05]";
@@ -65,6 +72,8 @@ export function Seedance25RefPanel({ model = AiModelsEnum.SEEDANCE_2_5 }: { mode
   const [dlg, setDlg] = useState<"images" | "videos" | null>(null);
   const [uploading, setUploading] = useState(false);
   const audioInput = useRef<HTMLInputElement>(null);
+  const limits = refLimits(model);
+  const KINDS = kindsFor(model);
 
   const refs: Record<Kind, string[]> = { images: s?.images ?? [], videos: s?.videos ?? [], audios: s?.audios ?? [] };
   const total = refs.images.length + refs.videos.length + refs.audios.length;
@@ -81,7 +90,7 @@ export function Seedance25RefPanel({ model = AiModelsEnum.SEEDANCE_2_5 }: { mode
 
   const onAudioFiles = async (files: FileList | null) => {
     if (!files?.length) return;
-    const picked = Array.from(files).slice(0, Seedance25RefLimits.maxAudios - refs.audios.length);
+    const picked = Array.from(files).slice(0, limits.maxAudios - refs.audios.length);
     const added: string[] = [];
     setUploading(true);
     try {
@@ -98,10 +107,10 @@ export function Seedance25RefPanel({ model = AiModelsEnum.SEEDANCE_2_5 }: { mode
         const seconds = await audioDuration(file);
         if (
           Number.isFinite(seconds) &&
-          (seconds < Seedance25RefLimits.minReferenceSec || seconds > Seedance25RefLimits.maxReferenceSec + 0.2)
+          (seconds < limits.minReferenceSec || seconds > limits.maxReferenceSec + 0.2)
         ) {
           toast.error(
-            `${file.name} is ${seconds.toFixed(1)}s. Reference audio must be ${Seedance25RefLimits.minReferenceSec}–${Seedance25RefLimits.maxReferenceSec}s.`,
+            `${file.name} is ${seconds.toFixed(1)}s. Reference audio must be ${limits.minReferenceSec}–${limits.maxReferenceSec}s.`,
           );
           continue;
         }
@@ -149,7 +158,7 @@ export function Seedance25RefPanel({ model = AiModelsEnum.SEEDANCE_2_5 }: { mode
               <span className="mt-3 text-[14px] font-bold text-white">{title}</span>
               <span className="mt-1 text-[12px] leading-snug text-white/45">
                 {hint}. Up to {max}
-                {kind !== "images" ? `, ${Seedance25RefLimits.minReferenceSec}–${Seedance25RefLimits.maxReferenceSec}s each` : ""}.
+                {kind !== "images" ? `, ${limits.minReferenceSec}–${limits.maxReferenceSec}s each${"maxTotalReferenceSec" in limits ? `, ${limits.maxTotalReferenceSec}s combined` : ""}` : ""}.
               </span>
             </button>
           );
@@ -208,8 +217,11 @@ export function Seedance25RefPanel({ model = AiModelsEnum.SEEDANCE_2_5 }: { mode
 
       <p className="px-0.5 text-[11px] leading-snug text-muted-foreground">
         {total === 0
-          ? `Optional: add references, then mention them in your prompt, e.g. “${example}”.`
+          ? model === AiModelsEnum.SEEDANCE_2_5
+            ? `Optional: add references, then mention them in your prompt, e.g. “${example}”.`
+            : `Add at least one reference, then mention it in your prompt, e.g. “${example}”.`
           : `Click a tag to add it to your prompt, e.g. “${example}”.`}
+        {model === AiModelsEnum.FAL_HAPPY_WAN && " Reference videos add their length to the price; images and audio are free."}
       </p>
 
       <input
@@ -225,11 +237,11 @@ export function Seedance25RefPanel({ model = AiModelsEnum.SEEDANCE_2_5 }: { mode
         onOpenChange={(o) => !o && setDlg(null)}
         selectedImages={refs.images}
         onSelect={(urls) => {
-          set("images", urls.slice(0, Seedance25RefLimits.maxImages));
+          set("images", urls.slice(0, limits.maxImages));
           setDlg(null);
         }}
         checkFor={{ model, field: "images" }}
-        maxSelections={Seedance25RefLimits.maxImages}
+        maxSelections={limits.maxImages}
       />
       <MediaManagerDialog
         open={dlg === "videos"}
@@ -237,11 +249,11 @@ export function Seedance25RefPanel({ model = AiModelsEnum.SEEDANCE_2_5 }: { mode
         mediaType="video"
         selectedImages={refs.videos}
         onSelect={(urls) => {
-          set("videos", urls.slice(0, Seedance25RefLimits.maxVideos));
+          set("videos", urls.slice(0, limits.maxVideos));
           setDlg(null);
         }}
         checkFor={{ model, field: "videos" }}
-        maxSelections={Seedance25RefLimits.maxVideos}
+        maxSelections={limits.maxVideos}
       />
     </>
   );
